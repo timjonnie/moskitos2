@@ -505,3 +505,7 @@ alt/ + board.json          Nur für den einmaligen Umzug, danach löschen
   enthaltenen Spiele aus `a_gegner` in `team/summary` (`upl`, max. ca. 400 KB, neueste zuerst; `uplDel` = Lösch-Markierungen).
   Spielerinnen führen sie beim Laden mit `pubApply()` zusammen. Neue Uploads bei offenem Team-Board → sofort `publish(COACH)`.
   Keine Änderung an den Firestore-Regeln nötig.
+- Nutzer schickte den Bericht 399624 als Datei „dhb_acta_completa_pdf.php“ (so speichert der Browser den handball360-Download).
+  Ausgelesen: ST10, 28.11.2026, TVA/ATSV Saarbrücken – Moskitos 2 20:26 (10:13). Die Dateiauswahl im Gegner-Baustein ließ nur
+  `.pdf` zu → jetzt `accept="application/pdf,.pdf,.php"` (Inhalt wird ohnehin auf PDF geprüft), in beiden Kopien.
+  Team-Board 4.32, Spielanalyse 2.22.
