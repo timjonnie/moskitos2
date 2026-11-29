@@ -649,7 +649,8 @@ async function removeGame(k){
 async function storeGames(list){
   var db=H().db&&H().db();
   for(var w=0;!db&&H().db&&w<20;w++){ await new Promise(function(r){setTimeout(r,300);}); db=H().db(); } /* Datenbank-Verbindung kurz abwarten statt lokal zu speichern */
-  if(db){ for(var i=0;i<list.length;i++){ await db.collection("gegner").doc(docId(key(list[i]))).set(list[i]); } return "db"; }
+  if(db){ try{ for(var i=0;i<list.length;i++){ await db.collection("gegner").doc(docId(key(list[i]))).set(list[i]); } return "db"; }
+    catch(e){ merge({games:list}); ST.synced=false; var err=new Error("Datenbank: "+(e&&(e.code||e.message)||"unbekannter Fehler")); err.local=true; throw err; } } /* wenigstens auf dem Gerät behalten, später erneut versuchen */
   merge({games:list}); return "local";
 }
 var LOG=[];
@@ -671,7 +672,7 @@ async function importBuffers(entries){
   try{ var where=await storeGames(ok);
     toast(ok.length+" Spielbericht"+(ok.length===1?"":"e")+(where==="db"?" gespeichert":" übernommen – für die Mannschaft neue Version exportieren")+(nchk?". "+nchk+"× bitte prüfen (unter Spielberichte verwalten)":""));
     if(where!=="db") render(); }
-  catch(e){ toast("Speichern nicht möglich."); }
+  catch(e){ var m=(e&&e.message)||"unbekannter Fehler"; logLine(false,"In der Datenbank nicht gespeichert ("+esc(m)+")"+(e&&e.local?" – vorerst nur auf diesem Gerät, neuer Versuch beim nächsten Öffnen.":"")); toast("Speichern in der Datenbank nicht möglich: "+m); if(e&&e.local) render(); }
 }
 async function importFiles(files){
   var entries=[]; for(var i=0;i<files.length;i++){ var f=files[i]; entries.push({name:f.name,buf:new Uint8Array(await f.arrayBuffer()),pid:(f.name.match(/(\d{6,})/)||[])[1]}); }
