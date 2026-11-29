@@ -66,11 +66,22 @@ function cupEntry(lines, items, id) {
   return e;
 }
 
+// Abruf mit Zeitlimit und zweitem Versuch; zählt Antworten, damit ein Ausfall von handball360 erkannt wird
+const NETZ = { ok: 0, fehler: 0 };
+async function holen(id) {
+  for (let v = 1; v <= 2; v++) {
+    try {
+      const r = await fetch(URL(id), { headers: { "User-Agent": "Moskitos2-Gegneranalyse (1x pro Woche)" }, signal: AbortSignal.timeout(20000) });
+      const buf = new Uint8Array(await r.arrayBuffer()); NETZ.ok++; return buf;
+    } catch (e) { if (v === 2) { NETZ.fehler++; throw e; } await sleep(2000); }
+  }
+}
+
 async function pokalAbruf() {
   const out = []; let miss = 0;
   for (let id = POKAL.start; miss < POKAL.maxMiss; id++) {
     let buf;
-    try { const r = await fetch(URL(id), { headers: { "User-Agent": "Moskitos2-Gegneranalyse (1x pro Woche)" } }); buf = new Uint8Array(await r.arrayBuffer()); }
+    try { buf = await holen(id); }
     catch (e) { miss++; continue; }
     await sleep(300);
     if (String.fromCharCode(...buf.slice(0, 4)) !== "%PDF") { miss++; continue; }
@@ -93,10 +104,7 @@ async function pokalAbruf() {
   let miss = 0, neu = 0, upd = 0, offen = 0;
   for (let id = START_ID; miss < MAX_MISS; id++) {
     let buf;
-    try {
-      const r = await fetch(URL(id), { headers: { "User-Agent": "Moskitos2-Gegneranalyse (1x pro Woche)" } });
-      buf = new Uint8Array(await r.arrayBuffer());
-    } catch (e) { miss++; continue; }
+    try { buf = await holen(id); } catch (e) { miss++; continue; }
     await sleep(300);
     if (String.fromCharCode(...buf.slice(0, 4)) !== "%PDF") { miss++; continue; }
     let items;
@@ -131,6 +139,10 @@ async function pokalAbruf() {
     if (pf.length) data.fixtures = (data.fixtures || []).filter(f => f.comp !== "Pokal").concat(pf).sort((a, b) => a.date.localeCompare(b.date));
     console.log(`Pokal: ${cup.length} Einträge, ${cup.filter(e => e.status === "gespielt").length} mit Bericht.`); }
   catch (e) { console.log("Pokal-Abruf fehlgeschlagen: " + e.message); }
+  if (NETZ.ok === 0) {                  // handball360 nicht erreichbar: nichts speichern, Lauf als Fehler melden
+    console.error(`handball360 ist nicht erreichbar (${NETZ.fehler} Anfragen ohne Antwort). Daten bleiben unverändert – bitte später erneut starten.`);
+    process.exitCode = 1; return;
+  }
   data.updated = new Date().toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" });
   fs.writeFileSync(DATEI, JSON.stringify(data, null, 1));
   console.log(`Fertig: ${neu} neu, ${upd} aktualisiert, ${offen} noch nicht gespielt, ${data.fixtures ? data.fixtures.length : 0} Termine der Moskitos.`);
