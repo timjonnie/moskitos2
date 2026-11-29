@@ -6,8 +6,7 @@
   - gespielte Spiele -> games, noch nicht gespielte Spiele der Moskitos -> fixtures
   Aufruf: node spielberichte_abruf.js     (benötigt: npm i pdfjs-dist@3.11.174)
   Schonend: Bereits fertig gelesene Spiele (mit Endstand und Spielverlauf) werden nicht erneut geladen,
-  nur neue und noch offene Berichte. Alles neu lesen (z. B. nach einer Änderung an ga_parse.js): VOLL=1
-  (Windows-Laptop: laptop\spielberichte_abrufen.cmd voll).
+  nur neue und noch offene Berichte. Alles neu lesen (z. B. nach einer Änderung an ga_parse.js): VOLL=1.
 */
 const fs = require("fs"), path = require("path");
 // pdf.js meldet harmlose „Warning: …“ (Canvas, Schriften) – die blenden wir aus, damit das Protokoll lesbar bleibt
@@ -190,10 +189,10 @@ async function pokalAbruf(alt) {
   console.log(`Abruf: ${NETZ.ok} Antworten (${NETZ.pdf} PDF), ${NETZ.fehler} ohne Antwort, ${NETZ.alt} schon vorhandene Berichte nicht erneut geladen.`);
   if (NETZ.ok === 0 || (NETZ.pdf === 0 && NETZ.alt === 0)) {   // handball360 nicht erreichbar bzw. kein Bericht: nichts speichern
     if (NETZ.ok === 0 && process.env.GITHUB_ACTIONS) {   // GitHub wird von handball360 gesperrt → nur Hinweis, keine rote Fehler-Mail
-      console.log("::warning::handball360 sperrt den Abruf von GitHub. Daten unverändert – Abruf auf dem Laptop starten (laptop\\spielberichte_abrufen.cmd).");
+      console.log("::warning::handball360 sperrt den Abruf von GitHub. Daten unverändert – fehlende Spielberichte im Team-Board unter Gegner → „Spielberichte hinzufügen“ hochladen.");
       return;
     }
-    console.error(NETZ.ok === 0 ? `handball360 ist nicht erreichbar (${NETZ.fehler} Anfragen ohne Antwort). Daten bleiben unverändert. Von GitHub aus wird handball360 derzeit gesperrt – bitte auf dem Laptop laptop\\spielberichte_abrufen.cmd starten.`
+    console.error(NETZ.ok === 0 ? `handball360 ist nicht erreichbar (${NETZ.fehler} Anfragen ohne Antwort). Daten bleiben unverändert – bitte später erneut starten oder fehlende Spielberichte im Team-Board hochladen.`
       : `handball360 antwortet, liefert aber keine Spielberichte (${NETZ.ok} Antworten ohne PDF, siehe „Diagnose“ oben). Daten bleiben unverändert.`);
     process.exitCode = 1; return;
   }
