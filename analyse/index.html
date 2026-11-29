@@ -182,12 +182,15 @@ var DPL={y:"Gelb",z:"2 Min.",r:"Rot",r3:"Rot nach 3× 2 Min.",b:"Blau"};
 var _dpCache=typeof WeakMap==="function"?new WeakMap():null;
 function dpKinds(g){
   var m=_dpCache&&_dpCache.get(g); if(m) return m;
-  m=new Map(); var two={}, ord={two_min:0,warning:1,disq:2};
-  (g.events||[]).filter(function(e){return e.type in ord;}).sort(function(a,b){return a.s-b.s||ord[a.type]-ord[b.type];}).forEach(function(e){
+  m=new Map(); var ord={two_min:0,warning:1,disq:2}, third={}, cnt={};
+  var evs=(g.events||[]).filter(function(e){return e.type in ord;}).sort(function(a,b){return a.s-b.s||ord[a.type]-ord[b.type];});
+  // Zeitpunkt der 3. Zeitstrafe je Spielerin (3× 2 Min. = Rot, zählt mit den 3 Punkten der Zeitstrafen)
+  evs.forEach(function(e){ if(e.type!=="two_min"||e.nr==null) return; var k=e.side+"#"+e.nr; cnt[k]=(cnt[k]||0)+1; if(cnt[k]===3) third[k]=e.s; });
+  evs.forEach(function(e){
     var k=e.side+"#"+e.nr;
     if(e.type==="warning") m.set(e,"y");
-    else if(e.type==="two_min"){ two[k]=(two[k]||0)+1; m.set(e,"z"); }
-    else m.set(e,e.ber?"b":(e.nr!=null&&(two[k]||0)>=3?"r3":"r"));
+    else if(e.type==="two_min") m.set(e,"z");
+    else m.set(e,e.ber?"b":(e.nr!=null&&third[k]!=null&&e.s>=third[k]-60?"r3":"r"));
   });
   if(_dpCache) _dpCache.set(g,m); return m;
 }

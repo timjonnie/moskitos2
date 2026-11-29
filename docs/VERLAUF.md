@@ -570,3 +570,5 @@ alt/ + board.json          Nur für den einmaligen Umzug, danach löschen
   Trainerstab), Liga-Übersicht und „Fairste Mannschaft“, Pokal-Disziplin, Spielberichte (Karten je Team, Disziplinpunkte, Einordnung,
   Torschützinnen-Tabelle), Scouting (Score −0,15 je Disziplinpunkt/Spiel, Profil, Spiele-Tabelle, CSV, Erklärung, Legende).
   Team-Board 4.38, Spielanalyse 2.25.
+- Nachtrag: 3× 2 Min. = Rot, zählt insgesamt 3 Punkte (nicht +4). Erkennung robuster: eine Disqualifikation ab 60 s vor der
+  3. Zeitstrafe derselben Spielerin gilt als „Rot nach 3× 2 Min.“ (0 extra), auch wenn sie im Bericht etwas früher eingetragen ist.
