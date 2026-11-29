@@ -509,3 +509,9 @@ alt/ + board.json          Nur für den einmaligen Umzug, danach löschen
   Ausgelesen: ST10, 28.11.2026, TVA/ATSV Saarbrücken – Moskitos 2 20:26 (10:13). Die Dateiauswahl im Gegner-Baustein ließ nur
   `.pdf` zu → jetzt `accept="application/pdf,.pdf,.php"` (Inhalt wird ohnehin auf PDF geprüft), in beiden Kopien.
   Team-Board 4.32, Spielanalyse 2.22.
+- Nutzer lud am Handy hoch, die Spielanalyse meldete „Gespeichert wird auf diesem Gerät“: Beim direkten Öffnen von
+  `analyse/#gegner` wird der Gegner-Baustein gezeichnet, bevor `S.db` steht; Uploads in diesem Moment landeten nur in
+  `localStorage` (`mk2_gegner`). Behoben im Gegner-Baustein (beide Kopien): `storeGames` wartet bis 6 s auf die Datenbank;
+  `trySync()` übernimmt lokal gespeicherte Spiele dieser Saison, die weder im Abruf (`ST.srv`) noch in `a_gegner` stehen,
+  automatisch in die Datenbank, sobald beides geladen ist (Spielanalyse für Admin/Trainer, Team-Board-Gegner über
+  `MKHost.canSync` für den Trainerstab). Team-Board 4.33, Spielanalyse 2.23.
