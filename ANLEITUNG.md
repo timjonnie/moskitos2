@@ -133,6 +133,12 @@ Nach einem Spieltag also: Spiel in der Analyse erfassen, danach einmal das Team-
 - Verlegte Spiele erscheinen automatisch, sobald ein Endstand vorliegt.
 - Einzelne PDFs können weiterhin im Gegner-Reiter der Spielanalyse hochgeladen werden.
 
+- **Fehlt ein Spiel?** (z. B. weil handball360 den Abruf von GitHub nicht durchlässt) Den Spielbericht als PDF bei handball360
+  herunterladen und in der **Spielanalyse → Gegner → „Spielberichte hinzufügen“** hochladen. Für den Trainerstab erscheint das
+  Spiel sofort in Spielberichten, Ligastatistik, Pokal und auf der Startseite; Spielerinnen sehen es nach dem nächsten
+  erfolgreichen Montags-Abruf.
+- Ist handball360 für GitHub nicht erreichbar, endet der Abruf jetzt **rot** (Mail von GitHub) und ändert nichts an den Daten.
+
 ## Gegneranalyse exportieren (Trainer und Admin)
 
 Im Reiter **Gegner** (Team-Board oder Spielanalyse) einen Gegner wählen → unten **Komplette Analyse exportieren**.

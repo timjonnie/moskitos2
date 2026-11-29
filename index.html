@@ -441,7 +441,7 @@ html{ -webkit-text-size-adjust:100%; text-size-adjust:100%; touch-action:manipul
     </div>
   </div>
 </main>
-<footer class="wrap">Team-Board · Version 4.29 · letzte Aktualisierung 23.11.2026</footer>
+<footer class="wrap">Team-Board · Version 4.30 · letzte Aktualisierung 29.11.2026</footer>
 
 <script>
 window.MKFB=(function(){
@@ -1327,6 +1327,7 @@ async function showDash(){
     q+=isAdmin()?'<button class="qbtn" type="button" id="qAdmin"><span class="dot"></span>Zugänge verwalten</button>':""}
   $("quick").innerHTML=q;if($("qBericht"))$("qBericht").onclick=function(){if(window.MKOpp&&MKOpp.select)MKOpp.select("Moskitos 2")};["tGegner","nextLink"].forEach(function(id){if($(id))$(id).onclick=function(){if(window.MKOpp&&MKOpp.select)MKOpp.select(null)}});if($("qAdmin"))$("qAdmin").onclick=function(){$("adminBox").scrollIntoView({behavior:"smooth"});openAdmin()};
   PUB=await fetch("gegner_daten.json",{cache:"no-cache"}).then(function(r){return r.ok?r.json():null}).catch(function(){return null});
+  if(PUB&&isCoach())subscribeUploads();
   var FEHL=[];function safe(name,fn){try{fn()}catch(e){FEHL.push(name);console.error(name,e)}}
   if(PUB)safe("Spielberichte",function(){renderPublic(PUB)});
   try{
@@ -1866,7 +1867,8 @@ function renderBerichte(){var cup=BV.comp==="pokal",all=brAll();
   var TL=Object.keys(teams).sort(function(a,b){return a===OWN?-1:b===OWN?1:a.localeCompare(b,"de")});
   if(BV.team&&!teams[BV.team])BV.team="";if(BV.st&&!keys.some(function(k){return String(k)===BV.st}))BV.st="";
   var gs=all.filter(function(g){return (!BV.st||String(cup?g.round:g.st)===BV.st)&&(!BV.team||g.home===BV.team||g.away===BV.team)}).sort(brSort);
-  var h='<div class="panel"><h1 class="lg-h1">Spielberichte</h1><p class="sub">'+(cup?'Alle Pokalspiele ('+esc(cupName())+') aus den offiziellen Spielberichten':'Alle Ligaspiele aus den offiziellen Spielberichten')+' · '+all.length+' Spiele · Stand '+esc((PUB&&PUB.updated)||"–")+(cup?'':' · <a href="#liga">Ligastatistik →</a>')+'</p>'+
+  var h='<div class="panel"><h1 class="lg-h1">Spielberichte</h1><p class="sub">'+(cup?'Alle Pokalspiele ('+esc(cupName())+') aus den offiziellen Spielberichten':'Alle Ligaspiele aus den offiziellen Spielberichten')+' · '+all.length+' Spiele · Stand '+esc((PUB&&PUB.updated)||"–")+(PUB&&PUB.uplNeu?' · davon '+PUB.uplNeu+' selbst hochgeladen':'')+(cup?'':' · <a href="#liga">Ligastatistik →</a>')+'</p>'+
+    (isCoach()?'<p class="sub" style="margin:4px 0 0">Fehlt ein Spiel? PDF unter <a href="analyse/#gegner">Spielanalyse → Gegner → „Spielberichte hinzufügen“</a> hochladen – es erscheint hier sofort.</p>':'')+
     '<div class="br-f">'+compSel+'<label>'+(cup?'Runde':'Spieltag')+'<select data-brst><option value="">Alle</option>'+keys.map(function(k){return '<option value="'+esc(k)+'"'+(String(k)===BV.st?" selected":"")+'>'+(cup?esc(k):k+'. Spieltag')+'</option>'}).join("")+'</select></label>'+
     '<label>Mannschaft<select data-brteam><option value="">Alle</option>'+TL.map(function(t){return '<option'+(t===BV.team?" selected":"")+'>'+esc(t)+'</option>'}).join("")+'</select></label></div>'+
     (cup?'<nav class="lg-nav" style="margin-top:12px">'+pkSections(all).map(function(x){return '<button type="button" data-brjump="'+x[0]+'">'+x[1].replace(" und Rekorde","").replace("-Tabelle","").replace(" und Comebacks","").replace("-Wirkung","")+'</button>'}).join("")+'<button type="button" data-brjump="brList">Spiele</button></nav>':'')+
@@ -2390,6 +2392,24 @@ async function runSetup(ev){
     step("Fertig. Alle Daten liegen jetzt in der Datenbank.");setTimeout(showDash,800);
   }catch(e){step("Abgebrochen: "+(e.code?fbErr(e):(e.message||e)));btn.disabled=false}
 }
+
+/* ---------- Selbst hochgeladene Spielberichte (Spielanalyse → Gegner → „Spielberichte hinzufügen“, Firestore a_gegner) ----------
+   Für den Trainerstab werden sie mit gegner_daten.json zusammengeführt (Spielberichte, Ligastatistik, Pokal, Startseite).
+   Spielerinnen haben keinen Zugriff auf a_* und sehen sie erst nach dem nächsten erfolgreichen Montags-Abruf. */
+var UPL=null,UPL_SUB=false;
+function pubApply(){if(!PUB)return;if(!PUB.__base)Object.defineProperty(PUB,"__base",{value:{games:PUB.games||[],cup:PUB.cup||null},enumerable:false});
+  var U=UPL||{games:[],del:{}},map={},neu=0;PUB.__base.games.forEach(function(g){map[String(g.nr||g.id)]=g});
+  var cupAdd={};U.games.forEach(function(g){if(g.comp==="Pokal"){cupAdd[String(g.id)]=g;if(g.nr)cupAdd[String(g.nr)]=g}else{var k=String(g.nr||g.id);if(!map[k])neu++;map[k]=g}});
+  PUB.games=Object.keys(map).filter(function(k){return !U.del[k]}).map(function(k){return map[k]}).sort(function(a,b){return a.date.localeCompare(b.date)||String(a.nr).localeCompare(String(b.nr))});
+  var bc=PUB.__base.cup;if(bc)PUB.cup=Object.assign({},bc,{games:bc.games.map(function(e){var g=cupAdd[String(e.id)]||(e.nr&&cupAdd[String(e.nr)]);if(!g||(e.game&&e.game.events))return e;
+    return Object.assign({},e,{home:g.home||e.home,away:g.away||e.away,score:g.score,ht:g.ht,status:"gespielt",game:g,winner:g.score[0]!==g.score[1]?(g.score[0]>g.score[1]?g.home:g.away):e.winner})})});
+  Object.defineProperty(PUB,"uplNeu",{value:neu,enumerable:false,configurable:true})}
+function subscribeUploads(){if(UPL_SUB||!isCoach()||!CTX)return;UPL_SUB=true;
+  try{MKFB.ns(CTX.fs,"a_").collection("gegner").onSnapshot(function(snap){var all=snap.docs.map(function(d){return d.data()}),del={};
+    all.forEach(function(g){if(g&&g.deleted&&g.nr)del[String(g.nr)]=1});
+    UPL={games:all.filter(function(g){return g&&!g.deleted&&g.score&&g.events&&g.date}),del:del};pubApply();
+    try{renderPublic(PUB)}catch(e){}
+    if(!$("dash").hidden){var h=location.hash;try{if(h==="#berichte")renderBerichte();else if(h==="#liga")renderLiga();else if(h==="#pokal")renderPokal();else if(!h||h==="#")lgFillSoon()}catch(e){}}},function(){UPL_SUB=false})}catch(e){UPL_SUB=false}}
 
 /* ---------- Gegneranalyse im Team-Board (für alle) ---------- */
 var GA_MOUNTED=false;
