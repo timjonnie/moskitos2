@@ -498,3 +498,6 @@ alt/ + board.json          Nur für den einmaligen Umzug, danach löschen
 - Team-Board 4.30: selbst hochgeladene Berichte (Spielanalyse → Gegner → „Spielberichte hinzufügen“, Firestore `a_gegner`)
   werden für den Trainerstab mit `gegner_daten.json` zusammengeführt (`subscribeUploads`/`pubApply`, auch Pokal über id/nr;
   Lösch-Markierungen beachtet). Spielerinnen (kein Zugriff auf `a_*`) sehen sie erst nach dem nächsten erfolgreichen Abruf.
+- Abruf bricht nach 5 Anfragen in Folge ohne jede Verbindung ab (rot nach ca. 2 Min. statt ca. 25 Min.); zusätzlicher Termin
+  donnerstags 06:17 UTC (07:17 MEZ), falls handball360 am Montag nicht erreichbar war. Pokal war nicht die Ursache
+  (schon die erste Liga-ID 399579 lief in die Verbindungs-Zeitüberschreitung).
