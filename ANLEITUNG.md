@@ -4,15 +4,35 @@ Eine Adresse für alles: `https://timjonnie.github.io/moskitos2/`
 
 | Adresse | Inhalt | für |
 |---|---|---|
-| `/moskitos2/` | Team-Board: Anmeldung, Dashboard, nächstes/letztes Spiel, Tabelle, Rückmeldungen, Verwaltung | alle |
-| `/moskitos2/#gegner` | Gegneranalyse | alle |
-| `/moskitos2/#auswertung` | Auswertung (Spielerinnen: die eigene, Trainer: die gewählte Spielerin) | alle |
-| `/moskitos2/training/` | Trainertool – auf der Startseite die Kachel **„Trainer“** (Kader, ZN, SR, Übungen, Training) | Trainer, Admin |
-| `/moskitos2/analyse/` | Spielanalyse mit Erfassung | Trainer, Admin |
+| `/moskitos2/` | Team-Board: Start (nächstes/letztes Spiel, Form, Tabelle, Rückmeldungen) | alle |
+| `/moskitos2/#spiele` | Spiele: alle Spielberichte aus Liga und Pokal (alte Adresse `#berichte` geht weiter) | alle |
+| `/moskitos2/#liga` | Liga: Oberliga oder Pokal, je mit Tabelle bzw. Runden, Statistik, Ranglisten (alte Adresse `#pokal` öffnet den Pokal) | alle |
+| `/moskitos2/#gegner` | Gegneranalyse (einzige Stelle, auch Hochladen von Spielberichten) | alle |
+| `/moskitos2/#team` | Team (Trainerstab: Saison, Werkzeuge, Termine) bzw. Ich (Spielerin: eigene Auswertung) | alle |
+| `/moskitos2/#mehr` | Verwaltung, Profilansicht prüfen, Einstellungen, Abmelden | alle |
+| `/moskitos2/training/` | Trainertool – über **Team → Werkzeuge** (Kader, ZN, SR, Übungen, Training) | Trainer, Admin |
+| `/moskitos2/analyse/` | Spielanalyse mit Erfassung – über **Team → Werkzeuge** | Trainer, Admin |
 
 Alle Daten liegen in einer Online-Datenbank (Firebase, Server in Frankfurt).
 Was du in Training, Analyse oder Team-Board speicherst, ist sofort für alle Berechtigten sichtbar.
 **Exportieren und Hochladen ist nicht mehr nötig.**
+
+## Menü
+
+Unten auf dem Handy (am Desktop oben) steht immer die Leiste **Start · Spiele · Liga · Gegner · Team · Mehr**
+(Spielerinnen: **Ich** statt Team; Scouts: nur **Scouting** und **Mehr**).
+
+- **Start:** nächstes Spiel mit Zu-/Absagen bzw. Rückmeldungen, letztes Spiel, Form und Trend, Tabelle (eigener Platz mit Nachbarn).
+- **Spiele:** alle Spielberichte, oben **Oberliga | Pokal**, darunter Spieltag/Runde und Mannschaft. Ein Spiel öffnet zuerst den
+  **Kurzbericht**; **„Ganze Auswertung“** zeigt alles Weitere.
+- **Liga:** oben **Oberliga | Pokal**, darunter die Reiter **Tabelle** (beim Pokal **Runden**) · **Statistik** · **Ranglisten**
+  (nur Trainerstab). In der Statistik ist immer nur ein Abschnitt aufgeklappt.
+- **Gegner:** die Gegneranalyse. Trainer und Admin laden hier auch fehlende Spielberichte hoch.
+- **Team / Ich:** Trainerstab: Werkzeuge (Training, Kader, Spiel erfassen, Spielanalyse, Scouting), Saison, Saisonverlauf, Termine.
+  Spielerin: deine komplette Auswertung.
+- **Mehr:** Verwaltung (Admin), Profilansicht prüfen (Trainerstab), Hell/Dunkel, App aufs Handy, Anleitung, Abmelden, Passwort.
+
+**Export:** Jeder Bereich hat oben rechts einen Knopf **„Export ▾“** mit demselben Menü (PDF, Bild, Teilen, ggf. CSV).
 
 ## Anmelden
 
@@ -54,67 +74,35 @@ Team-Board → **Verwaltung öffnen**.
 Lösung: den Zugang entfernen und unter einem **neuen** Benutzernamen neu anlegen (z. B. `anna.m2` statt `anna.m`).
 Der alte Benutzername bleibt dauerhaft belegt.
 
-## Ligastatistik
+## Liga (Oberliga und Pokal)
 
-Auf der Startseite steht über der Tabelle die **Ligastatistik** (auf- und zuklappbar), berechnet aus allen Spielberichten
-der Liga: Spiele und Heim-/Gastsiege, Tore gesamt und je Spiel, bester Angriff (meiste Tore je Spiel) und beste Abwehr
-(wenigste Gegentore je Spiel), höchster Heim- und Auswärtssieg, torreichstes und
-torärmstes Spiel, meiste Tore / 7m-Tore / Feldtore einer Spielerin in einem Spiel, beste Torschützin der Saison,
-Siebenmeter-Quote und Zeitstrafen – jeweils mit der führenden Mannschaft (beste 7m-Quote ab 5 Würfen, meiste
-verwandelte 7m, meiste Zeitstrafen je Spiel). Spiele mit Moskitos 2 sind orange markiert.
-Trainer und Admin können sie unten im Bereich als **PDF**, **Bild (PNG)** oder per **Teilen …** exportieren – im gleichen Format wie die Gegneranalyse.
+Oben **Oberliga** oder **Pokal** wählen, darunter die Reiter:
 
-### Seite „Alle Ligastatistiken“ (`#liga`)
+- **Tabelle** (Oberliga): Spieltag-Rückblick und -Vorschau, Tabellen (Heim, Auswärts, 1./2. Halbzeit, Form der letzten 5),
+  Tabellenverlauf (mit Vergleichsmannschaft), Restprogramm Moskitos 2.
+- **Runden** (Pokal): Weg von Moskitos 2 und alle Runden mit Paarungen und Ergebnissen. Halbfinale und Finale sind am
+  **Ostermontag** – solange der Verband keinen Termin eingetragen hat, steht dieser da.
+- **Statistik** (beide): Übersicht und Rekorde (auch beste Heim-/Auswärtsmannschaft, formstärkste Mannschaft, beste
+  Start-/Schlussphase, fairste Mannschaft, Siegesserie, beste Halbzeiten, wirksamste Auszeiten; beim Pokal zusätzlich
+  „Runden im Vergleich“), Phasen-Tabelle, Spannung und Comebacks, Disziplin, Auszeiten-Wirkung, Unter-/Überzahl.
+- **Ranglisten** (nur Trainer und Admin): Torschützinnen, 7m-Schützinnen.
 
-Über den Link unter der Ligastatistik: Spieltag-Rückblick und -Vorschau, Tabellen (Heim, Auswärts, 1./2. Halbzeit,
-Form der letzten 5), Tabellenverlauf (mit Vergleichsmannschaft), Phasen-Tabelle (Start- und Schlussphase),
-Spannung und Comebacks, Übersicht und Rekorde, Disziplin, Auszeiten-Wirkung, Unter-/Überzahl (exakt aus den 2-Minuten-Strafen),
-Restprogramm Moskitos 2. **Ranglisten** (Torschützinnen, 7m-Schützinnen) sehen nur Trainer und Admin.
-**Disziplinpunkte** (überall im Team-Board, auch Gegneranalyse, Spielberichte, Pokal und Scouting): Gelbe Karte 0,5 ·
+**Disziplinpunkte** (überall im Team-Board, auch Gegneranalyse, Spiele und Scouting): Gelbe Karte 0,5 ·
 2 Minuten 1 · direkte Rote Karte 4 · Blaue Karte 5. Eine Rote Karte nach der 3. Zeitstrafe zählt nicht extra.
-Die Spieltags-Vorschau enthält alle Ligaspiele, sobald der Montags-Abruf sie mitliefert (`league_fixtures`).
-Ganz unten (Trainer und Admin): **Ligastatistik exportieren** – die ganze Seite als mehrseitiges A4-PDF, Bild oder zum
-Teilen; alle fünf Tabellen untereinander. Mit Haken bei „Ranglisten mitexportieren“ entsteht die Trainerstab-Version.
 
-Auf der Startseite füllt sich die Ligastatistik am Desktop automatisch mit weiteren Kennzahlen (beste Heim-/Auswärts-
-mannschaft, formstärkste Mannschaft, beste Start-/Schlussphase, fairste Mannschaft, Siegesserie, beste Halbzeiten,
-wirksamste Auszeiten), bis sie mit der linken Spalte bündig abschließt.
+**Export ▾** (Trainer und Admin): die ganze Seite des gewählten Wettbewerbs als mehrseitiges A4-PDF, Bild oder zum Teilen;
+**„Als PDF mit Ranglisten“** ist die Trainerstab-Version.
 
-## Pokal (Opel Deckert Cup)
+## Spiele (Liga und Pokal)
 
-Auf der Startseite zeigt der Kasten **Pokal** euren Weg: bisherige Runden (auch „kampflos weiter“), das nächste
-Pokalspiel mit Termin und Halle sowie die folgenden Runden. Halbfinale und Finale finden am **Ostermontag** statt – solange der
-Verband noch keinen Termin eingetragen hat, wird dieser automatisch angezeigt. **Ganzer Pokal →** öffnet alle Runden mit allen Ergebnissen.
-Das nächste Pokalspiel erscheint auch unter „Nächstes Spiel“ und in der Gegneranalyse. Die Daten kommen mit dem
-Montags-Abruf aus den offiziellen Spielberichten; Liga-Tabellen und -Statistiken bleiben reine Liga.
+Oben **Oberliga** oder **Pokal**, darunter Filter nach Spieltag bzw. Runde und Mannschaft. Ein Tipp auf ein Spiel zeigt den
+**Kurzbericht**: Spielverlauf, Halbzeit, 7m, Disziplinpunkte, höchste Führung, längste Torflaute und die Torschützinnen
+(die von Moskitos 2 nur für den Trainerstab). **„Ganze Auswertung“** ergänzt Gelbe/Rote/Blaue Karten, Zeitstrafen, Auszeiten,
+Unterzahl, Tore je Phase, Torserie, Zeit in Führung, Führungswechsel, Ausgleiche, erstes Tor, **Einordnung** (Tabellenplatz
+vorher/danach, Vergleich mit dem Saisonschnitt), **Torverteilung** und die **Duelle dieser Saison** – bei unseren Spielen für den
+Trainerstab auch die Werte **aus der Spielanalyse**. „Zum Spielbericht“ auf der Startseite öffnet das letzte Spiel direkt.
 
-## Spielberichte (Liga und Pokal)
-
-Oben auf der Seite **Wettbewerb** wählen: **Liga (Oberliga)** oder **Pokal (Opel Deckert Cup)**. Beim Pokal steht über den
-Spielen die **Pokalanalyse** (wie die Ligastatistik): Weg von Moskitos 2, Übersicht und Rekorde, Runden (Spiele, Tore Ø,
-Heimsiege, höchster Sieg, ohne Spiel entschieden), Phasen, Spannung, Disziplin, Auszeiten, Unter-/Überzahl und – nur Trainerstab –
-Ranglisten. Darunter alle Pokalspiele je Runde mit derselben Komplettauswertung und Export wie in der Liga („Einordnung (Liga)“
-zeigt Liga-Platz und Saisonschnitt der Oberliga). Der Export oben enthält die ganze Pokalanalyse. Von der Seite **Pokal** führt
-„Pokalanalyse und alle Spielberichte →“ direkt dorthin.
-
-
-Schnellzugriff **„Spielberichte“** (Trainer/Admin) bzw. Adresse `/moskitos2/#berichte`: alle Ligaspiele aus den offiziellen
-Spielberichten, nach Spieltag gruppiert, filterbar nach Spieltag und Mannschaft. Ein Tipp auf ein Spiel zeigt den
-Spielverlauf und die Kennzahlen Heim gegen Gast (Halbzeit, 7m, Zeitstrafen, Verwarnungen, Auszeiten, Unterzahl,
-Start-/Schlussphase, höchste Führung, längste Torserie, Führungswechsel) sowie die Torschützinnen – die von Moskitos 2
-nur für den Trainerstab. Ergänzt die Spielanalyse (eigene Erfassung) um alle Spiele der Liga.
-
-Außerdem je Spiel: Zeit in Führung, längste Torflaute, Tore rund um die Pause (26.–35. Min.), Ausgleiche, erstes Tor,
-**Einordnung** (Tabellenplatz vorher/danach, Tore/Gegentore/Zeitstrafen/7m im Vergleich zum Saisonschnitt, ▲▼ grün = besser),
-**Torverteilung** (Anzahl Torschützinnen, Anteil Top-3 und 7m) und die **Duelle dieser Saison** (Liga und Pokal).
-
-Für den Trainerstab zusätzlich: Bei unseren Spielen stehen in der aufgeklappten Ansicht die Kennzahlen **aus der Spielanalyse**
-(Erfassung von Lukas). Unter jedem Spiel gibt es **„Auswertung als PDF“** (bzw. Bild/Teilen) mit Verlauf, Kennzahlen Heim/Gast,
-Toren je 10 Minuten, Torschützinnen (mit 7m und Zeitstrafen) und – bei unseren Spielen – den Spielanalyse-Werten.
-Die Spielanalyse-Werte stehen jeweils mit dem Schnitt der übrigen erfassten Spiele (Ø ▲▼); dazu – falls erfasst –
-**Tempo & Abwehr** (Tempogegenstöße, Fehler des Gegners, Abwehreffektivität), **Torhüterinnen nach Wurfposition** und
-**Plus/Minus je Spielerin**.
-Oben auf der Seite lässt sich die Ergebnisübersicht der gefilterten Spiele exportieren.
+**Export ▾** je Spiel (Auswertung als PDF/Bild/Teilen) und oben für die Ergebnisübersicht der gefilterten Spiele.
 
 ## Rückmeldungen der Spielerinnen
 
@@ -133,27 +121,27 @@ Nach einem Spieltag also: Spiel in der Analyse erfassen, danach einmal das Team-
 - Jeden Montag um 6 Uhr (Winterzeit) holt GitHub die neuen Spielberichte von handball360 und aktualisiert `gegner_daten.json`.
 - Sofort abrufen: GitHub → **Actions → Spielberichte Montag → Run workflow**.
 - Verlegte Spiele erscheinen automatisch, sobald ein Endstand vorliegt.
-- Einzelne PDFs können weiterhin im Gegner-Reiter der Spielanalyse hochgeladen werden.
+- Einzelne PDFs können im Team-Board unter **Gegner → „Spielberichte hinzufügen“** hochgeladen werden.
 
 - **Fehlt ein Spiel?** (z. B. weil handball360 den Abruf von GitHub nicht durchlässt) Den Spielbericht als PDF bei handball360
-  herunterladen und in der **Spielanalyse → Gegner → „Spielberichte hinzufügen“** hochladen. Für den Trainerstab erscheint das
-  Spiel sofort in Spielberichten, Ligastatistik, Pokal und auf der Startseite. **Spielerinnen** sehen es, sobald ein Trainer
+  herunterladen und im Team-Board unter **Gegner → „Spielberichte hinzufügen“** hochladen. Für den Trainerstab erscheint das
+  Spiel sofort unter Spiele, Liga und auf der Startseite. **Spielerinnen** sehen es, sobald ein Trainer
   oder Admin das Team-Board danach einmal geöffnet hat (beim Hochladen mit offenem Team-Board sofort).
 - Ist handball360 für GitHub nicht erreichbar, endet der Abruf jetzt **rot** (Mail von GitHub) und ändert nichts an den Daten.
 
 ## Gegneranalyse exportieren (Trainer und Admin)
 
-Im Reiter **Gegner** (Team-Board oder Spielanalyse) einen Gegner wählen → unten **Komplette Analyse exportieren**.
+Unter **Gegner** einen Gegner wählen → oben rechts **Export ▾**. Im Menü stehen oben die Häkchen, darunter PDF, Bild, Teilen und (Trainerstab) „Spielerinnen als CSV“.
 
 - Ohne Haken entsteht die **Version für die Mannschaft**: Kennzahlen, Torschützinnen, Spielerinnen-Tabelle,
   Torphasen, Spielverläufe, Ergebnisse und Spiele gegen uns.
-- Mit Haken bei **„Das fällt auf“** (und in der Spielanalyse optional **Trainer-Notizen**) entsteht die
+- Mit Haken bei **„Das fällt auf“** (und optional **Trainer-Notizen**) entsteht die
   **Version für den Trainerstab**. Sie ist im Kopf und auf jeder Seite so markiert und gehört nicht in die Mannschaftsgruppe.
 - **Teilen …** (Handy, als PDF), **Als PDF** (A4, mehrseitig) oder **Als Bild (PNG)** (eine lange Grafik).
 
 ## Eigene Auswertung (Moskitos 2)
 
-Im Reiter **Gegner** steht in der Auswahl ganz oben **„Moskitos 2 – eigene Auswertung“**. Trainer und Admin kommen auch direkt über den Knopf **„Bericht“** auf der Startseite dorthin. Sie wertet unsere eigenen
+Im Reiter **Gegner** steht in der Auswahl ganz oben **„Moskitos 2 – eigene Auswertung“**. Sie wertet unsere eigenen
 Spielberichte genauso aus wie die der Gegner: Bilanz, Torphasen, Spielverläufe, Ergebnisse, Heim und auswärts.
 
 - **Spielerinnen** sehen nur Mannschaftswerte – keine Torschützinnen, keine Tabelle mit einzelnen Spielerinnen.
@@ -188,7 +176,7 @@ Spielberichte genauso aus wie die der Gegner: Bilanz, Torphasen, Spielverläufe,
 
 ## Scouting (Trainer, Admin und Scouts)
 
-Schnellzugriff **„Scouting“** bzw. für Zugänge mit der Rolle **Scout** direkt nach dem Login (Scouts sehen nur das Scouting).
+**Team → Werkzeuge → „Scouting“** bzw. für Zugänge mit der Rolle **Scout** direkt nach dem Login (Scouts sehen nur das Scouting).
 Spielerinnen sehen es nicht. Reiter:
 - **Top 50 gesamt** und **Top 25 je Liga** nach Scout-Score (Liga-Faktor RL 1,25 · OL 1,0 · VL 0,75, gegnerbereinigt,
   Teamanteil, Konstanz, Disziplin; ab 4 Spielen). Moskitos 1/2/3 sind markiert. Tippen auf einen Namen öffnet das **Profil**

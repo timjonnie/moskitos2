@@ -6,8 +6,8 @@ Bereich `#scouting` im Team-Board (ab Version 4.34).
 
 | Rolle | Scouting | Rest des Team-Boards |
 |---|---|---|
-| Admin, Trainer | ja (Schnellzugriff „Scouting“) | ja |
-| Scout | ja – sieht nach dem Login **nur** das Scouting | nein (wird auf `#scouting` umgeleitet) |
+| Admin, Trainer | ja (Team → Werkzeuge → „Scouting“) | ja |
+| Scout | ja – sieht nach dem Login **nur** das Scouting (Leiste: Scouting · Mehr) | nein (wird auf `#scouting` umgeleitet) |
 | Spielerin | nein | wie bisher |
 
 Scout-Zugänge legt der Admin unter **Verwaltung → Neuer Zugang** mit der Rolle **Scout** an.
@@ -45,7 +45,7 @@ Scout-Zugänge legt der Admin unter **Verwaltung → Neuer Zugang** mit der Roll
 
 ## Export
 
-Im Scouting oben unter **„Export“**:
+Im Scouting oben rechts **„Export ▾“** (gleiches Menü wie in allen Bereichen):
 - **Gesamtbericht** (PDF, Bild, Teilen): Top 50 gesamt, Top 25 je Liga, Beobachtungsliste mit Status und Notizen,
   Torhüterinnen, aktueller Wochenbericht – am Ende **Erklärung** (Berechnung) und **Legende** der Spalten.
 - **Diese Ansicht** als PDF (Top 50, Top 25 je Liga, Wochenbericht, Beobachtungsliste, Torhüterinnen), ebenfalls mit Erklärung
