@@ -441,7 +441,7 @@ html{ -webkit-text-size-adjust:100%; text-size-adjust:100%; touch-action:manipul
     </div>
   </div>
 </main>
-<footer class="wrap">Team-Board · Version 4.30 · letzte Aktualisierung 29.11.2026</footer>
+<footer class="wrap">Team-Board · Version 4.31 · letzte Aktualisierung 29.11.2026</footer>
 
 <script>
 window.MKFB=(function(){
@@ -1205,6 +1205,7 @@ async function loadCoachData(){
 function hashStr(s){var h=5381;for(var i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return String(h>>>0)}
 async function publish(D,force){
   var data=buildData(D.A,D.T,D.map,D.players),fs=CTX.fs;
+  try{var up=await uploadsForPlayers();data.team.upl=up.games;data.team.uplDel=up.del}catch(e){}
   var probe=JSON.stringify({t:Object.assign({},data.team,{builtAt:0}),p:data.profiles}),h=hashStr(probe);
   var cur=decDoc(await fs.doc("team/summary").get());
   if(!force&&cur&&cur.hash===h)return {changed:false,team:cur,profiles:data.profiles};
@@ -1332,7 +1333,9 @@ async function showDash(){
   if(PUB)safe("Spielberichte",function(){renderPublic(PUB)});
   try{
     if(isCoach()){COACH=await loadCoachData();var pub=await publish(COACH);TEAM=pub.team;PROFILES=pub.profiles}
-    else{TEAM=decDoc(await CTX.fs.doc("team/summary").get())}
+    else{TEAM=decDoc(await CTX.fs.doc("team/summary").get());
+      // hochgeladene Spielberichte, vom Trainerstab in team/summary übernommen
+      if(TEAM&&PUB&&((TEAM.upl&&TEAM.upl.length)||(TEAM.uplDel&&TEAM.uplDel.length))){var dl={};(TEAM.uplDel||[]).forEach(function(k){dl[k]=1});UPL={games:TEAM.upl||[],del:dl};pubApply();pubRerender()}}
   }catch(e){$("stand").textContent="Teamdaten konnten nicht geladen werden: "+fbErr(e)}
   try{await loadRsvp()}catch(e){FEHL.push("Rückmeldungen laden");console.error(e)}
   if(PUB)safe("Spielberichte",function(){renderPublic(PUB)});
@@ -2395,7 +2398,8 @@ async function runSetup(ev){
 
 /* ---------- Selbst hochgeladene Spielberichte (Spielanalyse → Gegner → „Spielberichte hinzufügen“, Firestore a_gegner) ----------
    Für den Trainerstab werden sie mit gegner_daten.json zusammengeführt (Spielberichte, Ligastatistik, Pokal, Startseite).
-   Spielerinnen haben keinen Zugriff auf a_* und sehen sie erst nach dem nächsten erfolgreichen Montags-Abruf. */
+   Spielerinnen haben keinen Zugriff auf a_*: Der Trainer-Browser übernimmt die noch fehlenden Spiele in team/summary (upl, uplDel),
+   die Spielerinnen führen sie daraus zusammen. */
 var UPL=null,UPL_SUB=false;
 function pubApply(){if(!PUB)return;if(!PUB.__base)Object.defineProperty(PUB,"__base",{value:{games:PUB.games||[],cup:PUB.cup||null},enumerable:false});
   var U=UPL||{games:[],del:{}},map={},neu=0;PUB.__base.games.forEach(function(g){map[String(g.nr||g.id)]=g});
@@ -2404,12 +2408,22 @@ function pubApply(){if(!PUB)return;if(!PUB.__base)Object.defineProperty(PUB,"__b
   var bc=PUB.__base.cup;if(bc)PUB.cup=Object.assign({},bc,{games:bc.games.map(function(e){var g=cupAdd[String(e.id)]||(e.nr&&cupAdd[String(e.nr)]);if(!g||(e.game&&e.game.events))return e;
     return Object.assign({},e,{home:g.home||e.home,away:g.away||e.away,score:g.score,ht:g.ht,status:"gespielt",game:g,winner:g.score[0]!==g.score[1]?(g.score[0]>g.score[1]?g.home:g.away):e.winner})})});
   Object.defineProperty(PUB,"uplNeu",{value:neu,enumerable:false,configurable:true})}
+// Hochgeladene Spiele für Spielerinnen: nur, was nicht schon im Montags-Abruf steht (klein halten, team/summary < 1 MB)
+async function uploadsForPlayers(){var snap=await MKFB.ns(CTX.fs,"a_").collection("gegner").get(),all=snap.docs.map(function(d){return d.data()}),base={},del=[],out=[],size=0;
+  ((PUB&&(PUB.__base?PUB.__base.games:PUB.games))||[]).forEach(function(g){base[String(g.nr||g.id)]=1});
+  ((PUB&&PUB.__base&&PUB.__base.cup?PUB.__base.cup.games:(PUB&&PUB.cup&&PUB.cup.games))||[]).forEach(function(e){if(e.game&&e.game.events){base[String(e.id)]=1;if(e.nr)base[String(e.nr)]=1}});
+  all.forEach(function(g){if(g&&g.deleted&&g.nr)del.push(String(g.nr))});
+  all.filter(function(g){return g&&!g.deleted&&g.score&&g.events&&g.date&&!base[String(g.nr||g.id)]&&!(g.comp==="Pokal"&&base[String(g.id)])})
+    .sort(function(a,b){return b.date.localeCompare(a.date)}).forEach(function(g){var n=JSON.stringify(g).length;if(size+n<=400000){size+=n;out.push(g)}});
+  return {games:out,del:del.sort()}}
+function pubRerender(){try{renderPublic(PUB)}catch(e){}
+  if(!$("dash").hidden){var h=location.hash;try{if(h==="#berichte")renderBerichte();else if(h==="#liga")renderLiga();else if(h==="#pokal")renderPokal();else if(!h||h==="#")lgFillSoon()}catch(e){}}}
 function subscribeUploads(){if(UPL_SUB||!isCoach()||!CTX)return;UPL_SUB=true;
   try{MKFB.ns(CTX.fs,"a_").collection("gegner").onSnapshot(function(snap){var all=snap.docs.map(function(d){return d.data()}),del={};
     all.forEach(function(g){if(g&&g.deleted&&g.nr)del[String(g.nr)]=1});
-    UPL={games:all.filter(function(g){return g&&!g.deleted&&g.score&&g.events&&g.date}),del:del};pubApply();
-    try{renderPublic(PUB)}catch(e){}
-    if(!$("dash").hidden){var h=location.hash;try{if(h==="#berichte")renderBerichte();else if(h==="#liga")renderLiga();else if(h==="#pokal")renderPokal();else if(!h||h==="#")lgFillSoon()}catch(e){}}},function(){UPL_SUB=false})}catch(e){UPL_SUB=false}}
+    var first=UPL===null;UPL={games:all.filter(function(g){return g&&!g.deleted&&g.score&&g.events&&g.date}),del:del};pubApply();pubRerender();
+    // neu hochgeladen, während das Team-Board offen ist → gleich für die Spielerinnen übernehmen
+    if(!first&&COACH)publish(COACH).catch(function(){})},function(){UPL_SUB=false})}catch(e){UPL_SUB=false}}
 
 /* ---------- Gegneranalyse im Team-Board (für alle) ---------- */
 var GA_MOUNTED=false;

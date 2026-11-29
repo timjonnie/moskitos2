@@ -135,8 +135,8 @@ Nach einem Spieltag also: Spiel in der Analyse erfassen, danach einmal das Team-
 
 - **Fehlt ein Spiel?** (z. B. weil handball360 den Abruf von GitHub nicht durchlässt) Den Spielbericht als PDF bei handball360
   herunterladen und in der **Spielanalyse → Gegner → „Spielberichte hinzufügen“** hochladen. Für den Trainerstab erscheint das
-  Spiel sofort in Spielberichten, Ligastatistik, Pokal und auf der Startseite; Spielerinnen sehen es nach dem nächsten
-  erfolgreichen Montags-Abruf.
+  Spiel sofort in Spielberichten, Ligastatistik, Pokal und auf der Startseite. **Spielerinnen** sehen es, sobald ein Trainer
+  oder Admin das Team-Board danach einmal geöffnet hat (beim Hochladen mit offenem Team-Board sofort).
 - Ist handball360 für GitHub nicht erreichbar, endet der Abruf jetzt **rot** (Mail von GitHub) und ändert nichts an den Daten.
 
 ## Gegneranalyse exportieren (Trainer und Admin)

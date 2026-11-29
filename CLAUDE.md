@@ -14,7 +14,7 @@ Die Vorgeschichte aus Claude Chat und Cowork steht in `docs/VERLAUF.md` – vor 
 
 | Pfad | Inhalt |
 |---|---|
-| `index.html` | Team-Board 4.30: Firebase-Login, Dashboard, `#gegner`, `#auswertung`, `#liga`, `#pokal`, `#berichte`, Verwaltung, Ersteinrichtung/Umzug |
+| `index.html` | Team-Board 4.31: Firebase-Login, Dashboard, `#gegner`, `#auswertung`, `#liga`, `#pokal`, `#berichte`, Verwaltung, Ersteinrichtung/Umzug |
 | `analyse/index.html` | Spielanalyse 2.21 (Firebase-Modus, Präfix `a_`) |
 | `training/index.html` | Trainertool 1.11 (Firebase-Modus, Präfix `t_`) |
 | `board.json`, `alt/` | Alte verschlüsselte Daten – **nur für den einmaligen Umzug**, danach löschen |
@@ -41,7 +41,7 @@ Die Vorgeschichte aus Claude Chat und Cowork steht in `docs/VERLAUF.md` – vor 
   automatisch zu Karten, Klasse `mkst`; Tabelle mit `data-nofit` ausnehmen; außerdem iPhone-Zoom aus: Felder ≥ 16 px, `touch-action:manipulation`, Gesten blockiert).
   Bausteine, die in mehreren Dateien stecken, **überall gleich halten**.
 - **Firestore:** `a_*`/`t_*`/`team/summary`/`profiles/{pid}` als `{j}`; `users/{uid}` `{u, role, pid}`, `config/owner`,
-  `tb_settings/*`, `rsvp/*` roh; SR-Belege als Bilder in `t_srbelege/{id}` (`{j}` mit `pages`), Metadaten am Spiel `belege` (Einzelwerte je SR, Status, Fragen), Entscheidungen zu Hinweisen in `t_settings/main.srDec` (nur darauf greifen die Regeln). `publish()` im Team-Board berechnet Team-/Profildaten
+  `tb_settings/*`, `rsvp/*` roh; hochgeladene Spielberichte in `a_gegner`, für Spielerinnen in `team/summary.upl` (nur noch nicht abgerufene); SR-Belege als Bilder in `t_srbelege/{id}` (`{j}` mit `pages`), Metadaten am Spiel `belege` (Einzelwerte je SR, Status, Fragen), Entscheidungen zu Hinweisen in `t_settings/main.srDec` (nur darauf greifen die Regeln). `publish()` im Team-Board berechnet Team-/Profildaten
   im Browser eines Trainers (keine Cloud Functions im Spark-Tarif), schreibt nur bei geändertem Hash.
 - **Rollen:** Admin (alles + Verwaltung), Trainer (Board, Training, Analyse, Gegner, alle Profile),
   Spielerin (nur eigenes Profil, `team/summary`, Gegneranalyse – **keine fremden Daten, keine Rankings**,

@@ -501,3 +501,7 @@ alt/ + board.json          Nur für den einmaligen Umzug, danach löschen
 - Abruf bricht nach 5 Anfragen in Folge ohne jede Verbindung ab (rot nach ca. 2 Min. statt ca. 25 Min.); zusätzlicher Termin
   donnerstags 06:17 UTC (07:17 MEZ), falls handball360 am Montag nicht erreichbar war. Pokal war nicht die Ursache
   (schon die erste Liga-ID 399579 lief in die Verbindungs-Zeitüberschreitung).
+- Team-Board 4.31: hochgeladene Spielberichte auch für Spielerinnen. `publish()` übernimmt die noch nicht im Montags-Abruf
+  enthaltenen Spiele aus `a_gegner` in `team/summary` (`upl`, max. ca. 400 KB, neueste zuerst; `uplDel` = Lösch-Markierungen).
+  Spielerinnen führen sie beim Laden mit `pubApply()` zusammen. Neue Uploads bei offenem Team-Board → sofort `publish(COACH)`.
+  Keine Änderung an den Firestore-Regeln nötig.
