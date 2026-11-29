@@ -572,3 +572,20 @@ alt/ + board.json          Nur für den einmaligen Umzug, danach löschen
   Team-Board 4.38, Spielanalyse 2.25.
 - Nachtrag: 3× 2 Min. = Rot, zählt insgesamt 3 Punkte (nicht +4). Erkennung robuster: eine Disqualifikation ab 60 s vor der
   3. Zeitstrafe derselben Spielerin gilt als „Rot nach 3× 2 Min.“ (0 extra), auch wenn sie im Bericht etwas früher eingetragen ist.
+
+### 29.11.2026 – Neue Struktur (Team-Board 4.39, Spielanalyse 2.26)
+
+- Wunsch: keine doppelten Funktionen, Berichte weniger überfüllt, bessere Menüführung. Abgestimmt per Auswahlfragen:
+  Leiste unten (Start · Spiele · Liga · Gegner · Team/Ich · Mehr), Pokal als Umschalter in der Liga, Gegneranalyse nur im
+  Team-Board, Kurzbericht + „Ganze Auswertung“, Start nur nächstes/letztes Spiel, Form/Trend, Tabelle kompakt; „Mehr“ =
+  Verwaltung + Einstellungen; Werkzeuge im Reiter „Team“; ein Export-Knopf überall; alles in einem PR.
+- Entfernt (war doppelt): Seite `#pokal` und die Pokalanalyse oben in den Spielberichten (jetzt Liga → Pokal), Kasten
+  „Ligastatistik“ auf der Startseite samt eigenem Export und Auffüllen (`fillLiga`, `ligaExport`; die Zusatzwerte `lgExtraRows`
+  stehen jetzt in Liga → Statistik → Übersicht und Rekorde), Kacheln und Schnellzugriff, Pokal-Kasten auf Start, Gegneranalyse-Kopie
+  in der Spielanalyse (inkl. Parser, Disziplinpunkte, gaSeed-Daten, CSS; ~214 KB). Hochladen/Verwalten von Spielberichten jetzt im
+  Team-Board für den Trainerstab (`MKHost.canAdmin` = Trainerstab).
+- Neu: `lgParts(comp)` (eine Abschnittsliste für Oberliga und Pokal, Ansicht + Export), Reiter Tabelle/Runden · Statistik
+  (Akkordeon, nur einer offen) · Ranglisten, `xMenu` (Export-Menü, auf dem Handy als Blatt über der Leiste), Team-View
+  (Werkzeuge, Saison, Saisonverlauf, Termine) bzw. Ich (eigene Auswertung), Mehr-View (Verwaltung, Profilansicht, Einstellungen).
+- Alte Adressen bleiben gültig: `#berichte` → Spiele, `#pokal` → Liga/Pokal, `#auswertung` → Ich (Spielerin) bzw. gewählte Spielerin
+  (Trainer, aus „Profilansicht prüfen“).

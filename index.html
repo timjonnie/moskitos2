@@ -42,19 +42,14 @@ header .wrap{ padding-top:22px; padding-bottom:18px; display:flex; align-items:f
 .kicker{ color:var(--wood); font-size:14px; font-weight:300; }
 h1{ font:700 clamp(32px,8vw,50px)/1.05 var(--font-display); margin:6px 0 0; letter-spacing:-.02em; }
 h1::after{ content:"."; color:var(--accent); }
-.who{ color:var(--band-muted); font-size:14px; font-weight:300; display:flex; gap:10px; align-items:center; }
-.who button{ font:400 14px var(--font-body); color:var(--band-ink); background:transparent; border:1px solid var(--band-muted); border-radius:8px; padding:6px 12px; cursor:pointer; }
 main{ padding:18px 0 36px; }
 h2{ font:600 13px var(--font-display); text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin:0 0 8px; }
 .panel{ background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:16px; }
 .row{ display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr)); gap:12px; margin-bottom:12px; }
 .col{ display:flex; flex-direction:column; gap:12px; min-width:0; }
-.row.lt{ grid-template-columns:minmax(0,1fr) minmax(0,1fr); align-items:stretch; }
-.row.lt .trend, .row.lt .lt-liga{ flex:1 1 auto; }
 .tm h3{ font:600 13px var(--font-display); text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin:18px 0 6px; }
 .tm .list li>span:first-child{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .tm .ph{ display:flex; gap:12px; font-size:12.5px; color:var(--muted); margin-top:2px; } .tm .ph i{ display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:4px; vertical-align:-1px; }
-@media (max-width:700px){ .row.lt{ grid-template-columns:minmax(0,1fr); } .row.lt>.col{ display:contents; } .row.lt .trend{ order:1; } .row.lt .lt-liga{ order:2; } .row.lt .lt-tab{ order:3; } }
 .liga summary{ cursor:pointer; list-style:none; display:flex; align-items:center; justify-content:space-between; gap:8px; }
 .liga summary::-webkit-details-marker{ display:none; }
 .liga summary h2{ margin:0; }
@@ -86,7 +81,7 @@ li.pk-own{ background:var(--accent-soft); margin:0 -8px; padding-left:8px; paddi
 .sc-lab{ display:inline-flex; flex-direction:column; gap:4px; font-size:13px; color:var(--muted); } .sc-lab select{ font:inherit; font-size:15px; padding:8px 10px; border:1px solid var(--line); border-radius:9px; background:var(--panel); color:var(--ink); }
 .sc-star{ display:flex; flex-direction:column; gap:4px; padding:12px 14px; border-radius:12px; background:var(--accent-soft,rgba(194,65,12,.08)); margin-bottom:10px; } .sc-big{ font-size:24px; }
 .sc-leg p{ margin:6px 0; font-size:14px; }
-.sc-exp{ margin-top:12px; border-top:1px solid var(--line); padding-top:10px; } .sc-exp summary{ cursor:pointer; font-weight:600; color:var(--accent); }
+
 .sc-acts{ display:flex; flex-wrap:wrap; gap:8px; align-items:flex-end; } .sc-note{ display:flex; flex-direction:column; gap:6px; margin-top:8px; } .sc-note textarea{ font:inherit; font-size:15px; padding:9px 11px; border:1px solid var(--line); border-radius:9px; background:var(--panel); color:var(--ink); min-height:64px; }
 .br-sc{ display:grid; grid-template-columns:1fr 1fr; gap:14px; } .br-sh{ font-weight:600; font-size:14px; } .br-sc .list li{ font-size:13.5px; }
 .br-g.pk-own{ margin:0 -8px; padding:0 8px; }
@@ -101,8 +96,6 @@ li.pk-own{ background:var(--accent-soft); margin:0 -8px; padding-left:8px; paddi
 .lg-sel select{ font:inherit; padding:5px 8px; border-radius:8px; border:1px solid var(--line); background:var(--panel); color:var(--ink); min-width:0; max-width:100%; }
 .lgt{ font-size:13.5px; } .lgt td,.lgt th{ white-space:nowrap; } .lg-p{ color:var(--good); font-weight:600; } .lg-m{ color:var(--bad); font-weight:600; }
 #ligaView{ min-width:0; } #ligaView .list li>span:first-child{ min-width:0; }
-.lg-fill .lg-it{ padding-top:calc(9px + var(--lgpad,0px)); padding-bottom:calc(9px + var(--lgpad,0px)); }
-.lg-fill .lg-it:first-child{ padding-top:0; }
 .lg-chk{ display:flex; gap:8px; align-items:center; font-size:14.5px; margin:10px 0; cursor:pointer; } .lg-chk input{ width:18px; height:18px; accent-color:var(--accent); }
 .lg-exp{ display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; padding-top:12px; border-top:1px solid var(--line); }
 .big{ font:600 clamp(21px,5.2vw,27px)/1.2 var(--font-display); margin:2px 0 4px; letter-spacing:-.01em; }
@@ -129,16 +122,6 @@ th{ text-align:left; color:var(--muted); font-weight:600; font-size:12.5px; padd
 td{ padding:5px 6px; border-bottom:1px solid var(--line); }
 td.n,th.n{ text-align:right; font-variant-numeric:tabular-nums; }
 tr.own td{ background:var(--accent-soft); font-weight:700; }
-.tiles{ display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr)); gap:12px; }
-.tile{ display:block; background:var(--band); color:var(--band-ink) !important; border:0; border-bottom:4px solid var(--accent); border-radius:10px; padding:14px 16px; color:inherit; text-decoration:none; transition:transform .12s ease; }
-.tile:hover{ transform:translateY(-2px); }
-.tile:focus-visible{ outline:3px solid var(--accent); outline-offset:2px; }
-.tile{ position:relative; padding-right:52px !important; }
-.tile h3{ font:600 20px/1.2 var(--font-display); margin:0 0 4px; }
-.tile .go{ position:absolute; right:14px; top:50%; transform:translateY(-50%); width:28px; height:28px; border-radius:50%; background:var(--accent); color:#fff; display:grid; place-items:center; transition:transform .12s ease; }
-.tile:hover .go{ transform:translateY(-50%) translateX(3px); }
-.tile p{ margin:0; color:var(--band-muted); font-size:13.5px; }
-.tile.off{ border-bottom-color:var(--line); opacity:.45; pointer-events:none; }
 .note{ color:var(--muted); font-size:13px; margin-top:14px; }
 .login{ max-width:380px; margin:28px auto; }
 .login label{ display:block; font-weight:600; font-size:14px; margin:12px 0 4px; }
@@ -149,17 +132,61 @@ tr.own td{ background:var(--accent-soft); font-weight:700; }
 .login .msg{ color:var(--bad); min-height:22px; margin-top:10px; font-size:14px; }
 input:focus-visible,button:focus-visible{ outline:3px solid var(--accent); outline-offset:2px; }
 footer{ color:var(--muted); font-size:13px; padding:0 0 26px; }
-@media (max-width:520px){ .tiles{ grid-template-columns:repeat(3,1fr); gap:8px; } .tile{ padding:12px 8px 10px !important; text-align:center; } .tile h3{ font-size:14.5px; margin:0; } .tile p{ display:none; } .tile .go{ position:static; transform:none; margin:6px auto 0; width:22px; height:22px; } .tile:hover .go{ transform:translateX(3px); } }
-@media (prefers-reduced-motion: reduce){ .tile{ transition:none; } .tile:hover{ transform:none; } }
+/* Hauptmenü: Leiste unten (Handy), oben als Menü (Desktop) */
+#tabbar{ position:fixed; left:0; right:0; bottom:0; z-index:60; display:flex; background:var(--panel); border-top:1px solid var(--line);
+  padding:4px 4px calc(4px + env(safe-area-inset-bottom)); box-shadow:0 -2px 12px rgba(14,27,44,.08); }
+#tabbar[hidden]{ display:none; }
+#tabbar a{ flex:1 1 0; min-width:0; display:flex; flex-direction:column; align-items:center; gap:2px; padding:5px 0 3px; color:var(--muted);
+  text-decoration:none; font-size:11.5px; font-weight:500; border-radius:10px; -webkit-tap-highlight-color:transparent; }
+#tabbar a svg{ fill:none; stroke:currentColor; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; }
+#tabbar a[aria-current="page"]{ color:var(--accent); font-weight:700; }
+#tabbar a[aria-current="page"] svg{ stroke-width:2.4; }
+body.tb{ padding-bottom:calc(70px + env(safe-area-inset-bottom)); }
+body.tb main{ padding-top:14px; }
+@media (min-width:900px){
+  #tabbar{ position:sticky; top:0; bottom:auto; justify-content:center; gap:4px; padding:6px 16px; border-top:0; border-bottom:1px solid var(--line); box-shadow:none; }
+  #tabbar a{ flex:0 0 auto; flex-direction:row; gap:8px; font-size:15px; padding:9px 16px; }
+  #tabbar a[aria-current="page"]{ background:var(--accent-soft); }
+  body.tb{ padding-bottom:0; }
+}
+.tools{ display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:8px; }
+.tool{ display:flex; flex-direction:column; gap:2px; padding:12px 14px; border:1px solid var(--line); border-radius:12px; background:var(--panel-2); color:var(--ink); text-decoration:none; }
+.tool b{ font-size:15.5px; } .tool b::after{ content:" →"; color:var(--accent); }
+.tool span{ font-size:12.5px; color:var(--muted); }
+.list.set li{ align-items:center; gap:10px; } .list.set li .sub{ text-align:right; font-size:12.5px; }
+/* Kopfzeile eines Bereichs: Titel links, Export rechts */
+.vh{ display:flex; align-items:flex-start; justify-content:space-between; gap:10px; }
+.vh .lg-h1{ margin:0 0 8px; }
+/* Umschalter (Oberliga | Pokal) */
+.seg{ display:inline-flex; background:var(--panel-2); border:1px solid var(--line); border-radius:999px; padding:3px; gap:2px; max-width:100%; }
+.seg button{ font:600 14px var(--font-body); border:0; background:transparent; color:var(--muted); padding:7px 16px; border-radius:999px; cursor:pointer; }
+.seg button[aria-selected="true"]{ background:var(--band); color:#fff; }
+/* Ein Export-Menü für alle Bereiche */
+.xmenu{ position:relative; flex:none; }
+.xmenu > summary{ list-style:none; cursor:pointer; user-select:none; }
+.xmenu > summary::-webkit-details-marker{ display:none; }
+.xmenu > summary::after{ content:" ▾"; }
+.xm-pop{ position:absolute; right:0; top:calc(100% + 6px); z-index:40; min-width:210px; background:var(--panel); border:1px solid var(--line); border-radius:12px;
+  box-shadow:0 8px 28px rgba(14,27,44,.18); padding:6px; display:flex; flex-direction:column; }
+.xm-it{ font:500 15px var(--font-body); text-align:left; background:none; border:0; color:var(--ink); padding:10px 12px; border-radius:8px; cursor:pointer; }
+.xm-it:hover,.xm-it:focus-visible{ background:var(--panel-2); }
+.xm-it:disabled{ color:var(--muted); }
+.xm-opt{ padding:6px 10px 8px; margin:0 0 4px; border-bottom:1px solid var(--line); font-size:13px; }
+.xm-opt .ga-chk{ font-size:14px; margin:4px 0; }
+@media (max-width:520px){ .xm-pop{ position:fixed; left:12px; right:12px; top:auto; bottom:calc(76px + env(safe-area-inset-bottom)); min-width:0; max-height:70vh; overflow:auto; } }
+/* Statistik: aufklappbare Abschnitte, immer nur einer offen */
+details.acc > summary{ list-style:none; cursor:pointer; display:flex; align-items:center; justify-content:space-between; }
+details.acc > summary::-webkit-details-marker{ display:none; }
+details.acc > summary h2{ margin:0; }
+details.acc > summary::after{ content:"+"; font:600 22px var(--font-body); color:var(--accent); }
+details.acc[open] > summary::after{ content:"–"; }
+details.acc[open] > summary{ margin-bottom:10px; }
+#trendMore svg{ max-width:620px; display:block; }
+.br-act{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:10px; }
 
-.hbtns{ display:flex; gap:8px; align-items:center; }
-.iconbtn{ font:400 14px var(--font-body); color:var(--band-ink); background:transparent; border:1px solid var(--band-muted); border-radius:8px; padding:6px 10px; cursor:pointer; line-height:1; }
 .banner{ background:var(--accent-soft); border:1px solid var(--accent); color:var(--ink); border-radius:10px; padding:10px 14px; margin-bottom:12px; font-size:14.5px; display:flex; justify-content:space-between; gap:10px; align-items:center; }
 .banner button{ background:none; border:0; color:var(--muted); font-size:18px; cursor:pointer; padding:0 4px; }
 .quick{ display:flex; flex-wrap:wrap; gap:8px; margin:0 0 16px; }
-.qbtn{ display:inline-flex; align-items:center; gap:6px; background:var(--panel); border:1px solid var(--line); border-radius:999px; padding:8px 14px; color:var(--ink); text-decoration:none; font-size:14px; font-weight:400; cursor:pointer; font-family:var(--font-body); }
-.qbtn:hover{ border-color:var(--accent); }
-.qbtn .dot{ width:8px; height:8px; border-radius:50%; background:var(--accent); }
 .profile-head{ display:flex; gap:14px; align-items:center; }
 .avatar{ width:52px; height:52px; border-radius:50%; background:var(--band); color:#fff; display:grid; place-items:center; font:600 20px var(--font-display); flex:none; }
 .bars svg{ width:100%; height:auto; display:block; margin-top:8px; }
@@ -180,9 +207,7 @@ footer{ color:var(--muted); font-size:13px; padding:0 0 26px; }
 .steps li{ margin:4px 0; }
 
 
-@media (max-width:520px){ .tiles.single .tile{ text-align:left; display:flex; align-items:center; justify-content:space-between; } .tiles.single .tile .go{ margin:0; } .tiles.single .tile h3{ display:flex; align-items:center; justify-content:space-between; width:100%; font-size:16px; } }
 
-@media (max-width:520px){ .tiles{ grid-template-columns:repeat(auto-fit,minmax(95px,1fr)) !important; } }
 .kpi .tag{ font-size:11px; }
 #auswView .row{ grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr)); }
 .row>*{ min-width:0; } #auswView{ min-width:0; overflow-x:hidden; } #auswView table{ font-size:13.5px; }
@@ -295,11 +320,8 @@ html{ -webkit-text-size-adjust:100%; text-size-adjust:100%; touch-action:manipul
 <body>
 <header><div class="wrap">
   <div><div class="kicker">Team-Board · Oberliga Frauen 2026/27</div><h1>Moskitos 2</h1></div>
-  <div class="hbtns">
-    <button type="button" class="iconbtn" id="themeBtn" aria-label="Hell oder dunkel">◐</button>
-    <div class="who" id="who" hidden><span id="whoName"></span><button type="button" id="logout">Abmelden</button></div>
-  </div>
 </div></header>
+<nav id="tabbar" hidden aria-label="Hauptmenü"></nav>
 
 <main class="wrap">
   <section class="panel login" id="login" hidden>
@@ -329,38 +351,20 @@ html{ -webkit-text-size-adjust:100%; text-size-adjust:100%; touch-action:manipul
   </section>
 
   <div id="dash" hidden>
+    <!-- Start: nur das Wichtigste -->
     <div id="boardView">
     <div class="banner" id="newBanner" hidden><span id="newTxt"></span><button type="button" id="newClose" aria-label="Hinweis schließen">×</button></div>
-
-    <div id="tilesWrap">
-      <h2>Bereiche</h2>
-      <nav class="tiles" aria-label="Bereiche">
-        <a class="tile" id="tTraining" href="training/"><h3>Trainer<span class="go" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></h3><p>Kader, Zeitnehmer, SR-Kosten, Übungen, Trainingsplanung</p></a>
-        <a class="tile" id="tAnalyse" href="analyse/"><h3>Spielanalyse<span class="go" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></h3><p>Spiele, Spielerinnen, Statistiken, Erfassung</p></a>
-        <a class="tile" id="tGegner" href="#gegner"><h3>Gegner<span class="go" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></h3><p>Profile aus den offiziellen Spielberichten</p></a>
-        <a class="tile" id="tMine" href="#auswertung" hidden><h3>Meine Auswertung<span class="go" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></h3><p>Alle eigenen Werte, Grafiken und Spiele</p></a>
-      </nav>
-      <div style="height:12px"></div>
-      <div class="quick" id="quick"></div>
-    </div>
     <section class="panel" id="rsvpBox" hidden style="margin-bottom:12px"><h2>Rückmeldungen der Spielerinnen</h2><div id="rsvpList"></div></section>
 
     <section class="panel" id="meBox" hidden style="margin-bottom:12px">
       <div class="profile-head"><div class="avatar" id="meAv"></div><div><h2 style="margin:0">Mein Dashboard</h2><div class="big" id="meName" style="margin:0"></div><div class="sub" id="meSub"></div></div></div>
       <div id="meFacts"></div>
-      <a class="more" href="#auswertung">Komplette Auswertung mit allen Grafiken →</a>
+      <a class="more" href="#team">Meine komplette Auswertung →</a>
       <h2 style="margin-top:14px">Meine nächsten Termine · Zu- und Absage</h2>
       <ul class="list" id="meNext"></ul>
     </section>
 
     <div class="row">
-      <section class="panel" id="lastBox" hidden>
-        <h2>Letztes Spiel</h2>
-        <div class="big" id="lastTitle"></div>
-        <div class="sub" id="lastWhen"></div>
-        <ul class="list" id="lastScorers"></ul>
-        <a class="more" id="lastLink" href="analyse/">Zur Spielanalyse →</a>
-      </section>
       <section class="panel" id="nextBox" hidden>
         <h2>Nächstes Spiel</h2>
         <div class="big" id="nextTitle"></div>
@@ -369,95 +373,94 @@ html{ -webkit-text-size-adjust:100%; text-size-adjust:100%; touch-action:manipul
         <ul class="list" id="nextScorers"></ul>
         <a class="more" id="nextLink" href="#gegner">Zur Gegneranalyse →</a>
       </section>
+      <section class="panel" id="lastBox" hidden>
+        <h2>Letztes Spiel</h2>
+        <div class="big" id="lastTitle"></div>
+        <div class="sub" id="lastWhen"></div>
+        <ul class="list" id="lastScorers"></ul>
+        <a class="more" id="lastLink" href="#spiele">Zum Spielbericht →</a>
+      </section>
     </div>
 
-    <section class="panel" id="pokalBox" hidden style="margin-bottom:12px">
-      <h2>Pokal</h2>
-      <p class="sub" style="margin:-4px 0 4px">Opel Deckert Cup · Pokal Frauen</p>
-      <div id="pokalBody"></div>
-    </section>
-
-    <h2 style="margin-top:6px">Saison</h2>
-    <div class="kpis" id="kpis"></div>
-
-    <!-- Desktop: links Form/Trend + Tabelle, rechts Ligastatistik. Handy: Form, Ligastatistik, Tabelle -->
-    <div class="row lt" style="margin-top:12px">
-      <div class="col">
+    <div class="row" style="margin-top:12px">
       <section class="panel trend">
         <h2>Form und Trend</h2>
         <div id="form"></div>
         <div id="trend"></div>
         <div class="sub" id="trendTxt" style="margin-top:6px"></div>
-        <div id="trendMore"></div>
-        <div id="teamStats"></div>
+        <a class="more" href="#team" style="margin-top:8px;display:inline-block">Heim/Auswärts, Torphasen und alle Ergebnisse →</a>
       </section>
-      <section class="panel lt-tab">
+      <section class="panel">
         <h2>Tabelle</h2>
-        <div style="overflow-x:auto"><table id="table"></table></div>
-        <div class="sub" style="margin-top:6px;font-size:12.5px">Aus den Spielberichten berechnet, Nachholspiele noch offen.</div>
+        <table id="table" data-nofit></table>
+        <a class="more" href="#liga" style="margin-top:8px;display:inline-block">Ganze Tabelle und Statistik →</a>
       </section>
-      </div>
-      <div class="col">
-      <details class="panel liga lt-liga" id="ligaBox" open>
-        <summary><h2>Ligastatistik</h2></summary>
-        <div id="liga"></div>
-        <div class="sub" style="margin-top:6px;font-size:12.5px">Aus den offiziellen Spielberichten berechnet.</div>
-        <a class="more" href="#liga" style="margin-top:10px;display:inline-block">Alle Ligastatistiken →</a>
-        <div class="lg-exp" id="ligaExp" hidden><button class="btn small" type="button" data-lx="share" hidden>Teilen …</button><button class="btn small" type="button" data-lx="pdf">Als PDF</button><button class="btn small" type="button" data-lx="png">Als Bild (PNG)</button></div>
-      </details>
-      </div>
     </div>
-
-    <section class="panel" id="planBox" hidden style="margin-top:12px">
-      <h2>Termine</h2>
-      <ul class="list" id="planList"></ul>
-    </section>
-
-    <section class="panel admin" id="coachProfile" hidden style="margin-top:12px">
-      <h2>Profilansicht prüfen</h2>
-      <p class="sub" style="margin:0 0 8px">So sieht eine Spielerin ihr Profil. Nur für Trainer sichtbar.</p>
-      <select id="cpSel" aria-label="Spielerin wählen"></select>
-      <div id="cpOut" style="margin-top:10px"></div>
-    </section>
-
-    <section class="panel admin" id="adminBox" hidden style="margin-top:12px">
-      <h2>Verwaltung</h2>
-      <div id="adminBody"><p class="sub">Zugänge, Rollen und Spielerinnenprofile für das ganze Team-Board.</p><button class="btn primary" id="adminOpen" type="button">Verwaltung öffnen</button></div>
-    </section>
-
-    <details class="panel" id="pwBox" style="margin-top:12px"><summary style="cursor:pointer;font-weight:600">Passwort ändern</summary>
-      <form id="pwForm" class="admin" style="margin-top:10px"><div class="quick"><input type="password" id="pwOld" placeholder="Aktuelles Passwort" autocomplete="current-password" required><input type="password" id="pwNew" placeholder="Neues Passwort (mind. 6)" autocomplete="new-password" required><button class="btn primary small" type="submit">Ändern</button></div><div class="sub" id="pwMsg"></div></form>
-    </details>
-
     <p class="note" id="stand"></p>
     </div>
+
+    <!-- Team (Trainerstab) bzw. Ich (Spielerin) -->
+    <div id="teamView" hidden>
+      <div class="panel"><h1 class="lg-h1" id="tvTitle">Team</h1><p class="sub" id="tvSub"></p></div>
+      <section class="panel" id="toolBox" hidden style="margin-top:12px">
+        <h2>Werkzeuge</h2>
+        <nav class="tools" aria-label="Werkzeuge">
+          <a class="tool" href="training/"><b>Training</b><span>Einheiten, Übungen, ZN/Sek, SR-Kosten</span></a>
+          <a class="tool" href="training/#spiele"><b>Kader</b><span>Kader fürs nächste Spiel</span></a>
+          <a class="tool" href="analyse/#erfassung"><b>Spiel erfassen</b><span>Live-Erfassung in der Spielanalyse</span></a>
+          <a class="tool" href="analyse/"><b>Spielanalyse</b><span>Eigene Spiele und Spielerinnen</span></a>
+          <a class="tool" href="#scouting"><b>Scouting</b><span>Ranglisten RL · OL · VL, Wochenbericht</span></a>
+        </nav>
+      </section>
+      <h2 style="margin-top:14px">Saison</h2>
+      <div class="kpis" id="kpis"></div>
+      <section class="panel trend" style="margin-top:12px"><h2>Saisonverlauf</h2><div id="trendMore"></div></section>
+      <section class="panel" id="teamStatsBox" hidden style="margin-top:12px"><h2>Teamwerte aus der eigenen Erfassung</h2><div id="teamStats"><p class="sub">Noch keine erfassten Spiele.</p></div></section>
+      <section class="panel" id="planBox" hidden style="margin-top:12px">
+        <h2>Termine</h2>
+        <ul class="list" id="planList"></ul>
+      </section>
+      <div id="tvMine" style="margin-top:12px"></div>
+    </div>
+
+    <!-- Mehr: Verwaltung und Einstellungen -->
+    <div id="mehrView" hidden>
+      <div class="panel"><h1 class="lg-h1">Mehr</h1><p class="sub" id="whoName"></p></div>
+      <section class="panel admin" id="adminBox" hidden style="margin-top:12px">
+        <h2>Verwaltung</h2>
+        <div id="adminBody"><p class="sub">Zugänge, Rollen und Spielerinnenprofile für das ganze Team-Board.</p><button class="btn primary" id="adminOpen" type="button">Verwaltung öffnen</button></div>
+      </section>
+      <section class="panel admin" id="coachProfile" hidden style="margin-top:12px">
+        <h2>Profilansicht prüfen</h2>
+        <p class="sub" style="margin:0 0 8px">So sieht eine Spielerin ihr Profil. Nur für Trainer sichtbar.</p>
+        <select id="cpSel" aria-label="Spielerin wählen"></select>
+        <div id="cpOut" style="margin-top:10px"></div>
+      </section>
+      <section class="panel" style="margin-top:12px">
+        <h2>Einstellungen</h2>
+        <ul class="list set">
+          <li><span>Darstellung</span><button type="button" class="btn small" id="themeBtn">Hell / Dunkel</button></li>
+          <li><span>Als App aufs Handy</span><span class="sub">Teilen → „Zum Home-Bildschirm“ (iPhone) bzw. Menü → „App installieren“ (Android)</span></li>
+          <li><span>Anleitung</span><a class="more" href="https://github.com/timjonnie/moskitos2/blob/main/ANLEITUNG.md" target="_blank" rel="noopener">Öffnen →</a></li>
+          <li><span>Abmelden</span><button type="button" class="btn small" id="logout">Abmelden</button></li>
+        </ul>
+        <details id="pwBox" style="margin-top:10px"><summary style="cursor:pointer;font-weight:600">Passwort ändern</summary>
+          <form id="pwForm" class="admin" style="margin-top:10px"><div class="quick"><input type="password" id="pwOld" placeholder="Aktuelles Passwort" autocomplete="current-password" required><input type="password" id="pwNew" placeholder="Neues Passwort (mind. 6)" autocomplete="new-password" required><button class="btn primary small" type="submit">Ändern</button></div><div class="sub" id="pwMsg"></div></form>
+        </details>
+      </section>
+    </div>
+
     <div id="auswView" hidden>
-      <a class="more" href="#" id="avBack" style="margin:0 0 12px">← Zurück zum Team-Board</a>
+      <a class="more" href="#mehr" id="avBack" style="margin:0 0 12px">← Zurück</a>
       <div id="avRoot"></div>
     </div>
-    <div id="berichteView" hidden>
-      <a class="more" href="#" id="brBack" style="margin:0 0 12px">← Zurück zum Team-Board</a>
-      <div id="brRoot"></div>
-    </div>
-    <div id="pokalView" hidden>
-      <a class="more" href="#" id="pvBack" style="margin:0 0 12px">← Zurück zum Team-Board</a>
-      <div id="pvRoot"></div>
-    </div>
-    <div id="ligaView" hidden>
-      <a class="more" href="#" id="lvBack" style="margin:0 0 12px">← Zurück zum Team-Board</a>
-      <div id="lvRoot"></div>
-    </div>
-    <div id="scoutView" hidden>
-      <a class="more" href="#" id="scBack" style="margin:0 0 12px">← Zurück zum Team-Board</a>
-      <div id="scRoot"></div>
-    </div>
-    <div id="gegnerView" hidden>
-      <a class="more" href="#" id="gvBack" style="margin:0 0 12px">← Zurück zum Team-Board</a>
-      <div id="gaRoot"></div>
-    </div>
+    <div id="berichteView" hidden><div id="brRoot"></div></div>
+    <div id="ligaView" hidden><div id="lvRoot"></div></div>
+    <div id="scoutView" hidden><div id="scRoot"></div></div>
+    <div id="gegnerView" hidden><div id="gaRoot"></div></div>
   </div>
 </main>
-<footer class="wrap">Team-Board · Version 4.38 · letzte Aktualisierung 29.11.2026</footer>
+<footer class="wrap">Team-Board · Version 4.39 · letzte Aktualisierung 29.11.2026</footer>
 
 <script>
 window.MKFB=(function(){
@@ -597,6 +600,10 @@ async function gaPdfItems(buf){
   return out;
 }
 
+/* ---------- Ein Export-Knopf für alle Bereiche: Menü mit PDF · Bild · Teilen · CSV (items: [[Attribute, Beschriftung]]) ---------- */
+function xMenu(items,label,extra){items=items.filter(Boolean);if(!items.length)return "";
+  return '<details class="xmenu"><summary class="btn small">'+(label||"Export")+'</summary><div class="xm-pop">'+(extra||"")+items.map(function(it){return '<button type="button" class="xm-it" '+it[0]+'>'+it[1]+'</button>'}).join("")+'</div></details>'}
+document.addEventListener("click",function(e){[].forEach.call(document.querySelectorAll("details.xmenu[open]"),function(d){if(!d.contains(e.target))d.open=false})});
 /* ---------- Disziplinpunkte (eine Stelle für das ganze Team-Board) ----------
    Gelbe Karte 0,5 · 2 Minuten 1 · direkte Rote Karte 4 · Blaue Karte 5.
    Rote Karte nach der 3. Zeitstrafe derselben Spielerin: 0 extra (die drei Zeitstrafen zählen schon).
@@ -884,7 +891,8 @@ function render(){
   var notes=""; try{ notes=localStorage.getItem("mk2_gegner_notiz_"+r.team)||""; }catch(e){}
   ROOT.innerHTML=
    '<div class="panel ga-head"><div><h2>'+esc(r.team)+(isOwn?' – eigene Auswertung':'')+'</h2><p class="ga-sub">'+(nf?(isOwn?"Nächstes Spiel: ":"Nächstes Spiel gegen uns: ")+esc(nf.label):n+" ausgewertete Spielberichte")+'</p></div>'+
-   '<select data-ga="team" aria-label="Mannschaft wählen">'+(ownN?'<optgroup label="Eigene Mannschaft"><option value="'+esc(OWN)+'"'+(isOwn?" selected":"")+'>'+esc(OWN)+' – eigene Auswertung ('+ownN+')</option></optgroup><optgroup label="Gegner">':'')+T.map(function(t){return '<option value="'+esc(t[0])+'"'+(t[0]===r.team?" selected":"")+'>'+esc(t[0])+' ('+t[1]+')</option>';}).join("")+(ownN?'</optgroup>':'')+'</select></div>'+
+   '<select data-ga="team" aria-label="Mannschaft wählen">'+(ownN?'<optgroup label="Eigene Mannschaft"><option value="'+esc(OWN)+'"'+(isOwn?" selected":"")+'>'+esc(OWN)+' – eigene Auswertung ('+ownN+')</option></optgroup><optgroup label="Gegner">':'')+T.map(function(t){return '<option value="'+esc(t[0])+'"'+(t[0]===r.team?" selected":"")+'>'+esc(t[0])+' ('+t[1]+')</option>';}).join("")+(ownN?'</optgroup>':'')+'</select>'+
+   (canExp()?xMenu([['data-ga="xpdf"',"Als PDF"],['data-ga="xpng"',"Als Bild (PNG)"],navigator.canShare&&navigator.share?['data-ga="xshare"',"Teilen …"]:null,ad&&showPl?['data-ga="csv"',"Spielerinnen als CSV"]:null],"Export",'<div id="gaExp" class="xm-opt">'+exportPanel()+'</div>'):'')+'</div>'+
    (isOwn?'<p class="note" style="margin:-4px 0 12px">Ausgewertet aus den offiziellen Spielberichten – wie bei den Gegnern. '+(showPl?'Werte einzelner Spielerinnen sieht nur der Trainerstab.':'Hier stehen nur Mannschaftswerte.')+'</p>':'')+
    '<div class="panel">'+(n<3?'<p class="ga-warn">Nur '+n+' Spielbericht'+(n===1?"":"e")+'. Ein erster Eindruck, noch kein Muster.</p>':'')+
      '<div class="ga-kpis">'+k.map(function(x){return '<div class="ga-kpi"><b>'+x[0]+'</b><span>'+x[1]+'</span></div>';}).join("")+'</div>'+
@@ -902,16 +910,13 @@ function render(){
    '<div class="ga-two">'+(isOwn?'<div class="panel"><h3 style="margin:0 0 8px">Heim und auswärts</h3><p>'+[haLine(r,true),haLine(r,false)].filter(Boolean).join("<br>")+'</p></div>':'<div class="panel"><h3 style="margin:0 0 8px">Gegen uns</h3>'+(own.length?'<p>'+own.map(function(g){return dd(g.date)+": "+esc(g.home)+" – "+esc(g.away)+" <b>"+g.score[0]+":"+g.score[1]+"</b>";}).join("<br>")+'</p>':'<p>Diese Saison noch kein Spiel gegen '+esc(r.team)+'.</p>')+
      (common.length?'<p><b>Gemeinsame Gegner</b><br>'+common.map(function(c){ var us=c.o.home===OWN?c.o.score[0]:c.o.score[1], th=c.o.home===OWN?c.o.score[1]:c.o.score[0]; return esc(c.g.opp)+": "+esc(r.team)+" "+c.g.gf+":"+c.g.ga+", wir "+us+":"+th; }).join("<br>")+'</p>':'')+'</div>')+
      (ad?'<div class="panel"><h3 style="margin:0 0 8px">Trainer-Notizen</h3><textarea data-ga="notes" placeholder="Abwehrsystem, Auslösungen, Torhüterin … aus Video und eigener Statistik">'+esc(notes)+'</textarea><p class="note">Nur für Admin und Trainer sichtbar, gespeichert auf diesem Gerät.</p></div>':'')+'</div>'+
-   (canExp()?'<div id="gaExp">'+exportPanel()+'</div>':'')+
    (ad?'<div class="panel"><h3 style="margin:0 0 8px">Spielberichte hinzufügen</h3>'+
      '<div class="ga-row" style="margin-top:0"><label class="btn primary" style="display:inline-flex;align-items:center;gap:6px">PDFs auswählen<input type="file" accept="application/pdf,.pdf,.php" multiple data-ga="pdf" style="display:none"></label></div>'+
      '<div class="ga-row"><input type="url" data-ga="link" placeholder="Link zum Spielbericht (handball360 …)" style="flex:1 1 240px;min-width:0;font:inherit;font-size:14px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink)"><button class="btn" data-ga="fetch">Abrufen</button></div>'+
      '<p class="note" style="margin-top:8px">Mehrere PDFs auf einmal möglich (auch Dateien „dhb_acta_completa_pdf.php“ direkt aus handball360). Ein Bericht, der schon da ist, wird ersetzt. '+(H().db&&H().db()?'Gespeichert wird in der Datenbank, Lucas sieht neue Berichte sofort.':'Gespeichert wird auf diesem Gerät. Für die Mannschaft danach unter Verwaltung eine neue Version exportieren.')+'</p>'+
      '<ul id="gaLog" class="note" style="margin:8px 0 0;padding-left:18px">'+logHtml()+'</ul>'+(LOG.length?'<div class="ga-row"><button class="btn small" data-ga="clearlog">Protokoll leeren</button></div>':'')+
      manageHtml()+'</div>':'')+
-   (ad?'<div class="panel"><h3 style="margin:0 0 8px">Daten &amp; Export</h3><div class="ga-row"><button class="btn" data-ga="csv">Spielerinnen als CSV</button><button class="btn" data-ga="json">Alle Daten als JSON</button>'+
-     '<label class="btn" style="display:inline-flex;align-items:center;gap:6px">JSON einspielen<input type="file" accept=".json,application/json" data-ga="file" style="display:none"></label></div>'+
-     '<p class="note" style="margin-top:8px">Datenstand: '+DATA.games.length+' Spielberichte, zuletzt '+esc(DATA.updated||"–")+'. Neue Berichte kommen montags als JSON aus dem automatischen Abruf.</p></div>':'');
+   '';
   var scEl=ROOT.querySelector("#gaScor"); if(scEl) scEl.innerHTML=cScorers(r,width("gaScor"));
   ROOT.querySelector("#gaPh").innerHTML=cPhases(r,width("gaPh"));
   ROOT.querySelector("#gaCur").innerHTML=cCurve(r,ST.game,width("gaCur"));
@@ -923,7 +928,8 @@ function manageHtml(){
     '<div class="ga-tbl" style="margin-top:8px"><table>'+gs.map(function(g){ var k=key(g), chk=g.note&&/^Prüfen/.test(g.note);
       return '<tr><td>'+(g.comp==="Pokal"?"Pokal":"ST"+(g.st||"?"))+'</td><td>'+dd(g.date)+'</td><td style="white-space:normal">'+esc(g.home)+' – '+esc(g.away)+(chk?'<br><span class="neg">'+esc(g.note)+'</span>':'')+'</td><td class="n"><b>'+g.score[0]+':'+g.score[1]+'</b></td>'+
         '<td><button class="btn small" data-ga="del" data-key="'+esc(k)+'">Entfernen</button></td></tr>'; }).join("")+'</table></div>'+
-    '<p class="note" style="margin-top:6px">Entfernte Berichte kannst du jederzeit neu hochladen.</p></details>';
+    '<p class="note" style="margin-top:6px">Entfernte Berichte kannst du jederzeit neu hochladen. Datenstand: '+DATA.games.length+' Spielberichte, zuletzt '+esc(DATA.updated||"–")+'.</p>'+
+    '<div class="ga-row"><button class="btn small" data-ga="json">Alle Daten als JSON sichern</button><label class="btn small" style="display:inline-flex;align-items:center;gap:6px">JSON einspielen<input type="file" accept=".json,application/json" data-ga="file" style="display:none"></label></div></details>';
 }
 /* ---------- Export ---------- */
 function save(blob,name){ if(H().saveBlob) return H().saveBlob(blob,name); var u=URL.createObjectURL(blob),a=document.createElement("a"); a.href=u; a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){URL.revokeObjectURL(u);},4000); }
@@ -1090,12 +1096,10 @@ async function exportFull(kind,btn){
   finally{ btn.disabled=false; btn.textContent=old; }
 }
 function exportPanel(){
-  var ad=admin(), o=xOpts(), share=!!(navigator.canShare&&navigator.share);
-  return '<div class="panel"><h3 style="margin:0 0 8px">Komplette Analyse exportieren</h3>'+
-    '<label class="ga-chk"><input type="checkbox" data-ga="xins"'+(ST.xins?" checked":"")+'> „Das fällt auf“'+(R&&R.team===OWN?' und Werte einzelner Spielerinnen':'')+' mitexportieren <span class="note">(nur für den Trainerstab)</span></label>'+
-    (ad?'<label class="ga-chk"><input type="checkbox" data-ga="xnotes"'+(ST.xnotes?" checked":"")+'> Trainer-Notizen mitexportieren</label>':'')+
-    '<p class="note" style="margin-top:6px">'+(o.staff?'<b class="neg">Version für den Trainerstab</b> – nicht in die Mannschaftsgruppe schicken.':(R&&R.team===OWN?'<b>Version für die Mannschaft:</b> Kennzahlen, Torphasen, Spielverläufe, Ergebnisse, Heim und auswärts – ohne Werte einzelner Spielerinnen.':'<b>Version für die Mannschaft:</b> Kennzahlen, Torschützinnen, Torphasen, Spielverläufe, Ergebnisse und Spiele gegen uns.'))+'</p>'+
-    '<div class="ga-row">'+(share?'<button class="btn primary" data-ga="xshare">Teilen …</button>':'')+'<button class="btn'+(share?'':' primary')+'" data-ga="xpdf">Als PDF</button><button class="btn" data-ga="xpng">Als Bild (PNG)</button></div></div>';
+  var ad=admin(), o=xOpts();
+  return '<label class="ga-chk"><input type="checkbox" data-ga="xins"'+(ST.xins?" checked":"")+'> „Das fällt auf“'+(R&&R.team===OWN?' und Werte einzelner Spielerinnen':'')+' mit <span class="note">(nur Trainerstab)</span></label>'+
+    (ad?'<label class="ga-chk"><input type="checkbox" data-ga="xnotes"'+(ST.xnotes?" checked":"")+'> Trainer-Notizen mit</label>':'')+
+    '<p class="note" style="margin:4px 0 6px">'+(o.staff?'<b class="neg">Version für den Trainerstab</b> – nicht in die Mannschaftsgruppe schicken.':'<b>Version für die Mannschaft</b> – ohne Werte einzelner Spielerinnen'+(R&&R.team===OWN?'':' der eigenen Mannschaft')+'.')+'</p>';
 }
 function merge(inc){
   if(!inc||!Array.isArray(inc.games)) throw new Error("keine Spielliste (games)");
@@ -1264,7 +1268,7 @@ async function doLogin(ev){
   }catch(e){msg.textContent=fbErr(e);$("lgPass").value="";$("lgPass").focus()}
   finally{btn.disabled=false;btn.textContent="Anmelden"}
 }
-function showLogin(){$("dash").hidden=true;$("who").hidden=true;$("setup").hidden=true;$("login").hidden=false;setTimeout(function(){$("lgUser").focus()},50)}
+function showLogin(){$("dash").hidden=true;$("tabbar").hidden=true;document.body.classList.remove("tb");$("setup").hidden=true;$("login").hidden=false;setTimeout(function(){$("lgUser").focus()},50)}
 async function logout(){try{var c=await MKFB.sdk();await c.auth.signOut()}catch(e){}SES=null;showLogin()}
 
 /* ---------- Daten laden ---------- */
@@ -1395,18 +1399,15 @@ async function showDash(){
   TEAM=null;MY_P=null;PROFILES=null;COACH=null;RSVP={};
   $("coachProfile").hidden=true;$("cpOut").innerHTML="";$("cpSel").innerHTML="";$("meBox").hidden=true;$("planBox").hidden=true;$("newBanner").hidden=true;$("rsvpBox").hidden=true;
   $("adminBody").innerHTML='<p class="sub">Zugänge, Rollen, Namensabgleich und Spielerinnenprofile.</p><button class="btn primary" id="adminOpen" type="button">Verwaltung öffnen</button>';$("adminOpen").onclick=openAdmin;
-  $("login").hidden=true;$("setup").hidden=true;$("dash").hidden=false;$("who").hidden=false;
+  $("login").hidden=true;$("setup").hidden=true;$("dash").hidden=false;
   $("whoName").textContent=SES.u+(SES.role?" · "+(ROLES[SES.role]||SES.role):"");
-  if(SES.role==="scout"){$("scBack").hidden=true;$("adminBox").hidden=true;$("quick").innerHTML="";
+  buildTabbar();
+  if(SES.role==="scout"){$("adminBox").hidden=true;
     PUB=await fetch("gegner_daten.json",{cache:"no-cache"}).then(function(r){return r.ok?r.json():null}).catch(function(){return null});
     if(location.hash!=="#scouting")location.replace("#scouting");else route();return}
-  $("scBack").hidden=false;
-  $("tilesWrap").hidden=false;$("tTraining").hidden=!isCoach();$("tAnalyse").hidden=!isCoach();$("tMine").hidden=!(SES.role==="spielerin");
-  $("lastLink").hidden=!isCoach();$("adminBox").hidden=!isAdmin();
-  var q="";
-  if(isCoach()){q+='<a class="qbtn" href="analyse/#erfassung"><span class="dot"></span>Spiel erfassen</a><a class="qbtn" href="training/"><span class="dot"></span>Kader fürs nächste Spiel</a><a class="qbtn" href="#gegner" id="qBericht"><span class="dot"></span>Bericht</a><a class="qbtn" href="#liga"><span class="dot"></span>Ligastatistik</a><a class="qbtn" href="#berichte"><span class="dot"></span>Spielberichte</a><a class="qbtn" href="#scouting"><span class="dot"></span>Scouting</a>';
-    q+=isAdmin()?'<button class="qbtn" type="button" id="qAdmin"><span class="dot"></span>Zugänge verwalten</button>':""}
-  $("quick").innerHTML=q;if($("qBericht"))$("qBericht").onclick=function(){if(window.MKOpp&&MKOpp.select)MKOpp.select("Moskitos 2")};["tGegner","nextLink"].forEach(function(id){if($(id))$(id).onclick=function(){if(window.MKOpp&&MKOpp.select)MKOpp.select(null)}});if($("qAdmin"))$("qAdmin").onclick=function(){$("adminBox").scrollIntoView({behavior:"smooth"});openAdmin()};
+  $("adminBox").hidden=!isAdmin();$("toolBox").hidden=!isCoach();
+  $("tvTitle").textContent=isCoach()?"Team":"Ich";$("tvSub").textContent=isCoach()?"Saison, Teamwerte, Termine und alle Werkzeuge für den Trainerstab.":"Deine Werte und deine komplette Auswertung.";
+  $("nextLink").onclick=function(){if(window.MKOpp&&MKOpp.select)MKOpp.select(null)};
   PUB=await fetch("gegner_daten.json",{cache:"no-cache"}).then(function(r){return r.ok?r.json():null}).catch(function(){return null});
   if(PUB&&isCoach())subscribeUploads();
   var FEHL=[];function safe(name,fn){try{fn()}catch(e){FEHL.push(name);console.error(name,e)}}
@@ -1427,7 +1428,6 @@ async function showDash(){
   if(FEHL.length){var st=$("stand");st.textContent=(st.textContent?st.textContent+" ":"")+"Nicht geladen: "+FEHL.filter(function(x,i,a){return a.indexOf(x)===i}).join(", ")+" – bitte Seite neu laden oder Bescheid geben."}
 }
 /* ---------- Ligastatistik (aus allen Spielberichten) ---------- */
-var LIGA=null;
 function ligaRows(games){
   var gs=games.filter(function(g){return g.score&&g.events&&g.comp!=="Pokal"}),n=gs.length;if(!n)return [];
   function tm(t){return t===OWN?'<span class="own">'+esc(t)+'</span>':esc(t)}
@@ -1460,11 +1460,11 @@ function ligaRows(games){
   var ba=tbest(function(t){return t.af}),bd=tbest(function(t){return t.aa},true);
   // Führende Mannschaft bei 7m (Quote, mind. 5 Würfe; meiste Treffer) und Zeitstrafen je Spiel
   var TP=TL.filter(function(t){return t.pa>=5}),pq=TP.length?(function(){var v=null,l=[];TP.forEach(function(t){var x=Math.round(t.pg/t.pa*1000);if(v==null||x>v){v=x;l=[t]}else if(x===v)l.push(t)});return l})():[];
-  var pm=tbest(function(t){return t.pg}),tw=tbest(function(t){return t.dp.dp/t.sp}),fr=tbest(function(t){return t.dp.dp/t.sp},1);
+  var pm=tbest(function(t){return t.pg}),tw=tbest(function(t){return t.dp.dp/t.sp});
   var penTxt=(pq.length?"Beste Quote: "+list(pq,function(t){return tm(t.team)+" "+Math.round(t.pg/t.pa*100)+" % ("+t.pg+"/"+t.pa+")"}):"")+
     (pm.v?(pq.length?"<br>":"")+"Meiste verwandelt: "+list(pm.l,function(t){return tm(t.team)+" ("+t.pg+")"}):"");
   function dpl(t){return tm(t.team)+" "+dpNum(t.dp.dp/t.sp)+" je Spiel ("+dpTxt(t.dp)+")"}
-  var twoTxt=tw.v?"Meiste: "+list(tw.l,dpl)+(fr.v!=null?"<br>Fairste: "+list(fr.l,dpl):""):"Gelb 0,5 · 2 Min. 1 · Rot 4 · Blau 5";
+  var twoTxt=tw.v?"Meiste: "+list(tw.l,dpl):"Gelb 0,5 · 2 Min. 1 · Rot 4 · Blau 5";
   function tq(t,k){return tm(t.team)+" ("+t[k]+" "+(k==="gf"?"Tore":"Gegentore")+" in "+t.sp+" Spiel"+(t.sp===1?"":"en")+")"}
   var R=[
     ["Spiele",n,"",hs+" Heimsiege – "+u+" Remis – "+as+" Gastsiege"],
@@ -1485,40 +1485,9 @@ function ligaRows(games){
   return R.concat(lgRekordRows(gs,tm));
 }
 function ligaStats(games){
-  var R=ligaRows(games);LIGA={rows:R,n:games.filter(function(g){return g.score&&g.events}).length};if(!R.length)return '<p class="sub">Noch keine Spielberichte.</p>';
+  var R=ligaRows(games);if(R.length)R=R.concat(lgExtraRows(games));if(!R.length)return '<p class="sub">Noch keine Spielberichte.</p>';
   return R.map(function(r){return '<div class="lg-it"><div class="lg-l">'+r[0]+'</div><div class="lg-v">'+r[1]+(r[2]?'<small>'+r[2]+'</small>':'')+'</div><div class="lg-d">'+r[3]+'</div></div>'}).join("");
 }
-// Export der Ligastatistik – gleiches Format wie die Gegneranalyse (A4-PDF, langes PNG, Teilen)
-async function ligaBlocks(){
-  var X=window.MKOpp&&MKOpp.x;if(!X||!LIGA||!LIGA.rows.length)throw new Error("Ligastatistik noch nicht geladen");
-  var P=X.XP,W=X.XW,PAD=X.XPAD,B=[],season=(PUB&&PUB.season)||"",upd=(PUB&&PUB.updated)||new Date().toLocaleDateString("de-DE");
-  // Alles in einen Baustein: passt er nicht auf eine Seite, verkleinert der Seitenbauer ihn – die Statistik bleibt einseitig
-  var C=X.canvas(4000),cy=0;function blk(draw){var c=X.canvas(1600),y=draw(c[1]);C[1].drawImage(c[0],0,cy);cy+=y+8}
-  function txt(h){return String(h).replace(/<span class="own">([\s\S]*?)<\/span>/g,"<b>$1</b>")}
-  blk(function(x){x.fillStyle=P.band;x.fillRect(0,0,W,220);
-    X.t(x,"LIGASTATISTIK",PAD,74,{w:700,size:24,color:"#F6C98B"});
-    var tw=X.t(x,"Oberliga Frauen",PAD,142,{w:700,size:58,color:P.bandInk});X.t(x,".",PAD+tw+2,142,{w:700,size:58,color:P.accent});
-    X.t(x,"HV Saar"+(season?" · Saison "+season:""),PAD,186,{size:23,color:P.bandMuted});
-    X.t(x,"Aus "+LIGA.n+" offiziellen Spielberichten · Stand "+upd+" · Spiele mit Moskitos 2 fett",PAD,260,{size:20,color:P.muted});return 276});
-  LIGA.rows.forEach(function(r,i){blk(function(x){var y=4,vw=300;x.fillStyle=P.line;if(i)x.fillRect(PAD,0,W-PAD*2,2);
-    X.t(x,r[0],PAD,y+26,{size:19,color:P.muted});
-    var y2=X.rich(x,txt(r[3]),PAD,y+56,W-PAD*2-vw-20,{size:22,lh:30});
-    X.t(x,String(r[1]),W-PAD,y+48,{w:700,size:36,align:"right"});
-    if(r[2])X.t(x,String(r[2]).replace(/<[^>]+>/g,""),W-PAD,y+76,{size:18,color:P.muted,align:"right"});
-    return Math.max(y2-12,y+82)+2})});
-  B.push(X.crop(C[0],cy));return B;
-}
-async function ligaExport(kind,btn){
-  var X=window.MKOpp&&MKOpp.x,old=btn.textContent;btn.disabled=true;btn.textContent="Wird erstellt …";
-  try{try{if(document.fonts&&document.fonts.ready)await document.fonts.ready}catch(e){}
-    var B=await ligaBlocks(),name="Ligastatistik_Oberliga_Frauen_"+new Date().toISOString().slice(0,10);
-    if(kind==="pdf")X.save(await X.pdf(X.pages(B,false)),name+".pdf");
-    else if(kind==="png")X.save(await X.blob(X.long(B,false),"image/png"),name+".png");
-    else{var f=new File([await X.pdf(X.pages(B,false))],name+".pdf",{type:"application/pdf"});
-      if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:"Ligastatistik Oberliga Frauen"});else X.save(f,f.name)}}
-  catch(err){if(!err||err.name!=="AbortError")alert("Export nicht möglich: "+((err&&err.message)||err))}
-  finally{btn.disabled=false;btn.textContent=old}}
-document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-lx]");if(b)ligaExport(b.dataset.lx,b)});
 // Zusätzliche Saisonwerte unter „Form und Trend“ (öffentliche Spielberichte)
 function trendMore(rs){
   if(!rs.length)return "";var h="";
@@ -1545,7 +1514,7 @@ function trendMore(rs){
   return h;
 }
 /* ---------- Ligastatistik-Seite (#liga): alles aus den öffentlichen Spielberichten ---------- */
-var LV={tab:"heim",cmp:""};
+var LV={tab:"heim",cmp:"",comp:"liga",view:"tab",open:null};
 function lgGames(){return ((PUB&&PUB.games)||[]).filter(function(g){return g.score&&g.events&&g.comp!=="Pokal"}).sort(function(a,b){return a.date.localeCompare(b.date)||(a.st||0)-(b.st||0)})}
 function lgTeam(t){return t===OWN?'<span class="lg-own">'+esc(t)+'</span>':esc(t)}
 function lgShort(t){return t===OWN?'<b class="lg-own">'+esc(shortName(t))+'</b>':esc(shortName(t))}
@@ -1694,31 +1663,53 @@ function lgRanglisten(gs){var P=lgPlayers(gs);
     top.map(function(p,i){return '<tr class="'+(p.team===OWN?"own":"")+'"><td class="n">'+(i+1)+'</td><td>'+nm(p)+'</td><td class="n">'+p.sp+'</td><td class="n"><b>'+p.t+'</b></td><td class="n">'+fmt(p.t/Math.max(p.sp,1))+'</td><td class="n">'+p.pg+'</td></tr>'}).join("")+'</table></div>'+
     '<h3>Siebenmeter-Schützinnen <span class="sub">(ab 5 Würfen)</span></h3><div style="overflow-x:auto"><table class="lgt"><tr><th class="n">#</th><th>Spielerin</th><th class="n">Treffer</th><th class="n">Quote</th></tr>'+
     pen.map(function(p,i){return '<tr class="'+(p.team===OWN?"own":"")+'"><td class="n">'+(i+1)+'</td><td>'+nm(p)+'</td><td class="n">'+p.pg+'/'+p.pa+'</td><td class="n"><b>'+Math.round(p.pg/p.pa*100)+' %</b></td></tr>'}).join("")+'</table></div>'}
+/* ---------- Seite #liga: Wettbewerb (Oberliga | Pokal) × Reiter (Tabelle bzw. Runden · Statistik · Ranglisten) ----------
+   Eine Abschnittsliste für beide Wettbewerbe (lgParts) – Ansicht und Export nutzen dieselbe. */
+function lgCommon(gs,p){return [[p+"Ph","Phasen-Tabelle",lgPhasen(gs)],[p+"Sp","Spannung und Comebacks",lgSpannung(gs)],[p+"Dis","Disziplin",lgDisziplin(gs)],
+  [p+"Az","Auszeiten-Wirkung",lgAuszeiten(gs)],[p+"Uz","Unter- und Überzahl",lgUnterzahl(gs)]]}
+function lgTabsHtml(gs){var TABS=[["heim","Heim"],["ausw","Auswärts"],["hz1","1. Halbzeit"],["hz2","2. Halbzeit"],["form","Form (letzte 5)"]];
+  return '<div class="lg-tabs" role="tablist">'+TABS.map(function(t){return '<button type="button" role="tab" data-lgtab="'+t[0]+'" aria-selected="'+(LV.tab===t[0])+'">'+t[1]+'</button>'}).join("")+'</div><div id="lgTabBody">'+lgTable(lgAgg(lgEntries(gs,LV.tab)))+'</div>'+
+    '<p class="sub">'+(LV.tab==="form"?"Nur die letzten 5 Spiele jeder Mannschaft.":LV.tab.indexOf("hz")===0?"Wertung nur nach dem Ergebnis dieser Halbzeit.":"Nur "+(LV.tab==="heim"?"Heim":"Auswärts")+"spiele.")+'</p>'}
+function lgParts(comp,forExport){var cup=comp==="pokal",gs=cup?brCupGames():lgGames(),T,S;
+  if(cup){T=[["pkWeg","Weg von Moskitos 2",pkWeg()],["pkRd","Alle Runden",pkRoundsHtml()]];
+    S=[["pkUe","Übersicht und Rekorde",'<div class="liga">'+pkRowsHtml(gs)+'</div>'],["pkRv","Runden im Vergleich",pkRunden(gs)]].concat(gs.length?lgCommon(gs,"pk"):[])}
+  else{var TB=[["heim","Heimtabelle"],["ausw","Auswärtstabelle"],["hz1","Tabelle 1. Halbzeit"],["hz2","Tabelle 2. Halbzeit"],["form","Formtabelle (letzte 5 Spiele)"]];
+    T=[["lgSt","Spieltag",lgSpieltag(gs)],["lgTab","Tabellen",forExport?TB.map(function(t){return '<h3>'+t[1]+'</h3>'+lgTable(lgAgg(lgEntries(gs,t[0])))}).join(""):lgTabsHtml(gs)],
+      ["lgVer","Tabellenverlauf",'<div id="lgVerBody">'+lgVerlauf(gs)+'</div>'],["lgRest","Restprogramm Moskitos 2",lgRest(gs)]];
+    S=[["lgRek","Übersicht und Rekorde",'<div class="liga">'+ligaStats((PUB&&PUB.games)||[])+'</div>']].concat(lgCommon(gs,"lg"))}
+  return {gs:gs,tab:T,stat:S,rang:isCoach()&&gs.length?[[cup?"pkRang":"lgRang","Ranglisten",lgRanglisten(gs)]]:[]}}
+function lgHead(cup,n){return cup?esc(cupName())+' · Pokal Frauen · HV Saar'+(PUB.season?" · Saison "+esc(PUB.season):"")+' · '+n+' Spielberichte':'Oberliga Frauen'+(PUB.season?" · Saison "+esc(PUB.season):"")+' · '+n+' Spielberichte · Stand '+esc(PUB.updated||"–")}
 function renderLiga(){
-  var gs=lgGames();if(!gs.length){$("lvRoot").innerHTML='<div class="panel"><p class="sub">Noch keine Spielberichte.</p></div>';return}
-  var TABS=[["heim","Heim"],["ausw","Auswärts"],["hz1","1. Halbzeit"],["hz2","2. Halbzeit"],["form","Form (letzte 5)"]];
-  var SEC=[["lgSt","Spieltag"],["lgTab","Tabellen"],["lgVer","Tabellenverlauf"],["lgPh","Phasen"],["lgSp","Spannung"],["lgRek","Rekorde"],["lgDis","Disziplin"],["lgAz","Auszeiten"],["lgUz","Unter-/Überzahl"],["lgRest","Restprogramm"]].concat(isCoach()?[["lgRang","Ranglisten"],["lgExp","Export"]]:[]);
-  function sec(id,title,body){return '<section class="panel lg-sec" id="'+id+'"><h2>'+title+'</h2>'+body+'</section>'}
-  $("lvRoot").innerHTML='<div class="panel"><h1 class="lg-h1">Ligastatistik</h1><p class="sub">Oberliga Frauen'+(PUB.season?" · Saison "+esc(PUB.season):"")+' · '+gs.length+' Spielberichte · Stand '+esc(PUB.updated||"–")+'</p>'+
-      '<nav class="lg-nav">'+SEC.map(function(s){return '<button type="button" data-lgjump="'+s[0]+'">'+s[1]+'</button>'}).join("")+'</nav></div>'+
-    sec("lgSt","Spieltag",lgSpieltag(gs))+
-    sec("lgTab","Tabellen",'<div class="lg-tabs" role="tablist">'+TABS.map(function(t){return '<button type="button" role="tab" data-lgtab="'+t[0]+'" aria-selected="'+(LV.tab===t[0])+'">'+t[1]+'</button>'}).join("")+'</div><div id="lgTabBody">'+lgTable(lgAgg(lgEntries(gs,LV.tab)))+'</div>'+
-      '<p class="sub">'+(LV.tab==="form"?"Nur die letzten 5 Spiele jeder Mannschaft.":LV.tab.indexOf("hz")===0?"Wertung nur nach dem Ergebnis dieser Halbzeit.":"Nur "+(LV.tab==="heim"?"Heim":"Auswärts")+"spiele.")+'</p>')+
-    sec("lgVer","Tabellenverlauf",'<div id="lgVerBody">'+lgVerlauf(gs)+'</div>')+
-    sec("lgPh","Phasen-Tabelle",lgPhasen(gs))+
-    sec("lgSp","Spannung und Comebacks",lgSpannung(gs))+
-    sec("lgRek","Übersicht und Rekorde",'<div class="liga">'+ligaStats((PUB&&PUB.games)||[])+'</div>')+
-    sec("lgDis","Disziplin",lgDisziplin(gs))+
-    sec("lgAz","Auszeiten-Wirkung",lgAuszeiten(gs))+
-    sec("lgUz","Unter- und Überzahl",lgUnterzahl(gs))+
-    sec("lgRest","Restprogramm Moskitos 2",lgRest(gs))+
-    (isCoach()?sec("lgRang","Ranglisten",lgRanglisten(gs)):"")+lvExportPanel();
-}
-document.addEventListener("click",function(e){var t=e.target.closest&&e.target.closest("[data-lgtab],[data-lgjump]");if(!t||!$("lvRoot").contains(t))return;
-  if(t.dataset.lgjump){var el=$(t.dataset.lgjump);if(el)el.scrollIntoView({behavior:"smooth",block:"start"});return}
-  LV.tab=t.dataset.lgtab;renderLiga();var el2=$("lgTab");if(el2)el2.scrollIntoView({block:"start"})});
+  if(!PUB){$("lvRoot").innerHTML='<div class="panel"><p class="sub">Noch keine Spielberichte.</p></div>';return}
+  var cup=LV.comp==="pokal",P=lgParts(LV.comp),tabs=[["tab",cup?"Runden":"Tabelle"],["stat","Statistik"]].concat(P.rang.length?[["rang","Ranglisten"]]:[]);
+  if(!tabs.some(function(t){return t[0]===LV.view}))LV.view="tab";
+  var sh=!!(navigator.canShare&&navigator.share);
+  var h='<div class="panel"><div class="vh"><h1 class="lg-h1">Liga</h1>'+(isCoach()?xMenu([["data-lvx=\"pdf\"","Als PDF"],P.rang.length?["data-lvx=\"pdfr\"","Als PDF mit Ranglisten"]:null,["data-lvx=\"png\"","Als Bild (PNG)"],sh?["data-lvx=\"share\"","Teilen …"]:null]):'')+'</div>'+
+    '<div class="seg" role="tablist" aria-label="Wettbewerb"><button type="button" data-lvcomp="liga" aria-selected="'+!cup+'">Oberliga</button><button type="button" data-lvcomp="pokal" aria-selected="'+cup+'">Pokal</button></div>'+
+    '<p class="sub" style="margin:8px 0 0">'+lgHead(cup,P.gs.length)+'</p>'+
+    '<div class="lg-tabs vt" role="tablist" style="margin:12px 0 0">'+tabs.map(function(t){return '<button type="button" role="tab" data-lvview="'+t[0]+'" aria-selected="'+(LV.view===t[0])+'">'+t[1]+'</button>'}).join("")+'</div></div>';
+  if(LV.view==="stat")h+=P.stat.map(function(s,i){return '<details class="panel lg-sec acc" id="'+s[0]+'"'+(LV.open===s[0]||(!LV.open&&i===0)?' open':'')+'><summary><h2>'+s[1]+'</h2></summary>'+s[2]+'</details>'}).join("");
+  else (LV.view==="rang"?P.rang:P.tab).forEach(function(s){h+='<section class="panel lg-sec" id="'+s[0]+'"><h2>'+s[1]+'</h2>'+s[2]+'</section>'});
+  if(cup&&!P.gs.length&&LV.view==="stat")h+='<div class="panel lg-sec"><p class="sub">Noch keine Pokal-Spielberichte.</p></div>';
+  $("lvRoot").innerHTML=h}
+document.addEventListener("click",function(e){var t=e.target.closest&&e.target.closest("[data-lgtab],[data-lvcomp],[data-lvview]");if(!t||!$("lvRoot").contains(t))return;
+  if(t.dataset.lvcomp){LV.comp=t.dataset.lvcomp;LV.open=null;renderLiga();return}
+  if(t.dataset.lvview){LV.view=t.dataset.lvview;renderLiga();return}
+  LV.tab=t.dataset.lgtab;var b=$("lgTabBody");if(b){var w=document.createElement("div");w.innerHTML=lgTabsHtml(lgGames());$("lgTab").querySelector(".lg-tabs").replaceWith(w.children[0]);b.replaceWith(w.querySelector("#lgTabBody"));var p=$("lgTab").querySelector("p.sub");if(p)p.replaceWith(w.querySelector("p.sub"))}});
+// Statistik: immer nur ein Abschnitt offen
+document.addEventListener("toggle",function(e){var d=e.target;if(!d||!d.classList||!d.classList.contains("acc")||!d.open||!$("lvRoot").contains(d))return;LV.open=d.id;
+  [].forEach.call($("lvRoot").querySelectorAll("details.acc[open]"),function(x){if(x!==d)x.open=false});setTimeout(function(){var r=d.getBoundingClientRect();if(r.top<0||r.top>innerHeight*0.6)d.scrollIntoView({block:"start",behavior:"smooth"})},30)},true);
 document.addEventListener("change",function(e){var t=e.target;if(t&&t.hasAttribute&&t.hasAttribute("data-lgcmp")){LV.cmp=t.value;$("lgVerBody").innerHTML=lgVerlauf(lgGames())}});
-/* ---------- Startseite: Ligastatistik bis zur Höhe der linken Spalte mit weiteren Kennzahlen füllen ---------- */
+/* Pokal: alle Runden mit Paarungen */
+function pkRoundsHtml(){var R=pkRounds();if(!R.length)return '<p class="sub">Noch keine Pokaldaten. Sie kommen mit dem nächsten Montags-Abruf.</p>';
+  var G=pkGames(),played=G.filter(function(e){return e.status==="gespielt"||e.status==="Ergebnis"}),goals=played.reduce(function(s,e){return s+e.score[0]+e.score[1]},0);
+  var h=played.length?'<div class="facts"><div class="fact"><b>'+played.length+'</b><span>Spiele mit Ergebnis</span></div><div class="fact"><b>'+fmt(goals/played.length)+'</b><span>Tore je Spiel</span></div><div class="fact"><b>'+G.filter(function(e){return e.status==="kampflos"}).length+'</b><span>kampflos entschieden</span></div></div>':'';
+  R.forEach(function(r){var real=r.games.filter(function(e){return e.home||e.away}),d=r.games.map(function(e){return e.date}).filter(Boolean).sort();
+    if(!d.length&&(r.name==="Halbfinale"||r.name==="Finale")&&pkOster())d=[pkOster()];
+    h+='<h3>'+esc(r.name)+'</h3><p class="sub" style="margin:0 0 6px">'+(d.length?(d[0]===d[d.length-1]?esc(pkWhen({date:d[0],round:r.name})).replace(/, $/,"")+(!r.games.some(function(e){return e.date})?" (Ostermontag)":""):"vom "+dd(d[0])+" bis "+dd(d[d.length-1])+d[d.length-1].slice(0,4)):"Termin offen")+'</p>'+
+      (real.length?'<ul class="list">'+real.map(pkLine).join("")+'</ul>':'<p class="sub">Paarungen stehen noch nicht fest ('+r.games.length+' Spiel'+(r.games.length===1?'':'e')+').</p>')});
+  return h+'<p class="sub" style="margin-top:10px">„kampflos“: ohne Spiel entschieden, der Sieger steht in der nächsten Runde. Spielberichte der Pokalspiele unter „Spiele“.</p>'}
+/* ---------- Weitere Liga-Werte (beste Heim-/Auswärtsmannschaft, Phasen, Serien, Auszeiten) ---------- */
 function lgExtraRows(all){
   var gs=all.filter(function(g){return g.score&&g.events&&g.comp!=="Pokal"}).sort(function(a,b){return a.date.localeCompare(b.date)});if(!gs.length)return [];
   function tmh(t){return t===OWN?'<span class="own">'+esc(t)+'</span>':esc(t)}
@@ -1743,24 +1734,6 @@ function lgExtraRows(all){
     AZ.length?["Wirksamste Auszeiten",sg(Math.round(AZ[0].w/AZ[0].n*10)/10).replace(".",","),"Tore Veränderung je Auszeit",tmh(AZ[0].team)+" ("+AZ[0].n+" Auszeiten)"]:null];
   return R.filter(Boolean);
 }
-var LGX=[],lgFillT=null;
-function lgRowHtml(r){return '<div class="lg-it lg-x"><div class="lg-l">'+r[0]+'</div><div class="lg-v">'+r[1]+(r[2]?'<small>'+r[2]+'</small>':'')+'</div><div class="lg-d">'+r[3]+'</div></div>'}
-function fillLiga(){
-  var box=$("ligaBox"),liga=$("liga"),row=box&&box.closest(".row.lt");if(!box||!liga||!row)return;
-  liga.querySelectorAll(".lg-x").forEach(function(e){e.remove()});liga.classList.remove("lg-fill");liga.style.removeProperty("--lgpad");
-  var cols=getComputedStyle(row).gridTemplateColumns.split(" ").length;if(cols<2||!box.open||!LGX.length||$("dash").hidden||$("boardView").hidden)return;
-  // natürliche Höhen messen (ohne Strecken), dann Zeilen ergänzen und Rest gleichmäßig verteilen
-  var left=row.children[0],trend=left.querySelector(".trend");row.style.alignItems="start";box.style.flex="none";if(trend)trend.style.flex="none";
-  var target=left.offsetHeight;
-  for(var i=0;i<LGX.length;i++){liga.insertAdjacentHTML("beforeend",lgRowHtml(LGX[i]));if(box.offsetHeight>target){liga.lastElementChild.remove();break}}
-  var n=liga.querySelectorAll(".lg-it").length,rest=target-box.offsetHeight;if(n&&rest>0)liga.style.setProperty("--lgpad",Math.min(rest/n/2,24).toFixed(1)+"px");
-  liga.classList.add("lg-fill");row.style.alignItems="";box.style.flex="";if(trend)trend.style.flex="";
-}
-var LGRO=null;function lgObserve(){var row=document.querySelector(".row.lt");if(!row||LGRO||!window.ResizeObserver)return;LGRO=new ResizeObserver(lgFillSoon);LGRO.observe(row.children[0])}
-function lgFillSoon(){clearTimeout(lgFillT);lgFillT=setTimeout(fillLiga,120)}
-window.addEventListener("resize",lgFillSoon);
-
-document.addEventListener("toggle",function(e){if(e.target&&e.target.id==="ligaBox")lgFillSoon()},true);
 /* ---------- Export der ganzen Ligaseite (A4, mehrseitig) – gleiches Format wie Gegneranalyse ---------- */
 function lvRich(el){ // innerHTML → Text mit <b> für fett/Moskitos
   var h=el.innerHTML.replace(/<br\s*\/?>/g," ").replace(/<(span|b)[^>]*class="[^"]*(lg-own|own)[^"]*"[^>]*>([\s\S]*?)<\/\1>/g,"<b>$3</b>").replace(/<b[^>]*>/g,"<b>").replace(/<(?!\/?b>)[^>]+>/g,"");return h.replace(/\s+/g," ").trim()}
@@ -1769,10 +1742,7 @@ async function lvBlocks(staff,custom){
   var P=X.XP,W=X.XW,PAD=X.XPAD,IW=W-PAD*2,B=[],gs=lgGames(),de=document.documentElement,th=de.getAttribute("data-theme");
   // Inhalte im hellen Farbschema neu aufbauen, alle Tabellen statt nur des gewählten Reiters
   de.setAttribute("data-theme","light");var host=document.createElement("div");host.style.cssText="position:absolute;left:-9999px;top:0;width:760px";document.body.appendChild(host);
-  var TABS=[["heim","Heimtabelle"],["ausw","Auswärtstabelle"],["hz1","Tabelle 1. Halbzeit"],["hz2","Tabelle 2. Halbzeit"],["form","Formtabelle (letzte 5 Spiele)"]];
-  var S=custom?custom.sections:[["Spieltag",lgSpieltag(gs)],["Tabellen",TABS.map(function(t){return '<h3>'+t[1]+'</h3>'+lgTable(lgAgg(lgEntries(gs,t[0])))}).join("")],["Tabellenverlauf",lgVerlauf(gs)],["Phasen-Tabelle",lgPhasen(gs)],
-    ["Spannung und Comebacks",lgSpannung(gs)],["Übersicht und Rekorde",'<div class="liga">'+ligaStats((PUB&&PUB.games)||[])+'</div>'],["Disziplin",lgDisziplin(gs)],["Auszeiten-Wirkung",lgAuszeiten(gs)],
-    ["Unter- und Überzahl",lgUnterzahl(gs)],["Restprogramm Moskitos 2",lgRest(gs)]].concat(staff?[["Ranglisten",lgRanglisten(gs)]]:[]);
+  var S=custom&&custom.sections?custom.sections:lgParts("liga",true).tab.concat(lgParts("liga",true).stat,staff?lgParts("liga",true).rang:[]).map(function(x){return [x[1],x[2]]});
   host.innerHTML=S.map(function(s){return '<section data-t="'+esc(s[0])+'">'+s[1]+'</section>'}).join("");
   host.querySelectorAll(".lg-sel").forEach(function(e){e.remove()});
   var svgs=[].slice.call(host.querySelectorAll("svg")),imgs=[];
@@ -1822,19 +1792,17 @@ async function lvBlocks(staff,custom){
   return B;
 }
 async function lvExport(kind,btn){
-  var X=window.MKOpp&&MKOpp.x,old=btn.textContent,staff=isCoach()&&!!($("lvRang")||{}).checked;btn.disabled=true;btn.textContent="Wird erstellt …";
+  var X=window.MKOpp&&MKOpp.x,old=btn.textContent,staff=kind==="pdfr";if(staff)kind="pdf";btn.disabled=true;btn.textContent="Wird erstellt …";
   try{try{if(document.fonts&&document.fonts.ready)await document.fonts.ready}catch(e){}
-    var B=await lvBlocks(staff),name="Ligastatistik_komplett_"+(staff?"Trainerstab_":"")+new Date().toISOString().slice(0,10);
+    var cup=LV.comp==="pokal",P=lgParts(LV.comp,true),SEC=P.tab.concat(P.stat,staff?P.rang:[]).map(function(x){return [x[1],x[2]]});
+    var HD=cup?{eyebrow:"POKALSTATISTIK",title:cupName(),sub:"Pokal Frauen · HV Saar"+(PUB&&PUB.season?" · Saison "+PUB.season:"")+" · "+P.gs.length+" Spielberichte",staffNote:"Mit Ranglisten – für den Trainerstab",note:"Aus den offiziellen Spielberichten berechnet · Spiele und Spielerinnen von Moskitos 2 fett"}:null;
+    var B=await lvBlocks(staff,{sections:SEC,head:HD}),name=(cup?"Pokalstatistik_":"Ligastatistik_komplett_")+(staff?"Trainerstab_":"")+new Date().toISOString().slice(0,10);
     if(kind==="pdf")X.save(await X.pdf(X.pages(B,staff)),name+".pdf");
     else if(kind==="png")X.save(await X.blob(X.long(B,staff),"image/png"),name+".png");
     else{var f=new File([await X.pdf(X.pages(B,staff))],name+".pdf",{type:"application/pdf"});
-      if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:"Ligastatistik Oberliga Frauen"});else X.save(f,f.name)}}
+      if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:cup?"Pokalstatistik":"Ligastatistik Oberliga Frauen"});else X.save(f,f.name)}}
   catch(err){if(!err||err.name!=="AbortError")alert("Export nicht möglich: "+((err&&err.message)||err))}
   finally{btn.disabled=false;btn.textContent=old}}
-function lvExportPanel(){if(!isCoach())return "";var sh=!!(navigator.canShare&&navigator.share);
-  return '<section class="panel lg-sec" id="lgExp"><h2>Ligastatistik exportieren</h2><p class="sub">Die ganze Seite als A4-PDF (mehrseitig), als Bild oder zum Teilen – alle fünf Tabellen untereinander.</p>'+
-    '<label class="lg-chk"><input type="checkbox" id="lvRang"> Ranglisten mitexportieren <span class="sub">(nur für den Trainerstab)</span></label>'+
-    '<div class="lg-exp" style="border:0;padding-top:0">'+(sh?'<button class="btn small primary" type="button" data-lvx="share">Teilen …</button>':'')+'<button class="btn small'+(sh?'':' primary')+'" type="button" data-lvx="pdf">Als PDF</button><button class="btn small" type="button" data-lvx="png">Als Bild (PNG)</button></div></section>'}
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-lvx]");if(b)lvExport(b.dataset.lvx,b)});
 /* ---------- Pokal (Opel Deckert Cup | Pokal Frauen) aus gegner_daten.json → cup ---------- */
 var POKAL_RUNDEN=["Sechzehntelfinale","Achtelfinale","Viertelfinale","Halbfinale","Finale"];
@@ -1859,33 +1827,8 @@ function pkLine(e){if(!e.home&&!e.away)return "";
   var txt=fl?'Freilos: '+pkTeam(e.home||e.away):(hw?'<b>':'')+pkTeam(e.home)+(hw?'</b>':'')+' – '+(aw?'<b>':'')+pkTeam(e.away)+(aw?'</b>':'');
   return '<li class="'+(e.home===OWN||e.away===OWN?"pk-own":"")+'"><span>'+txt+(e.venue&&e.status==="offen"?'<br><span class="sub">'+esc(e.venue)+'</span>':'')+'</span><span>'+pkStatus(e)+'</span></li>'}
 // Unser Weg durch den Pokal (Startseite)
-function renderPokalBox(){var box=$("pokalBox");if(!box)return;var G=pkGames();if(!G.length){box.hidden=true;return}
-  var mine=G.filter(function(e){return e.home===OWN||e.away===OWN}),R=pkRounds(),heute=new Date().toISOString().slice(0,10);
-  var out=mine.some(function(e){return e.winner&&e.winner!==OWN});
-  var h='<ul class="list">'+mine.map(function(e){var home=e.home===OWN,opp=home?e.away:e.home,res;
-    if(e.status==="kampflos"||e.status==="Freilos")res=e.winner===OWN?'<span class="pk-tag pk-ok">kampflos weiter</span>':'<span class="pk-tag">kampflos</span>';
-    else if(e.score&&(e.status==="gespielt"||e.status==="Ergebnis")){var us=home?e.score[0]:e.score[1],th=home?e.score[1]:e.score[0];res='<b>'+us+':'+th+'</b> '+(e.winner===OWN?'<span class="pk-tag pk-ok">weiter</span>':'<span class="pk-tag pk-out">ausgeschieden</span>')}
-    else{var tage=e.date?Math.round((new Date(e.date+"T12:00:00")-new Date(heute+"T12:00:00"))/864e5):null;res='<span class="sub">'+esc(pkWhen(e))+(tage!=null&&tage>=0?(tage===0?" · heute":tage===1?" · morgen":" · in "+tage+" Tagen"):"")+'</span>'}
-    return '<li><span><span class="sub">'+esc(e.round)+'</span><br>'+(home?"gegen ":"bei ")+esc(opp||"offen")+(e.status==="offen"&&e.venue?' <span class="sub">· '+esc(e.venue)+'</span>':'')+'</span><span>'+res+'</span></li>'}).join("");
-  if(!out){var last=mine[mine.length-1],idx=R.findIndex(function(r){return last&&r.name===last.round});
-    R.slice(idx+1).forEach(function(r){var d=r.games.map(pkDate).filter(Boolean).sort()[0],ost=!r.games.some(function(e){return e.date})&&d;h+='<li><span><span class="sub">'+esc(r.name)+'</span><br><span class="sub">Gegner noch offen</span></span><span class="sub">'+(d?(ost?"Ostermontag, ":"")+esc(dd(d)+d.slice(0,4)):"Termin offen")+'</span></li>'})}
-  h+='</ul>';var nx=mine.filter(function(e){return e.status==="offen"&&(e.home===OWN?e.away:e.home)})[0],opp=nx?(nx.home===OWN?nx.away:nx.home):null;
-  h+='<div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:8px"><a class="more" href="#pokal">Ganzer Pokal →</a>'+(opp?'<a class="more" href="#gegner" id="pkOpp">Gegneranalyse '+esc(shortName(opp))+' →</a>':'')+'</div>';
-  $("pokalBody").innerHTML=h;box.hidden=false;
-  var po=$("pkOpp");if(po)po.onclick=function(){if(window.MKOpp&&MKOpp.select)MKOpp.select(opp)}}
-// Seite #pokal: alle Runden
-function renderPokal(){var R=pkRounds();if(!R.length){$("pvRoot").innerHTML='<div class="panel"><p class="sub">Noch keine Pokaldaten. Sie kommen mit dem nächsten Montags-Abruf.</p></div>';return}
-  var G=pkGames(),played=G.filter(function(e){return e.status==="gespielt"||e.status==="Ergebnis"}),goals=played.reduce(function(s,e){return s+e.score[0]+e.score[1]},0);
-  var h='<div class="panel"><h1 class="lg-h1">Pokal</h1><p class="sub">'+esc((PUB.cup&&PUB.cup.name)||"Opel Deckert Cup")+' · Pokal Frauen · HV Saar'+(PUB.season?" · Saison "+esc(PUB.season):"")+'</p>'+'<p style="margin:8px 0 0"><a class="more" href="#berichte" data-brgo="pokal">Pokalanalyse und alle Spielberichte →</a></p>'+
-    (played.length?'<div class="facts"><div class="fact"><b>'+played.length+'</b><span>Spiele mit Ergebnis</span></div><div class="fact"><b>'+fmt(goals/played.length)+'</b><span>Tore je Spiel</span></div><div class="fact"><b>'+G.filter(function(e){return e.status==="kampflos"}).length+'</b><span>kampflos entschieden</span></div></div>':'')+'</div>';
-  R.forEach(function(r){var real=r.games.filter(function(e){return e.home||e.away}),d=r.games.map(function(e){return e.date}).filter(Boolean).sort();
-    if(!d.length&&(r.name==="Halbfinale"||r.name==="Finale")&&pkOster())d=[pkOster()];
-    h+='<section class="panel lg-sec"><h2>'+esc(r.name)+'</h2><p class="sub" style="margin:0 0 6px">'+(d.length?(d[0]===d[d.length-1]?esc(pkWhen({date:d[0],round:r.name})).replace(/, $/,"")+(!r.games.some(function(e){return e.date})?" (Ostermontag)":""):"vom "+dd(d[0])+" bis "+dd(d[d.length-1])+d[d.length-1].slice(0,4)):"Termin offen")+'</p>'+
-      (real.length?'<ul class="list">'+real.map(pkLine).join("")+'</ul>':'<p class="sub">Paarungen stehen noch nicht fest ('+r.games.length+' Spiel'+(r.games.length===1?'':'e')+').</p>')+'</section>'});
-  h+='<p class="sub" style="margin-top:10px">Aus den offiziellen Spielberichten (handball360), aktualisiert mit dem Montags-Abruf. „kampflos“: ohne Spiel entschieden, der Sieger steht in der nächsten Runde.</p>';
-  $("pvRoot").innerHTML=h}
 /* ---------- Seite #berichte: alle Ligaspiele aus den offiziellen Spielberichten ---------- */
-var BV={st:"",team:"",comp:"liga"};
+var BV={st:"",team:"",comp:"liga",open:null};
 // Spiele je Wettbewerb: Liga aus PUB.games, Pokal aus PUB.cup.games[].game (mit Runde)
 function brLeagueGames(){return ((PUB&&PUB.games)||[]).filter(function(g){return g.score&&g.events&&g.comp!=="Pokal"})}
 function brCupGames(){return pkGames().filter(function(e){return e.game&&e.game.score&&e.game.events}).map(function(e){return Object.assign({},e.game,{round:e.round,comp:"Pokal",cup:1})})}
@@ -1907,8 +1850,6 @@ function pkRunden(gs){var rows=pkRounds().map(function(r){var G=gs.filter(functi
     var big=G.slice().sort(function(a,b){return Math.abs(b.score[0]-b.score[1])-Math.abs(a.score[0]-a.score[1])})[0],wn=big?(big.score[0]>big.score[1]?big.home:big.away):null;
     return '<tr><td>'+esc(r.name)+'</td><td class="n">'+G.length+(kf?' <span class="sub">+'+kf+'</span>':'')+(op?' <span class="sub">('+op+' offen)</span>':'')+'</td><td class="n">'+(G.length?fmt(t/G.length):'–')+'</td><td class="n">'+(G.length?hs+'/'+G.length:'–')+'</td><td>'+(big?esc(shortName(wn))+' '+Math.max(big.score[0],big.score[1])+':'+Math.min(big.score[0],big.score[1]):'–')+'</td></tr>'}).join("");
   return '<table class="lgt"><tr><th>Runde</th><th class="n">Spiele</th><th class="n">Tore Ø</th><th class="n">Heimsiege</th><th>Höchster Sieg</th></tr>'+rows+'</table><p class="sub">+ = ohne Spiel entschieden (kampflos oder Freilos).</p>'}
-function pkSections(gs){return [["pkWeg","Weg von Moskitos 2",pkWeg()],["pkUe","Übersicht und Rekorde",'<div class="liga">'+pkRowsHtml(gs)+'</div>'],["pkRd","Runden",pkRunden(gs)],["pkPh","Phasen-Tabelle",lgPhasen(gs)],["pkSp","Spannung und Comebacks",lgSpannung(gs)],
-  ["pkDis","Disziplin",lgDisziplin(gs)],["pkAz","Auszeiten-Wirkung",lgAuszeiten(gs)],["pkUz","Unter- und Überzahl",lgUnterzahl(gs)]].concat(isCoach()?[["pkRang","Ranglisten",lgRanglisten(gs)]]:[])}
 function brSide(g,sd){var od=sd==="home"?"away":"home",i=sd==="home"?0:1,S=lgStrength(g),r={tore:g.score[i],ht:g.ht[i],pg:0,pa:0,two:0,warn:0,disq:0,dp:dpNew(),to:[],s10:0,e10:0,maxLead:0,run:0,us:0,uf:0,ua:0},d=0,cur=null,n=0;
   lgSorted(g.events).forEach(function(e){var own=e.side===sd;
     if(own){if(e.type==="pen_goal"){r.pg++;r.pa++}else if(e.type==="pen_miss")r.pa++;else if(e.type==="two_min")r.two++;else if(e.type==="warning")r.warn++;else if(e.type==="disq")r.disq++;else if(e.type==="timeout")r.to.push(Math.floor(e.s/60));dpAdd(r.dp,dpKind(g,e))}
@@ -1930,7 +1871,7 @@ function brCurve(g){var c=lgCurve(g),W=640,H=190,L=44,lo=Math.min.apply(null,[-3
   return '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Spielverlauf aus Sicht der Heimmannschaft">'+sv+'</svg><p class="sub" style="margin:2px 0 0">Verlauf aus Sicht von '+esc(shortName(g.home))+' (oben = Heim führt) · ○ Auszeit</p>'}
 function brScorers(g,sd){var ro=(g.roster||{})[sd]||{},c={};g.events.forEach(function(e){if(e.side!==sd||e.nr==null||!GOAL[e.type])return;var k=e.nr,x=c[k]||(c[k]={name:ro[k]||("Nr. "+k),t:0,p:0});x.t++;if(e.type==="pen_goal")x.p++});
   return Object.keys(c).map(function(k){return c[k]}).sort(function(a,b){return b.t-a.t}).slice(0,5)}
-function brDetail(g){var H=brSide(g,"home"),A=brSide(g,"away"),lc=brLeadChanges(g),LD=brLead(g);
+function brDetail(g,full){var H=brSide(g,"home"),A=brSide(g,"away"),lc=brLeadChanges(g),LD=brLead(g);
   function mn(s){var m=Math.floor(s/60),x=s%60;return m+":"+(x<10?"0":"")+x}
   function q(p,a){return a?p+"/"+a:"–"}
   function rk(o){return o.r+o.r3?(o.r+o.r3)+(o.r3?' <span class="sub">('+o.r3+'× nach 3× 2 Min.)</span>':''):"–"}
@@ -1941,41 +1882,47 @@ function brDetail(g){var H=brSide(g,"home"),A=brSide(g,"away"),lc=brLeadChanges(
   function dr(b){return Math.round(b[0]/60)+" Min. ("+brMn(b[1])+"–"+brMn(b[2])+")"}
   var showH=g.home!==OWN||isCoach(),showA=g.away!==OWN||isCoach();
   function sc(list,show,team){return '<div><div class="br-sh">'+esc(shortName(team))+'</div>'+(show?(list.length?'<ul class="list" style="margin-top:2px">'+list.map(function(p){return '<li><span>'+esc(p.name)+(p.p?' <span class="sub">('+p.p+'× 7m)</span>':'')+'</span><b>'+p.t+'</b></li>'}).join("")+'</ul>':'<p class="sub">–</p>'):'<p class="sub">nur für den Trainerstab</p>')+'</div>'}
-  return '<div class="br-det">'+brCurve(g)+
-    '<div style="overflow-x:auto;margin-top:8px"><table class="lgt br-t"><tr><th></th><th class="n">'+esc(shortName(g.home))+'</th><th class="n">'+esc(shortName(g.away))+'</th></tr>'+
-    R.map(function(r){return '<tr><td>'+r[0]+'</td><td class="n">'+r[1]+'</td><td class="n">'+r[2]+'</td></tr>'}).join("")+
-    '<tr><td>Führungswechsel</td><td class="n" colspan="2" style="text-align:center">'+lc+'</td></tr>'+
+  var KURZ={"Halbzeit":1,"7m":1,"Disziplinpunkte":1,"Höchste Führung":1,"Längste Torflaute":1};
+  function tb(rows,extra){return '<div style="overflow-x:auto;margin-top:8px"><table class="lgt br-t"><tr><th></th><th class="n">'+esc(shortName(g.home))+'</th><th class="n">'+esc(shortName(g.away))+'</th></tr>'+
+    rows.map(function(r){return '<tr><td>'+r[0]+'</td><td class="n">'+r[1]+'</td><td class="n">'+r[2]+'</td></tr>'}).join("")+(extra||"")+'</table></div>'}
+  var more='<tr><td>Führungswechsel</td><td class="n" colspan="2" style="text-align:center">'+lc+'</td></tr>'+
     '<tr><td>Ausgleiche</td><td class="n" colspan="2" style="text-align:center">'+LD.eq+'</td></tr>'+
     '<tr><td>Zeit im Gleichstand</td><td class="n" colspan="2" style="text-align:center">'+brMn(LD.u)+'</td></tr>'+
-    '<tr><td>Erstes Tor</td><td class="n" colspan="2" style="text-align:center">'+(LD.first?esc(shortName(g[LD.first])):"–")+'</td></tr>'+
-    '</table></div><h3 class="br-h3">Torschützinnen</h3><div class="br-sc">'+sc(brScorers(g,"home"),showH,g.home)+sc(brScorers(g,"away"),showA,g.away)+'</div>'+
-    brExtraSections(g).map(function(x){return '<h3 class="br-h3">'+x[0]+'</h3>'+x[1]}).join("")+
-    (g.pdf?'<a class="more" href="'+esc(g.pdf)+'" target="_blank" rel="noopener" style="display:inline-block;margin-top:8px">Original-Spielbericht (PDF) →</a>':'')+
-    (isCoach()?'<h3 class="br-h3">Komplette Auswertung dieses Spiels</h3>'+brExportButtons(g.id):'')+'</div>'}
+    '<tr><td>Erstes Tor</td><td class="n" colspan="2" style="text-align:center">'+(LD.first?esc(shortName(g[LD.first])):"–")+'</td></tr>';
+  var scHtml='<h3 class="br-h3">Torschützinnen</h3><div class="br-sc">'+sc(brScorers(g,"home"),showH,g.home)+sc(brScorers(g,"away"),showA,g.away)+'</div>';
+  var pdf=g.pdf?'<a class="more" href="'+esc(g.pdf)+'" target="_blank" rel="noopener" style="display:inline-block;margin-top:8px">Original-Spielbericht (PDF) →</a>':'';
+  var rest=tb(R.filter(function(r){return !KURZ[r[0]]}),more)+brExtraSections(g).map(function(x){return '<h3 class="br-h3">'+x[0]+'</h3>'+x[1]}).join("");
+  // Export: alles auf einmal; Ansicht: Kurzbericht, Rest auf Knopfdruck
+  if(full)return '<div class="br-det">'+brCurve(g)+tb(R,more)+scHtml+brExtraSections(g).map(function(x){return '<h3 class="br-h3">'+x[0]+'</h3>'+x[1]}).join("")+'</div>';
+  if(full===0)return rest;
+  return '<div class="br-det">'+brCurve(g)+'<h3 class="br-h3">Kurzbericht</h3>'+tb(R.filter(function(r){return KURZ[r[0]]}))+scHtml+
+    '<div class="br-act"><button class="btn small primary" type="button" data-brfull>Ganze Auswertung</button>'+(isCoach()?xMenu(brExportItems(g.id)):'')+'</div><div class="br-full"></div>'+pdf+'</div>'}
 function renderBerichte(){var cup=BV.comp==="pokal",all=brAll();
-  var compSel='<label>Wettbewerb<select data-brcomp><option value="liga"'+(cup?'':' selected')+'>Liga (Oberliga)</option><option value="pokal"'+(cup?' selected':'')+'>Pokal ('+esc(cupName())+')</option></select></label>';
-  if(!all.length){$("brRoot").innerHTML='<div class="panel"><h1 class="lg-h1">Spielberichte</h1><div class="br-f">'+compSel+'</div><p class="sub" style="margin-top:10px">Noch keine Spielberichte'+(cup?' im Pokal':'')+'.</p></div>';return}
+  var compSel='<div class="seg" role="tablist" aria-label="Wettbewerb"><button type="button" data-brcomp="liga" aria-selected="'+!cup+'">Oberliga</button><button type="button" data-brcomp="pokal" aria-selected="'+cup+'">Pokal</button></div>';
+  if(!all.length){$("brRoot").innerHTML='<div class="panel"><h1 class="lg-h1">Spiele</h1>'+compSel+'<p class="sub" style="margin-top:10px">Noch keine Spielberichte'+(cup?' im Pokal':'')+'.</p></div>';return}
   var keys=[],teams={};all.forEach(function(g){var k=cup?g.round:g.st;if(k&&keys.indexOf(k)<0)keys.push(k);teams[g.home]=1;teams[g.away]=1});
   keys.sort(function(a,b){return cup?brRdIdx(b)-brRdIdx(a):b-a});
   var TL=Object.keys(teams).sort(function(a,b){return a===OWN?-1:b===OWN?1:a.localeCompare(b,"de")});
   if(BV.team&&!teams[BV.team])BV.team="";if(BV.st&&!keys.some(function(k){return String(k)===BV.st}))BV.st="";
   var gs=all.filter(function(g){return (!BV.st||String(cup?g.round:g.st)===BV.st)&&(!BV.team||g.home===BV.team||g.away===BV.team)}).sort(brSort);
-  var h='<div class="panel"><h1 class="lg-h1">Spielberichte</h1><p class="sub">'+(cup?'Alle Pokalspiele ('+esc(cupName())+') aus den offiziellen Spielberichten':'Alle Ligaspiele aus den offiziellen Spielberichten')+' · '+all.length+' Spiele · Stand '+esc((PUB&&PUB.updated)||"–")+(PUB&&PUB.uplNeu?' · davon '+PUB.uplNeu+' selbst hochgeladen':'')+(cup?'':' · <a href="#liga">Ligastatistik →</a>')+'</p>'+
-    (isCoach()?'<p class="sub" style="margin:4px 0 0">Fehlt ein Spiel? PDF unter <a href="analyse/#gegner">Spielanalyse → Gegner → „Spielberichte hinzufügen“</a> hochladen – es erscheint hier sofort.</p>':'')+
-    '<div class="br-f">'+compSel+'<label>'+(cup?'Runde':'Spieltag')+'<select data-brst><option value="">Alle</option>'+keys.map(function(k){return '<option value="'+esc(k)+'"'+(String(k)===BV.st?" selected":"")+'>'+(cup?esc(k):k+'. Spieltag')+'</option>'}).join("")+'</select></label>'+
-    '<label>Mannschaft<select data-brteam><option value="">Alle</option>'+TL.map(function(t){return '<option'+(t===BV.team?" selected":"")+'>'+esc(t)+'</option>'}).join("")+'</select></label></div>'+
-    (cup?'<nav class="lg-nav" style="margin-top:12px">'+pkSections(all).map(function(x){return '<button type="button" data-brjump="'+x[0]+'">'+x[1].replace(" und Rekorde","").replace("-Tabelle","").replace(" und Comebacks","").replace("-Wirkung","")+'</button>'}).join("")+'<button type="button" data-brjump="brList">Spiele</button></nav>':'')+
-    (isCoach()?'<p class="sub" style="margin:12px 0 6px">'+(cup?'Pokalanalyse und Ergebnisübersicht exportieren:':'Ergebnisübersicht der gewählten Spiele exportieren:')+'</p>'+brExportButtons(null):'')+'</div>';
-  if(cup)h+=pkSections(all).map(function(x){return '<section class="panel lg-sec" id="'+x[0]+'"><h2>'+x[1]+'</h2>'+x[2]+'</section>'}).join("");
+  var h='<div class="panel"><div class="vh"><h1 class="lg-h1">Spiele</h1>'+(isCoach()?xMenu(brExportItems(null)):'')+'</div>'+compSel+
+    '<p class="sub" style="margin:8px 0 0">'+(cup?'Alle Pokalspiele ('+esc(cupName())+') aus den offiziellen Spielberichten':'Alle Ligaspiele aus den offiziellen Spielberichten')+' · '+all.length+' Spiele · Stand '+esc((PUB&&PUB.updated)||"–")+(PUB&&PUB.uplNeu?' · davon '+PUB.uplNeu+' selbst hochgeladen':'')+(cup?'':' · <a href="#liga">Ligastatistik →</a>')+'</p>'+
+    (isCoach()?'<p class="sub" style="margin:4px 0 0">Fehlt ein Spiel? PDF unter <a href="#gegner">Gegner → „Spielberichte hinzufügen“</a> hochladen – es erscheint hier sofort.</p>':'')+
+    '<div class="br-f"><label>'+(cup?'Runde':'Spieltag')+'<select data-brst><option value="">Alle</option>'+keys.map(function(k){return '<option value="'+esc(k)+'"'+(String(k)===BV.st?" selected":"")+'>'+(cup?esc(k):k+'. Spieltag')+'</option>'}).join("")+'</select></label>'+
+    '<label>Mannschaft<select data-brteam><option value="">Alle</option>'+TL.map(function(t){return '<option'+(t===BV.team?" selected":"")+'>'+esc(t)+'</option>'}).join("")+'</select></label></div></div>';
   h+='<div id="brList">';var cur=null;
   gs.forEach(function(g){var key=brKey(g);if(key!==cur){if(cur!==null)h+='</div>';cur=key;h+='<div class="panel lg-sec"><h2>'+esc(key)+'</h2>'}
     var w=g.score[0]>g.score[1]?0:g.score[0]<g.score[1]?1:-1,own=g.home===OWN||g.away===OWN,ht=g.ht||["–","–"];
     h+='<details class="br-g'+(own?" pk-own":"")+'" data-brid="'+esc(g.id)+'"><summary><span class="br-m"><span class="sub">'+dd(g.date)+'</span> '+(w===0?'<b>':'')+esc(shortName(g.home))+(w===0?'</b>':'')+' – '+(w===1?'<b>':'')+esc(shortName(g.away))+(w===1?'</b>':'')+'</span><span class="br-s"><b>'+g.score[0]+':'+g.score[1]+'</b> <span class="sub">('+ht[0]+':'+ht[1]+')</span></span></summary><div class="br-body"></div></details>'});
   if(cur!==null)h+='</div>';if(!gs.length)h+='<div class="panel"><p class="sub">Keine Spiele für diese Auswahl.</p></div>';h+='</div>';
-  $("brRoot").innerHTML=h}
+  $("brRoot").innerHTML=h;
+  if(BV.open){var d=$("brRoot").querySelector('details[data-brid="'+String(BV.open).replace(/"/g,"")+'"]');BV.open=null;if(d){d.open=true;setTimeout(function(){d.scrollIntoView({block:"start"})},60)}}}
+document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-brfull]");if(!b)return;var d=b.closest(".br-g"),g=d&&brFind(d.dataset.brid);if(!g)return;
+  var box=d.querySelector(".br-full");if(box.innerHTML){box.innerHTML="";b.textContent="Ganze Auswertung";return}box.innerHTML=brDetail(g,0);b.textContent="Weniger anzeigen"});
 document.addEventListener("toggle",function(e){var d=e.target;if(!d||!d.classList||!d.classList.contains("br-g")||!d.open)return;var b=d.querySelector(".br-body");if(b.innerHTML)return;
   var g=brFind(d.dataset.brid);if(g)b.innerHTML=brDetail(g)},true);
-document.addEventListener("change",function(e){var t=e.target;if(!t||!t.hasAttribute)return;if(t.hasAttribute("data-brcomp")){BV.comp=t.value;BV.st="";renderBerichte()}else if(t.hasAttribute("data-brst")){BV.st=t.value;renderBerichte()}else if(t.hasAttribute("data-brteam")){BV.team=t.value;renderBerichte()}});
+document.addEventListener("click",function(e){var t=e.target.closest&&e.target.closest("[data-brcomp]");if(!t||!$("brRoot").contains(t))return;BV.comp=t.dataset.brcomp;BV.st="";BV.team="";renderBerichte()});
+document.addEventListener("change",function(e){var t=e.target;if(!t||!t.hasAttribute)return;if(t.hasAttribute("data-brst")){BV.st=t.value;renderBerichte()}else if(t.hasAttribute("data-brteam")){BV.team=t.value;renderBerichte()}});
 /* ---------- Spielberichte: komplette Auswertung je Spiel + Export ---------- */
 // Passendes Spiel aus Lukas' Spielanalyse (nur Trainerstab, nur eigene Spiele)
 function brAnalyse(g){if(!isCoach()||!COACH||!COACH.A||(g.home!==OWN&&g.away!==OWN))return null;
@@ -2085,7 +2032,7 @@ function brScorerTable(g,sd){var team=g[sd];if(team===OWN&&!isCoach())return '<h
   var L=Object.keys(c).map(function(k){return c[k]}).filter(function(p){return p.t||p.pa||p.dp.dp}).sort(function(a,b){return b.t-a.t||a.nr-b.nr});
   return '<h3>'+esc(team)+'</h3><table class="lgt"><tr><th class="n">Nr</th><th>Spielerin</th><th class="n">Tore</th><th class="n">7m</th><th>Strafen</th><th class="n">Disz.</th></tr>'+
     L.map(function(p){return '<tr><td class="n">'+p.nr+'</td><td>'+esc(p.name)+'</td><td class="n"><b>'+p.t+'</b></td><td class="n">'+(p.pa?p.pg+"/"+p.pa:"–")+'</td><td>'+dpTxt(p.dp,"–")+'</td><td class="n">'+(p.dp.dp?dpNum(p.dp.dp):"–")+'</td></tr>'}).join("")+'</table>'}
-function brGameSections(g){var tab=brDetail(g),host=document.createElement("div");host.innerHTML=tab;var t=host.querySelector("table");
+function brGameSections(g){var tab=brDetail(g,true),host=document.createElement("div");host.innerHTML=tab;var t=host.querySelector("table");
   var S=[["Spielverlauf",brCurve(g)],["Kennzahlen Heim / Gast",t?t.outerHTML:""],["Tore je 10 Minuten",brPhases(g)],["Torschützinnen",brScorerTable(g,"home")+brScorerTable(g,"away")]];
   return S.concat(brExtraSections(g))}
 async function brExport(kind,btn,gid){
@@ -2101,22 +2048,19 @@ async function brExport(kind,btn,gid){
       name=(g.cup?"Pokalbericht_"+MKOpp.x.slug(g.round||"")+"_":"Spielbericht_")+(g.st?"ST"+g.st+"_":"")+(window.MKOpp.x.slug?MKOpp.x.slug(shortName(g.home)+"_"+shortName(g.away)):"Spiel")+"_"+g.date}
     else{var gs=all.filter(function(g){return (!BV.st||String(cup?g.round:g.st)===BV.st)&&(!BV.team||g.home===BV.team||g.away===BV.team)}).sort(cup?brSort:function(a,b){return (b.st||0)-(a.st||0)||b.date.localeCompare(a.date)});
       var by={};gs.forEach(function(g){var k=brKey(g);(by[k]=by[k]||[]).push(g)});
-      var S2=Object.keys(by).map(function(k){return [k,'<table class="lgt"><tr><th>Datum</th><th>Heim</th><th>Gast</th><th class="n">Ergebnis</th><th class="n">HZ</th><th class="n">2 Min.</th><th class="n">7m</th></tr>'+by[k].map(function(g){var H=brSide(g,"home"),A=brSide(g,"away");
-        return '<tr class="'+(g.home===OWN||g.away===OWN?"own":"")+'"><td>'+dd(g.date)+'</td><td>'+esc(shortName(g.home))+'</td><td>'+esc(shortName(g.away))+'</td><td class="n"><b>'+g.score[0]+':'+g.score[1]+'</b></td><td class="n">'+(g.ht?g.ht[0]+':'+g.ht[1]:'–')+'</td><td class="n">'+H.two+':'+A.two+'</td><td class="n">'+H.pg+'/'+H.pa+' : '+A.pg+'/'+A.pa+'</td></tr>'}).join("")+'</table>']});
-      if(cup){var PS=pkSections(all);staff=isCoach()&&PS.some(function(x){return x[0]==="pkRang"});S2=PS.map(function(x){return [x[1],x[2]]}).concat(S2)}
-      B=await lvBlocks(staff,{sections:S2,head:{eyebrow:cup?"POKALANALYSE":"SPIELBERICHTE",title:cup?cupName():"Oberliga Frauen",sub:gs.length+" Spiele"+(BV.st?" · "+(cup?BV.st:BV.st+". Spieltag"):"")+(BV.team?" · "+BV.team:"")+" · Stand "+((PUB&&PUB.updated)||""),staffNote:"Mit Ranglisten einzelner Spielerinnen – für den Trainerstab",note:"Aus den offiziellen Spielberichten · Spiele von Moskitos 2 hervorgehoben"}});
-      title=cup?"Pokalanalyse "+cupName():"Spielberichte Oberliga Frauen";name=(cup?"Pokalanalyse_":"Spielberichte_")+(BV.st?(cup?MKOpp.x.slug(BV.st):"ST"+BV.st)+"_":"")+(BV.team?MKOpp.x.slug(BV.team)+"_":"")+new Date().toISOString().slice(0,10)}
+      var S2=Object.keys(by).map(function(k){return [k,'<table class="lgt"><tr><th>Datum</th><th>Heim</th><th>Gast</th><th class="n">Ergebnis</th><th class="n">HZ</th><th class="n">Disz.</th><th class="n">7m</th></tr>'+by[k].map(function(g){var H=brSide(g,"home"),A=brSide(g,"away");
+        return '<tr class="'+(g.home===OWN||g.away===OWN?"own":"")+'"><td>'+dd(g.date)+'</td><td>'+esc(shortName(g.home))+'</td><td>'+esc(shortName(g.away))+'</td><td class="n"><b>'+g.score[0]+':'+g.score[1]+'</b></td><td class="n">'+(g.ht?g.ht[0]+':'+g.ht[1]:'–')+'</td><td class="n">'+dpNum(H.dp.dp)+':'+dpNum(A.dp.dp)+'</td><td class="n">'+H.pg+'/'+H.pa+' : '+A.pg+'/'+A.pa+'</td></tr>'}).join("")+'</table>']});
+      B=await lvBlocks(staff,{sections:S2,head:{eyebrow:cup?"POKALSPIELE":"SPIELBERICHTE",title:cup?cupName():"Oberliga Frauen",sub:gs.length+" Spiele"+(BV.st?" · "+(cup?BV.st:BV.st+". Spieltag"):"")+(BV.team?" · "+BV.team:"")+" · Stand "+((PUB&&PUB.updated)||""),staffNote:"Mit Ranglisten einzelner Spielerinnen – für den Trainerstab",note:"Aus den offiziellen Spielberichten · Spiele von Moskitos 2 hervorgehoben"}});
+      title=cup?"Pokalspiele "+cupName():"Spielberichte Oberliga Frauen";name=(cup?"Pokalspiele_":"Spielberichte_")+(BV.st?(cup?MKOpp.x.slug(BV.st):"ST"+BV.st)+"_":"")+(BV.team?MKOpp.x.slug(BV.team)+"_":"")+new Date().toISOString().slice(0,10)}
     if(kind==="pdf")X.save(await X.pdf(X.pages(B,staff)),name+".pdf");
     else if(kind==="png")X.save(await X.blob(X.long(B,staff),"image/png"),name+".png");
     else{var f=new File([await X.pdf(X.pages(B,staff))],name+".pdf",{type:"application/pdf"});
       if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:title});else X.save(f,f.name)}}
   catch(err){if(!err||err.name!=="AbortError")alert("Export nicht möglich: "+((err&&err.message)||err))}
   finally{btn.disabled=false;btn.textContent=old}}
-function brExportButtons(gid){if(!isCoach())return "";var sh=!!(navigator.canShare&&navigator.share),a=gid?' data-gid="'+esc(gid)+'"':'';
-  return '<div class="lg-exp" style="border:0;padding-top:0">'+(sh?'<button class="btn small primary" type="button" data-brx="share"'+a+'>Teilen …</button>':'')+'<button class="btn small'+(sh?'':' primary')+'" type="button" data-brx="pdf"'+a+'>'+(gid?"Auswertung als PDF":"Als PDF")+'</button><button class="btn small" type="button" data-brx="png"'+a+'>Als Bild (PNG)</button></div>'}
+function brExportItems(gid){var sh=!!(navigator.canShare&&navigator.share),a=gid?' data-gid="'+esc(gid)+'"':'';
+  return [['data-brx="pdf"'+a,gid?"Auswertung als PDF":"Ergebnisübersicht als PDF"],['data-brx="png"'+a,"Als Bild (PNG)"],sh?['data-brx="share"'+a,"Teilen …"]:null]}
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-brx]");if(b)brExport(b.dataset.brx,b,b.dataset.gid||null)});
-document.addEventListener("click",function(e){var j=e.target.closest&&e.target.closest("[data-brjump]");if(j){var el=$(j.dataset.brjump);if(el)el.scrollIntoView({behavior:"smooth",block:"start"});return}
-  var go=e.target.closest&&e.target.closest("[data-brgo]");if(go){BV.comp=go.dataset.brgo;BV.st="";BV.team="";if(location.hash==="#berichte")renderBerichte()}});
 function renderPublic(d){
   var games=(d.games||[]).filter(function(g){return g.score&&g.events&&g.comp!=="Pokal"}),heute=new Date().toISOString().slice(0,10);
   var tab=table(games),me=teamProfile(games,OWN),rs=me.games.map(function(g){return Object.assign(res(g,OWN),{g:g})});
@@ -2124,16 +2068,14 @@ function renderPublic(d){
   var k=[[pos?pos+".":"–","Platz von "+tab.length],[row.p+":"+(2*row.sp-row.p),"Punkte"],[row.s+"–"+row.u+"–"+row.n,"Siege–Unent.–Niederl."],
          [me.n?fmt(me.gf/me.n):"–","Ø Tore"],[me.n?fmt(me.ga/me.n):"–","Ø Gegentore"],[(row.d>0?"+":"")+row.d,"Tordifferenz"]];
   $("kpis").innerHTML=k.map(function(x){return '<div class="kpi"><b>'+x[0]+'</b><span>'+x[1]+'</span></div>'}).join("");
-  renderPokalBox();
-  $("liga").innerHTML=ligaStats(games);LGX=lgExtraRows(games);lgObserve();lgFillSoon();
-  $("ligaExp").hidden=!(SES&&isCoach()&&LIGA&&LIGA.rows.length);var lsh=$("ligaExp").querySelector('[data-lx="share"]');if(lsh)lsh.hidden=!(navigator.canShare&&navigator.share);
+
   var last=rs[rs.length-1];
   if(last){var g=last.g,l=letter(last);
     $("lastTitle").innerHTML='<span class="chip '+l+'">'+l+'</span> '+esc(g.home)+' '+g.score[0]+':'+g.score[1]+' '+esc(g.away);
     $("lastWhen").textContent=dd(g.date)+(g.st?" · "+g.st+". Spieltag":"")+" · Halbzeit "+g.ht[0]+":"+g.ht[1];
     // Torschützinnen der eigenen Mannschaft nur für Trainer
     $("lastScorers").innerHTML=isCoach()?scorers(g,last.side,4).map(function(p){return '<li><span>#'+p.nr+' '+esc(p.name)+'</span><b>'+p.t+'</b></li>'}).join(""):"";
-    $("lastBox").hidden=false}
+    $("lastLink").onclick=function(){BV.comp="liga";BV.st="";BV.team="";BV.open=g.id};$("lastBox").hidden=false}
   var f=(d.fixtures||[]).filter(function(x){return x.date>=heute}).sort(function(a,b){return a.date.localeCompare(b.date)})[0];
   if(f){var opp=f.home===OWN?f.away:f.home,op=teamProfile(games,opp),opos=tab.findIndex(function(x){return x.team===opp})+1;
     var tage=Math.round((new Date(f.date+"T12:00:00")-new Date(heute+"T12:00:00"))/864e5);
@@ -2152,12 +2094,13 @@ function renderPublic(d){
     var avg=function(a,key){return a.reduce(function(s,r){return s+r[key]},0)/a.length};
     var d1=avg(h1,"gf")-avg(h1,"ga"),d2=avg(h2,"gf")-avg(h2,"ga"),hz=rs.reduce(function(s,r){return s+(r.hf-r.ha)},0),z2=rs.reduce(function(s,r){return s+((r.gf-r.hf)-(r.ga-r.ha))},0);
     $("trendTxt").textContent="Tordifferenz pro Spiel zuletzt "+(d2>=0?"+":"")+fmt(d2)+" (davor "+(d1>=0?"+":"")+fmt(d1)+"). 1. Halbzeit gesamt "+(hz>=0?"+":"")+hz+", 2. Halbzeit "+(z2>=0?"+":"")+z2+"."}
-  $("table").innerHTML='<tr><th class="n">#</th><th>Mannschaft</th><th class="n">Sp</th><th class="n">Tore</th><th class="n">Diff</th><th class="n">Pkt</th></tr>'+
-    tab.map(function(x,i){return '<tr class="'+(x.team===OWN?"own":"")+'"><td class="n">'+(i+1)+'</td><td title="'+esc(x.team)+'">'+esc(shortName(x.team))+'</td><td class="n">'+x.sp+'</td><td class="n">'+x.tf+':'+x.ta+'</td><td class="n">'+(x.d>0?"+":"")+x.d+'</td><td class="n">'+x.p+':'+(2*x.sp-x.p)+'</td></tr>'}).join("");
+  var lo=Math.max(0,Math.min((pos||1)-3,tab.length-5)),near=tab.slice(lo,lo+5);
+  $("table").innerHTML='<tr><th class="n">#</th><th>Mannschaft</th><th class="n">Sp</th><th class="n">Diff</th><th class="n">Pkt</th></tr>'+
+    near.map(function(x,j){var i=lo+j;return '<tr class="'+(x.team===OWN?"own":"")+'"><td class="n">'+(i+1)+'</td><td title="'+esc(x.team)+'">'+esc(shortName(x.team))+'</td><td class="n">'+x.sp+'</td><td class="n">'+(x.d>0?"+":"")+x.d+'</td><td class="n">'+x.p+':'+(2*x.sp-x.p)+'</td></tr>'}).join("");
   $("stand").textContent="Datenstand: "+games.length+" Spielberichte, zuletzt aktualisiert am "+(d.updated||"–")+". Neue Berichte kommen jeden Montag automatisch."+(TEAM&&TEAM.builtAt?" Team-Daten vom "+new Date(TEAM.builtAt).toLocaleDateString("de-DE")+".":"");
 }
 function renderTeam(){
-  var box=$("teamStats");box.innerHTML="";if(!TEAM)return;var s=TEAM.stats||{};
+  var box=$("teamStats");box.innerHTML="";$("teamStatsBox").hidden=!(TEAM&&TEAM.stats&&TEAM.stats.games);if(!TEAM)return;var s=TEAM.stats||{};
   if(s.games){var f=[[fmt(s.goals/s.games),"Ø Tore (eigene Erfassung)"],[s.shots?pct(s.goals/s.shots):"–","Wurfquote Team"],[s.pa?s.pg+"/"+s.pa:"–","7m Team"],[fmt(s.tech/s.games),"Ø Technische Fehler"]];
     if(s.gkShots)f.push([pct(s.saves/s.gkShots),"Paradenquote"]);
     box.innerHTML='<div class="facts">'+f.map(function(x){return '<div class="fact"><b>'+x[0]+'</b><span>'+x[1]+'</span></div>'}).join("")+'</div>'}
@@ -2531,11 +2474,12 @@ function scCompute(bis){var all=scGames().filter(function(g){return !bis||g.date
   var top=rk(L.filter(function(p){return p.ranked}));top.forEach(function(p){p.rG=p._r});
   SC_LIGEN.forEach(function(l){rk(top.filter(function(p){return p.liga===l.k})).forEach(function(p){p.rL=p._r})});
   return {all:L,top:top,games:all,rank:rank}}
-function scExpBtns(lbl,what){var sh=!!(navigator.canShare&&navigator.share),w=' data-scw="'+(what||"view")+'"';return '<div class="lg-exp" style="border:0;padding-top:0;margin-top:10px">'+(sh?'<button class="btn small primary" type="button" data-scx="share"'+w+'>Teilen …</button>':'')+'<button class="btn small'+(sh?'':' primary')+'" type="button" data-scx="pdf"'+w+'>'+lbl+'</button><button class="btn small" type="button" data-scx="png"'+w+'>Als Bild (PNG)</button></div>'}
-function scExportPanel(){var tabL={top:"Top 50",liga:"Top 25 je Liga",week:"Wochenbericht",watch:"Beobachtungsliste",tw:"Torhüterinnen",calc:"Erklärung",up:"Top 50"}[SCV.tab]||"Ansicht";
-  return '<details class="sc-exp"><summary>Export</summary><p class="sub" style="margin:6px 0 0"><b>Gesamtbericht</b>: Top 50, Top 25 je Liga, Beobachtungsliste mit Notizen, Torhüterinnen, Wochenbericht – mit Erklärung und Legende.</p>'+scExpBtns("Gesamtbericht als PDF","all")+
-    '<p class="sub" style="margin:10px 0 0"><b>Diese Ansicht</b> ('+tabL+') mit Erklärung und Legende:</p><div class="lg-exp" style="border:0;padding-top:0;margin-top:6px"><button class="btn small" type="button" data-scx="pdf" data-scw="view">'+tabL+' als PDF</button></div>'+
-    '<p class="sub" style="margin:10px 0 0"><b>Alle Spielerinnen</b> mit allen Kennzahlen, Status und Notizen als Tabelle für Excel:</p><div class="lg-exp" style="border:0;padding-top:0;margin-top:6px"><button class="btn small" type="button" data-sccsv>Als CSV (Excel)</button></div></details>'}
+function scExpBtns(lbl,what){var sh=!!(navigator.canShare&&navigator.share),w=' data-scw="'+(what||"view")+'"';
+  return '<div class="br-act">'+xMenu([['data-scx="pdf"'+w,lbl],['data-scx="png"'+w,"Als Bild (PNG)"],sh?['data-scx="share"'+w,"Teilen …"]:null])+'</div>'}
+function scExportPanel(){var tabL={top:"Top 50",liga:"Top 25 je Liga",week:"Wochenbericht",watch:"Beobachtungsliste",tw:"Torhüterinnen",calc:"Erklärung",up:"Top 50"}[SCV.tab]||"Ansicht",sh=!!(navigator.canShare&&navigator.share);
+  return xMenu([['data-scx="pdf" data-scw="all"',"Gesamtbericht als PDF"],['data-scx="png" data-scw="all"',"Gesamtbericht als Bild"],sh?['data-scx="share" data-scw="all"',"Gesamtbericht teilen …"]:null,
+    ['data-scx="pdf" data-scw="view"',tabL+" als PDF"],['data-sccsv',"Alle Spielerinnen als CSV (Excel)"]],"Export",
+    '<p class="sub xm-opt">Gesamtbericht: Top 50, Top 25 je Liga, Beobachtungsliste mit Notizen, Torhüterinnen, Wochenbericht. Jeder Export mit Erklärung und Legende.</p>')}
 function scMeta(k){return SCD.sp[scDocId(k)]||{}}
 function scFmt(x,d){return (Math.round(x*Math.pow(10,d==null?1:d))/Math.pow(10,d==null?1:d)).toFixed(d==null?1:d).replace(".",",")}
 function scTrend(p){var t=p.trend;return Math.abs(t)<0.3?'<span class="sc-tr">→</span>':t>0?'<span class="sc-tr up">▲</span>':'<span class="sc-tr dn">▼</span>'}
@@ -2608,9 +2552,9 @@ function renderScouting(){var root=$("scRoot");if(!root)return;if(!scCan()){root
   if(SCV.profile){var p=C.all.filter(function(x){return x.key===SCV.profile})[0];if(p){root.innerHTML=scProfileHtml(p,C);return}SCV.profile=null}
   var cnt={};C.games.forEach(function(g){cnt[g.liga]=(cnt[g.liga]||0)+1});
   var TABS=[["top","Top 50 gesamt"],["liga","Top 25 je Liga"],["week","Wochenbericht"],["watch","Beobachtungsliste"],["tw","Torhüterinnen"],["up","Berichte hochladen"],["calc","So wird gerechnet"]];
-  var h='<div class="panel"><h1 class="lg-h1">Scouting</h1><p class="sub">'+SC_LIGEN.map(function(l){var n=cnt[l.k]||0;return l.name+': '+n+' Spiel'+(n===1?'':'e')}).join(" · ")+' · Stand '+esc((PUB&&PUB.updated)||"–")+'</p>'+
+  var h='<div class="panel"><div class="vh"><h1 class="lg-h1">Scouting</h1>'+scExportPanel()+'</div><p class="sub">'+SC_LIGEN.map(function(l){var n=cnt[l.k]||0;return l.name+': '+n+' Spiel'+(n===1?'':'e')}).join(" · ")+' · Stand '+esc((PUB&&PUB.updated)||"–")+'</p>'+
     '<div class="lg-tabs" role="tablist">'+TABS.map(function(t){return '<button type="button" role="tab" data-sctab="'+t[0]+'" aria-selected="'+(SCV.tab===t[0])+'">'+t[1]+'</button>'}).join("")+'</div>'+
-    '<label class="sc-search">Suche <input type="search" data-scq value="'+esc(SCV.q)+'" placeholder="Name oder Verein"></label>'+scExportPanel()+'</div>';
+    '<label class="sc-search">Suche <input type="search" data-scq value="'+esc(SCV.q)+'" placeholder="Name oder Verein"></label></div>';
   var q=SCV.q.toLowerCase();function flt(L){return q?L.filter(function(p){return (p.name+" "+p.team).toLowerCase().indexOf(q)>=0}):L}
   if(q){var hits=flt(C.all).sort(function(a,b){return b.score-a.score}).slice(0,40);h+='<section class="panel lg-sec"><h2>Suchergebnis</h2>'+scTable(hits)+'</section>'}
   else if(SCV.tab==="top")h+='<section class="panel lg-sec"><h2>Top 50 über alle Ligen</h2>'+scTable(C.top.slice(0,50))+'</section>';
@@ -2739,7 +2683,7 @@ async function uploadsForPlayers(){var snap=await MKFB.ns(CTX.fs,"a_").collectio
     .sort(function(a,b){return b.date.localeCompare(a.date)}).forEach(function(g){var n=JSON.stringify(g).length;if(size+n<=400000){size+=n;out.push(g)}});
   return {games:out,del:del.sort()}}
 function pubRerender(){try{renderPublic(PUB)}catch(e){}
-  if(!$("dash").hidden){var h=location.hash;try{if(h==="#berichte")renderBerichte();else if(h==="#liga")renderLiga();else if(h==="#pokal")renderPokal();else if(!h||h==="#")lgFillSoon()}catch(e){}}}
+  if(!$("dash").hidden){try{var v=curView();if(v==="spiele")renderBerichte();else if(v==="liga")renderLiga()}catch(e){}}}
 function subscribeUploads(){if(UPL_SUB||!isCoach()||!CTX)return;UPL_SUB=true;
   try{MKFB.ns(CTX.fs,"a_").collection("gegner").onSnapshot(function(snap){var all=snap.docs.map(function(d){return d.data()}),del={};
     all.forEach(function(g){if(g&&g.deleted&&g.nr)del[String(g.nr)]=1});
@@ -2749,29 +2693,39 @@ function subscribeUploads(){if(UPL_SUB||!isCoach()||!CTX)return;UPL_SUB=true;
 
 /* ---------- Gegneranalyse im Team-Board (für alle) ---------- */
 var GA_MOUNTED=false;
-window.MKHost={canAdmin:function(){return false},canSync:function(){return isCoach()},canExport:function(){return isCoach()},toast:function(){},db:function(){return CTX&&SES?MKFB.ns(CTX.fs,"a_"):null}};
+window.MKHost={canAdmin:function(){return isCoach()},canSync:function(){return isCoach()},canExport:function(){return isCoach()},toast:function(){},db:function(){return CTX&&SES?MKFB.ns(CTX.fs,"a_"):null}};
 function mountGegner(){
   if(!window.MKOpp||!PUB)return;
   if(!GA_MOUNTED){var old=document.getElementById("gaSeed");if(old)old.remove();var sc=document.createElement("script");sc.type="application/json";sc.id="gaSeed";
     sc.textContent=JSON.stringify(PUB);document.body.appendChild(sc);GA_MOUNTED=true}
   window.MKOpp.mount($("gaRoot"));
 }
-function route(){var on=!$("dash").hidden;
-  if(on&&typeof scIsScout==="function"&&scIsScout()&&location.hash!=="#scouting"){location.replace("#scouting");return}  /* Scouts sehen nur das Scouting-Tool */
-  var sc=on&&location.hash==="#scouting"&&scCan(),g=on&&location.hash==="#gegner",a=on&&location.hash==="#auswertung",lv=on&&location.hash==="#liga",pv=on&&location.hash==="#pokal",bv=on&&location.hash==="#berichte";
-  $("scoutView").hidden=!sc;$("gegnerView").hidden=!g;$("auswView").hidden=!a;$("ligaView").hidden=!lv;$("pokalView").hidden=!pv;$("berichteView").hidden=!bv;$("boardView").hidden=g||a||lv||pv||bv||sc;
-  if(sc){renderScouting();window.scrollTo(0,0)}
-  if(pv){renderPokal();window.scrollTo(0,0)}
-  if(bv){renderBerichte();window.scrollTo(0,0)}
-  if(lv){renderLiga();window.scrollTo(0,0)}else if(!g&&!a&&!pv&&!bv)lgFillSoon();
-  if(g){mountGegner();window.scrollTo(0,0)}else if(window.MKOpp)window.MKOpp.unmount();
-  if(a){var P=isCoach()?CUR_P:MY_P;$("avRoot").innerHTML=P?fullAnalysis(P):'<div class="panel"><p class="sub">'+(isCoach()?"Bitte zuerst unter „Profilansicht prüfen“ eine Spielerin wählen.":"Für dein Profil liegen noch keine Daten vor.")+'</p></div>';window.scrollTo(0,0)}}
+/* ---------- Hauptmenü (Leiste unten, Desktop oben) und Ansichten ---------- */
+var TB_ICON={start:'<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>',spiele:'<rect x="4" y="3.5" width="16" height="17" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>',
+  liga:'<path d="M5 20V10M12 20V4M19 20v-7"/>',gegner:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/>',
+  team:'<circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="17" cy="9" r="2.4"/><path d="M15.5 14.2c2.4-.3 4.4 1.2 5 4.3"/>',
+  ich:'<circle cx="12" cy="8" r="3.6"/><path d="M5 20c.8-4 3.6-6 7-6s6.2 2 7 6"/>',scouting:'<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',mehr:'<path d="M4 7h16M4 12h16M4 17h16"/>'};
+function buildTabbar(){var it=scIsScout()?[["scouting","Scouting"],["mehr","Mehr"]]:[["start","Start"],["spiele","Spiele"],["liga","Liga"],["gegner","Gegner"],[isCoach()?"team":"ich",isCoach()?"Team":"Ich"],["mehr","Mehr"]];
+  $("tabbar").innerHTML=it.map(function(x){var h=x[0]==="start"?"#":"#"+(x[0]==="ich"?"team":x[0]);return '<a href="'+h+'" data-tb="'+(x[0]==="ich"?"team":x[0])+'"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">'+TB_ICON[x[0]]+'</svg><span>'+x[1]+'</span></a>'}).join("");
+  $("tabbar").hidden=false;document.body.classList.add("tb")}
+// Hash → Ansicht. Alte Adressen bleiben gültig: #berichte → Spiele, #pokal → Liga (Pokal), #auswertung → Ich (Spielerin)
+function curView(){var h=(location.hash||"").replace(/\?.*$/,"");
+  if(h==="#spiele"||h==="#berichte")return "spiele";if(h==="#liga"||h==="#pokal")return "liga";
+  if(h==="#gegner"||h==="#team"||h==="#mehr")return h.slice(1);if(h==="#scouting")return scCan()?"scouting":"start";
+  if(h==="#auswertung")return isCoach()?"ausw":"team";return "start"}
+var VIEWS={start:"boardView",spiele:"berichteView",liga:"ligaView",gegner:"gegnerView",team:"teamView",mehr:"mehrView",scouting:"scoutView",ausw:"auswView"};
+function route(){if($("dash").hidden||!SES)return;
+  if(scIsScout()&&location.hash!=="#scouting"&&location.hash!=="#mehr"){location.replace("#scouting");return}  /* Scouts sehen nur das Scouting-Tool */
+  if(location.hash==="#pokal"){LV.comp="pokal";history.replaceState(null,"","#liga")}
+  var v=curView();Object.keys(VIEWS).forEach(function(k){$(VIEWS[k]).hidden=k!==v});
+  [].forEach.call(document.querySelectorAll("#tabbar a"),function(a){var on=a.dataset.tb===v||(v==="ausw"&&a.dataset.tb==="mehr");if(on)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
+  if(v==="gegner")mountGegner();else if(window.MKOpp)window.MKOpp.unmount();
+  if(v==="scouting")renderScouting();else if(v==="spiele")renderBerichte();else if(v==="liga")renderLiga();else if(v==="team")renderTeamView();
+  else if(v==="ausw")$("avRoot").innerHTML=CUR_P?fullAnalysis(CUR_P):'<div class="panel"><p class="sub">Bitte zuerst unter „Profilansicht prüfen“ eine Spielerin wählen.</p></div>';
+  if(v!=="start"||ROUTE_LAST!==v)window.scrollTo(0,0);ROUTE_LAST=v}
+var ROUTE_LAST=null;
+function renderTeamView(){$("tvMine").innerHTML=isCoach()?"":(MY_P?fullAnalysis(MY_P):'<div class="panel"><p class="sub">Für dein Profil liegen noch keine Daten vor.</p></div>')}
 window.addEventListener("hashchange",route);
-$("avBack").onclick=function(e){e.preventDefault();history.pushState("",document.title,location.pathname+location.search);route()};
-$("brBack").onclick=function(e){e.preventDefault();history.pushState("",document.title,location.pathname+location.search);route()};
-$("pvBack").onclick=function(e){e.preventDefault();history.pushState("",document.title,location.pathname+location.search);route()};
-$("lvBack").onclick=function(e){e.preventDefault();history.pushState("",document.title,location.pathname+location.search);route()};
-$("gvBack").onclick=function(e){e.preventDefault();history.pushState("",document.title,location.pathname+location.search);route()};
 
 /* ---------- Allgemein ---------- */
 function applyTheme(){var t=null;try{t=localStorage.getItem("mk2theme")}catch(e){}if(t)document.documentElement.setAttribute("data-theme",t);else document.documentElement.removeAttribute("data-theme")}

@@ -14,13 +14,13 @@ Die Vorgeschichte aus Claude Chat und Cowork steht in `docs/VERLAUF.md` – vor 
 
 | Pfad | Inhalt |
 |---|---|
-| `index.html` | Team-Board 4.38: Firebase-Login, Dashboard, `#gegner`, `#auswertung`, `#liga`, `#pokal`, `#berichte`, `#scouting`, Verwaltung, Ersteinrichtung/Umzug |
-| `analyse/index.html` | Spielanalyse 2.25 (Firebase-Modus, Präfix `a_`) |
+| `index.html` | Team-Board 4.39: Firebase-Login, Leiste Start · `#spiele` · `#liga` (Oberliga/Pokal) · `#gegner` · `#team` · `#mehr`, dazu `#scouting`, `#auswertung` (Trainer: gewählte Spielerin), Ersteinrichtung/Umzug. Alte Adressen `#berichte`, `#pokal` leiten um |
+| `analyse/index.html` | Spielanalyse 2.26 (Firebase-Modus, Präfix `a_`); **ohne Gegneranalyse** – der Reiter „Gegner“ führt zu `../#gegner` |
 | `training/index.html` | Trainertool 1.11 (Firebase-Modus, Präfix `t_`) |
 | `board.json`, `alt/` | Alte verschlüsselte Daten – **nur für den einmaligen Umzug**, danach löschen |
 | `gegner_daten.json` | Öffentliche Spielberichte (`games` = Oberliga), `ligen.RL`/`ligen.VL` (Regional-/Verbandsliga, nur Scouting), `cup`, Termine (`fixtures`); wird montags automatisch erneuert |
 | `spielberichte_abruf.js` | Node-Skript: zählt handball360-IDs ab `START_ID` hoch, lädt PDFs, schreibt `gegner_daten.json` |
-| `ga_parse.js` | PDF-Auslese (pdf.js) – **gleiche Logik wie im Gegner-Reiter** der Analyse; Änderungen an beiden Stellen synchron halten |
+| `ga_parse.js` | PDF-Auslese (pdf.js) – **gleiche Logik wie im Team-Board** (`gaParse` vor `ga_module`); Änderungen an beiden Stellen synchron halten |
 | `.github/workflows/montag.yml` | Montag 05:23 und 13:47 UTC, Donnerstag 06:17 UTC Abruf, Commit durch „Gegneranalyse-Bot“ |
 | `.github/workflows/pages.yml` | Veröffentlicht die Website (Pages-Quelle „GitHub Actions“); läuft bei Push auf `main` und nach dem Montags-Abruf |
 | `manifest.webmanifest`, `sw.js`, `icons/` | PWA (installierbar, Service Worker cacht bewusst nichts) |
@@ -37,16 +37,19 @@ Die Vorgeschichte aus Claude Chat und Cowork steht in `docs/VERLAUF.md` – vor 
   `fb.js` (`window.MKFB`: Firebase Compat SDK 10.12.2, Benutzername → `u@moskitos2.team`, `ns()`-Wrapper mit
   Claude-DB-API, Dokumente als `{j: JSON.stringify(obj)}`, Bilder als Data-URL ≤ 450 KB),
   `fbmod.js` (stellt in den Modulen `window.claude.use(...)` bereit, nur wenn kein echtes `window.claude` da ist;
-  ohne Login/Rolle → `../?ziel=…`), `mksite.js` (`window.MKSite`, Leiste/Footer/Theme), `ga_module.js` (`MKOpp`),
+  ohne Login/Rolle → `../?ziel=…`), `mksite.js` (`window.MKSite`, Leiste/Footer/Theme), `ga_module.js` (`MKOpp`, Gegneranalyse – **nur noch im Team-Board**),
   `mkfit` (`<style id="mkfit-css">` + `<script id="mkfit-js">`: auf dem Handy ≤ 700 px werden zu breite Tabellen
   automatisch zu Karten, Klasse `mkst`; Tabelle mit `data-nofit` ausnehmen; außerdem iPhone-Zoom aus: Felder ≥ 16 px, `touch-action:manipulation`, Gesten blockiert).
   Bausteine, die in mehreren Dateien stecken, **überall gleich halten**.
 - **Firestore:** `a_*`/`t_*`/`team/summary`/`profiles/{pid}` als `{j}`; `users/{uid}` `{u, role, pid}`, `config/owner`,
   `tb_settings/*`, `rsvp/*` roh; hochgeladene Spielberichte in `a_gegner`, für Spielerinnen in `team/summary.upl` (nur noch nicht abgerufene); SR-Belege als Bilder in `t_srbelege/{id}` (`{j}` mit `pages`), Metadaten am Spiel `belege` (Einzelwerte je SR, Status, Fragen), Entscheidungen zu Hinweisen in `t_settings/main.srDec` (nur darauf greifen die Regeln). `publish()` im Team-Board berechnet Team-/Profildaten
   im Browser eines Trainers (keine Cloud Functions im Spark-Tarif), schreibt nur bei geändertem Hash.
-- **Disziplinpunkte** (eine Stelle: `dpKinds`/`dpSide`/`dpTxt`, top-level vor `ga_module` in Team-Board und Spielanalyse,
-  gleich halten): Gelbe Karte 0,5 · 2 Min. 1 · direkte Rote 4 · Blaue 5; Rot nach der 3. Zeitstrafe derselben Spielerin 0 extra.
+- **Disziplinpunkte** (eine Stelle: `dpKinds`/`dpSide`/`dpTxt`, top-level vor `ga_module` im Team-Board): Gelbe Karte 0,5 · 2 Min. 1 · direkte Rote 4 · Blaue 5; Rot nach der 3. Zeitstrafe derselben Spielerin 0 extra.
   Blaue Karte = `disq` mit `ber:1` (der Parser liest dafür die Kader-Spalte „Ber.“, `gaBer`). Alle Disziplin-Anzeigen nutzen diese Punkte.
+- **Struktur Team-Board** (seit 4.39): Leiste `#tabbar` (Handy unten fest, Desktop oben), `route()`/`curView()` schalten die Views
+  (`VIEWS`). Liga und Pokal teilen eine Abschnittsliste `lgParts(comp)` (Ansicht und Export); Spiele zeigen erst den Kurzbericht
+  (`brDetail(g)`), `brDetail(g,0)` = Rest, `brDetail(g,true)` = alles für den Export. **Ein Export-Menü** `xMenu(items,label,extra)`
+  (top-level) für alle Bereiche – neue Exporte dort einhängen, keine eigenen Knopfreihen.
 - **Rollen:** Admin (alles + Verwaltung), Trainer (Board, Training, Analyse, Gegner, alle Profile, Scouting),
   Scout (sieht nach dem Login nur `#scouting`, Daten in `sc_spieler`/`sc_berichte`, siehe `docs/SCOUTING.md`),
   Spielerin (nur eigenes Profil, `team/summary`, Gegneranalyse – **keine fremden Daten, keine Rankings**,
