@@ -543,3 +543,10 @@ alt/ + board.json          Nur für den einmaligen Umzug, danach löschen
   Top 25 je Liga, Beobachtungsliste inkl. Notizen, Torhüterinnen, Wochenbericht), aktueller Ansicht und CSV aller Spielerinnen
   (`scCsv`, BOM, Semikolon, Dezimalkomma, Erklärung am Ende). Jeder PDF-Export endet mit Erklärung (`scCalcHtml`) und Legende
   (`scLegendHtml`, als Absätze, damit nichts abgeschnitten wird).
+
+### 29.11.2026 – Verwaltung am Handy
+
+- Screenshot: Zugangs-Karten in der Verwaltung unleserlich („Rolle“/„Spielerin“ buchstabenweise umgebrochen), weil `mkfit`
+  Auswahllisten in die zweispaltige Karte quetschte. `mkfit` (alle drei Dateien gleich): Zellen mit `select`/`textarea` über die
+  ganze Kartenbreite, Beschriftung ohne Umbruch (min. 5,5em), Auswahlliste max. 75 %. Verwaltung: Auswahl „Spielerin“ nur noch bei
+  Zugängen mit Rolle Spielerin, sonst „–“. Team-Board 4.37.

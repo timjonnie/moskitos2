@@ -252,6 +252,9 @@ html{ -webkit-text-size-adjust:100%; text-size-adjust:100%; touch-action:manipul
   table.mkst tr{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); column-gap:16px; border:1px solid var(--line,#d9d6cf)!important; border-radius:10px; padding:6px 10px; margin:0 0 8px; background:var(--panel,transparent); }
   table.mkst .mkti,table.mkst td[colspan]{ grid-column:1/-1; }
   table.mkst td button{ width:auto!important; max-width:100%; flex:0 1 auto; }
+  table.mkst td:has(select),table.mkst td:has(textarea){ grid-column:1/-1; }
+  table.mkst td:has(select)::before,table.mkst td:has(textarea)::before{ flex:none; white-space:nowrap!important; min-width:5.5em; }
+  table.mkst td select{ flex:1 1 auto; min-width:0; max-width:75%; }
   table.mkst td input:not([type=checkbox]):not([type=radio]){ width:5em!important; min-width:0!important; flex:none; }
   table.mkst td,table.mkst th,table.mkst td *{ white-space:normal!important; overflow-wrap:anywhere; }
   table.mkst td>button:only-child{ min-height:34px!important; min-width:52px; border:1px solid var(--line,#d9d6cf)!important; border-radius:8px!important; background:var(--panel-2,rgba(0,0,0,.03))!important; }
@@ -454,7 +457,7 @@ html{ -webkit-text-size-adjust:100%; text-size-adjust:100%; touch-action:manipul
     </div>
   </div>
 </main>
-<footer class="wrap">Team-Board · Version 4.36 · letzte Aktualisierung 29.11.2026</footer>
+<footer class="wrap">Team-Board · Version 4.37 · letzte Aktualisierung 29.11.2026</footer>
 
 <script>
 window.MKFB=(function(){
@@ -2330,7 +2333,7 @@ function drawAdmin(){
   var b=$("adminBody"),h="",U=AD.D.users.slice().sort(function(a,b){return (a.role==="spielerin")-(b.role==="spielerin")||String(a.u).localeCompare(String(b.u),"de")});
   h+='<h3>1. Zugänge</h3><p class="sub" style="margin:0 0 8px">Änderungen an Rolle oder Zuordnung gelten sofort. Ihr Passwort ändert jede Person selbst über „Passwort ändern“ oben.</p>';
   h+='<div style="overflow-x:auto"><table><tr><th>Benutzername</th><th>Rolle</th><th>Spielerin</th><th></th></tr>';
-  U.forEach(function(u){h+='<tr><td>'+esc(u.u)+'</td><td><select data-ur="'+esc(u.uid)+'"'+(u.uid===SES.uid?" disabled":"")+'>'+roleOptions(u.role)+'</select></td><td><select data-up="'+esc(u.uid)+'"'+(u.role==="spielerin"?"":" disabled")+'>'+playerOptions(u.pid||"")+'</select></td>'+
+  U.forEach(function(u){h+='<tr><td>'+esc(u.u)+'</td><td><select data-ur="'+esc(u.uid)+'"'+(u.uid===SES.uid?" disabled":"")+'>'+roleOptions(u.role)+'</select></td><td>'+(u.role==="spielerin"?'<select data-up="'+esc(u.uid)+'">'+playerOptions(u.pid||"")+'</select>':'<span class="sub">–</span>')+'</td>'+
     '<td>'+(u.uid===SES.uid?'<span class="tag">du</span>':'<button class="btn small" type="button" data-ud="'+esc(u.uid)+'">Entfernen</button>')+'</td></tr>'});
   h+='</table></div>';
   if(AD.pending.length){h+='<h3>Aus der alten Verwaltung übernommen</h3><p class="sub" style="margin:0 0 8px">Diese Zugänge gab es vorher. Für jeden ein Startpasswort vergeben und anlegen.</p><div style="overflow-x:auto"><table><tr><th>Benutzername</th><th>Rolle</th><th>Spielerin</th><th>Startpasswort</th><th></th></tr>';
