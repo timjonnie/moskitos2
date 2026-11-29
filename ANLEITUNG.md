@@ -70,6 +70,8 @@ Trainer und Admin können sie unten im Bereich als **PDF**, **Bild (PNG)** oder 
 Form der letzten 5), Tabellenverlauf (mit Vergleichsmannschaft), Phasen-Tabelle (Start- und Schlussphase),
 Spannung und Comebacks, Übersicht und Rekorde, Disziplin, Auszeiten-Wirkung, Unter-/Überzahl (exakt aus den 2-Minuten-Strafen),
 Restprogramm Moskitos 2. **Ranglisten** (Torschützinnen, 7m-Schützinnen) sehen nur Trainer und Admin.
+**Disziplinpunkte** (überall im Team-Board, auch Gegneranalyse, Spielberichte, Pokal und Scouting): Gelbe Karte 0,5 ·
+2 Minuten 1 · direkte Rote Karte 4 · Blaue Karte 5. Eine Rote Karte nach der 3. Zeitstrafe zählt nicht extra.
 Die Spieltags-Vorschau enthält alle Ligaspiele, sobald der Montags-Abruf sie mitliefert (`league_fixtures`).
 Ganz unten (Trainer und Admin): **Ligastatistik exportieren** – die ganze Seite als mehrseitiges A4-PDF, Bild oder zum
 Teilen; alle fünf Tabellen untereinander. Mit Haken bei „Ranglisten mitexportieren“ entsteht die Trainerstab-Version.

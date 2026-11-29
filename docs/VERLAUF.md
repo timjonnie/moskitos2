@@ -556,3 +556,17 @@ alt/ + board.json          Nur für den einmaligen Umzug, danach löschen
   users+config/owner, Verwaltung, publish, rsvp-Abfrage `where pid ==`, Module `a_*`/`t_*`, Scouting `sc_*`). Mit dem
   Firestore-Emulator und `@firebase/rules-unit-testing` geprüft: 51 Fälle (Admin, Trainer, Spielerin, Scout, ohne Login) bestanden.
   Rollen kommen aus `users/{uid}.role`; Spielerinnen sehen nur eigenes Profil/eigene Rückmeldungen und `team/summary`.
+
+### 29.11.2026 – Disziplinpunkte
+
+- Wunsch: alle Disziplin-Werte im Team-Board neu, gewichtet: Gelb 0,5 · 2 Min. 1 · direkte Rote 4 · Blaue 5.
+- Zentrale Berechnung `dpKinds(g)` (WeakMap-Cache): ordnet jedes Strafereignis ein (`y`, `z`, `r`, `r3` = Rot nach der 3. Zeitstrafe → 0 Punkte,
+  `b` = Blau). `dpSide`, `dpTxt`, `dpNum`, `DP_INFO`. Steckt top-level vor `ga_module` in `index.html` und `analyse/index.html`.
+- Blaue Karte: Spielberichte haben im Kader die Spalte „Ber.“ (Disqualifikation mit Bericht). Neuer Parser-Teil `gaBer` (ga_parse.js und beide
+  Inline-Kopien gleich) markiert das passende `disq`-Ereignis mit `ber:1` oder legt eins an. Bereits gespeicherte Uploads haben das noch nicht;
+  der Montags-Abruf liest alle Berichte neu, sobald handball360 wieder erreichbar ist.
+- Umgestellt: Gegneranalyse (Kennzahl, „Das fällt auf“, Einordnung gegen den Ligaschnitt, Taktik & Disziplin, Disziplin je Spielerin,
+  Spielerinnen-Tabelle, PDF, CSV), Liga → Disziplin (Fairness-Tabelle Gelb/2 Min./Rot/Blau/Punkte, Top 10 Spielerinnen nur für den
+  Trainerstab), Liga-Übersicht und „Fairste Mannschaft“, Pokal-Disziplin, Spielberichte (Karten je Team, Disziplinpunkte, Einordnung,
+  Torschützinnen-Tabelle), Scouting (Score −0,15 je Disziplinpunkt/Spiel, Profil, Spiele-Tabelle, CSV, Erklärung, Legende).
+  Team-Board 4.38, Spielanalyse 2.25.

@@ -14,8 +14,8 @@ Die Vorgeschichte aus Claude Chat und Cowork steht in `docs/VERLAUF.md` – vor 
 
 | Pfad | Inhalt |
 |---|---|
-| `index.html` | Team-Board 4.37: Firebase-Login, Dashboard, `#gegner`, `#auswertung`, `#liga`, `#pokal`, `#berichte`, `#scouting`, Verwaltung, Ersteinrichtung/Umzug |
-| `analyse/index.html` | Spielanalyse 2.24 (Firebase-Modus, Präfix `a_`) |
+| `index.html` | Team-Board 4.38: Firebase-Login, Dashboard, `#gegner`, `#auswertung`, `#liga`, `#pokal`, `#berichte`, `#scouting`, Verwaltung, Ersteinrichtung/Umzug |
+| `analyse/index.html` | Spielanalyse 2.25 (Firebase-Modus, Präfix `a_`) |
 | `training/index.html` | Trainertool 1.11 (Firebase-Modus, Präfix `t_`) |
 | `board.json`, `alt/` | Alte verschlüsselte Daten – **nur für den einmaligen Umzug**, danach löschen |
 | `gegner_daten.json` | Öffentliche Spielberichte (`games` = Oberliga), `ligen.RL`/`ligen.VL` (Regional-/Verbandsliga, nur Scouting), `cup`, Termine (`fixtures`); wird montags automatisch erneuert |
@@ -44,6 +44,9 @@ Die Vorgeschichte aus Claude Chat und Cowork steht in `docs/VERLAUF.md` – vor 
 - **Firestore:** `a_*`/`t_*`/`team/summary`/`profiles/{pid}` als `{j}`; `users/{uid}` `{u, role, pid}`, `config/owner`,
   `tb_settings/*`, `rsvp/*` roh; hochgeladene Spielberichte in `a_gegner`, für Spielerinnen in `team/summary.upl` (nur noch nicht abgerufene); SR-Belege als Bilder in `t_srbelege/{id}` (`{j}` mit `pages`), Metadaten am Spiel `belege` (Einzelwerte je SR, Status, Fragen), Entscheidungen zu Hinweisen in `t_settings/main.srDec` (nur darauf greifen die Regeln). `publish()` im Team-Board berechnet Team-/Profildaten
   im Browser eines Trainers (keine Cloud Functions im Spark-Tarif), schreibt nur bei geändertem Hash.
+- **Disziplinpunkte** (eine Stelle: `dpKinds`/`dpSide`/`dpTxt`, top-level vor `ga_module` in Team-Board und Spielanalyse,
+  gleich halten): Gelbe Karte 0,5 · 2 Min. 1 · direkte Rote 4 · Blaue 5; Rot nach der 3. Zeitstrafe derselben Spielerin 0 extra.
+  Blaue Karte = `disq` mit `ber:1` (der Parser liest dafür die Kader-Spalte „Ber.“, `gaBer`). Alle Disziplin-Anzeigen nutzen diese Punkte.
 - **Rollen:** Admin (alles + Verwaltung), Trainer (Board, Training, Analyse, Gegner, alle Profile, Scouting),
   Scout (sieht nach dem Login nur `#scouting`, Daten in `sc_spieler`/`sc_berichte`, siehe `docs/SCOUTING.md`),
   Spielerin (nur eigenes Profil, `team/summary`, Gegneranalyse – **keine fremden Daten, keine Rankings**,

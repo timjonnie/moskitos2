@@ -34,7 +34,8 @@ Scout-Zugänge legt der Admin unter **Verwaltung → Neuer Zugang** mit der Roll
   - gegnerbereinigt: Tore gegen den Tabellenersten ×1,2, gegen den Letzten ×0,8 (linear dazwischen).
   - Rollenfaktor: 0,9 + Anteil an den Teamtoren (0,9 … 1,3).
   - Konstanzfaktor: 1,1 (gleichmäßig) … 0,9 (stark schwankend), aus dem Variationskoeffizienten der Tore.
-  - Disziplin: −0,15 je Zeitstrafe pro Spiel, −0,5 je Disqualifikation pro Spiel.
+  - Disziplin: −0,15 je Disziplinpunkt pro Spiel. Punkte: Gelbe Karte 0,5 · 2 Min. 1 · direkte Rote Karte 4 · Blaue Karte 5
+    (Rot nach der 3. Zeitstrafe zählt nicht extra).
 - **Rangliste** ab 4 Spielen und mindestens 1 Tor: Top 50 gesamt, Top 25 je Liga. Moskitos 1/2/3 werden markiert.
 - **Form:** gegnerbereinigte Tore der letzten 3 Spiele, ▲/▼ gegenüber dem Saisonschnitt.
 - **Torhüterinnen:** in den Berichten nicht erkennbar → im Profil als „Torhüterin“ markieren; Liste mit Gegentoren
