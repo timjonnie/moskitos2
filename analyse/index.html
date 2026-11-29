@@ -180,8 +180,15 @@ function load(){ if(!DATA) rebuild(); return DATA; }
 function subscribe(){
   var db=H().db&&H().db(); if(SUB||!db) return; SUB=true;
   try{ db.collection("gegner").onSnapshot(function(snap){ var all=snap.docs.map(function(d){return d.data();}); DBT={};
-    all.forEach(function(g){ if(g&&g.deleted&&g.nr) DBT[g.nr]=1; }); DBG=all.filter(function(g){return g&&!g.deleted&&g.score&&g.events;}); rebuild(); if(ROOT&&ROOT.isConnected) render(); }, function(){ SUB=false; }); }catch(e){ SUB=false; }
+    all.forEach(function(g){ if(g&&g.deleted&&g.nr) DBT[g.nr]=1; }); DBG=all.filter(function(g){return g&&!g.deleted&&g.score&&g.events;}); ST.dbReady=true; rebuild(); if(ROOT&&ROOT.isConnected) render(); trySync(); }, function(){ SUB=false; }); }catch(e){ SUB=false; }
 }
+/* Berichte, die (z. B. vor dem Aufbau der Datenbank-Verbindung) nur auf diesem Gerät gespeichert wurden, nachträglich in die Datenbank übernehmen.
+   Nur Spiele dieser Saison, die weder im Montags-Abruf noch schon in der Datenbank stehen. */
+function trySync(){ if(ST.synced||!ST.dbReady||!ST.srv||!(H().canSync?H().canSync():admin())||!(H().db&&H().db())) return; ST.synced=true;
+  var L=local(), have={}, del={}; DBG.forEach(function(g){ have[key(g)]=1; }); for(var t in DBT) have[t]=1; ((L&&L.deleted)||[]).forEach(function(k){ del[k]=1; });
+  var P=((L&&L.games)||[]).filter(function(g){ var k=g&&key(g); return k&&g.score&&g.events&&g.date&&g.date>=ST.since&&!ST.srv[k]&&!have[k]&&!del[k]; });
+  if(!P.length) return;
+  storeGames(P).then(function(r){ if(r!=="db"){ ST.synced=false; return; } var n=P.length; logLine(true,n+" Spielbericht"+(n===1?"":"e")+" von diesem Gerät in die Datenbank übernommen: "+P.map(function(g){return dd(g.date)+" "+esc(g.home)+" – "+esc(g.away);}).join(", ")); toast(n+" Spielbericht"+(n===1?"":"e")+" in die Datenbank übernommen"); }).catch(function(){ ST.synced=false; }); }
 function H(){ return window.MKHost||{}; }
 function toast(t){ if(H().toast) H().toast(t); }
 function admin(){ return H().canAdmin? !!H().canAdmin() : true; }
@@ -641,7 +648,9 @@ async function removeGame(k){
 }
 async function storeGames(list){
   var db=H().db&&H().db();
-  if(db){ for(var i=0;i<list.length;i++){ await db.collection("gegner").doc(docId(key(list[i]))).set(list[i]); } return "db"; }
+  for(var w=0;!db&&H().db&&w<20;w++){ await new Promise(function(r){setTimeout(r,300);}); db=H().db(); } /* Datenbank-Verbindung kurz abwarten statt lokal zu speichern */
+  if(db){ try{ for(var i=0;i<list.length;i++){ await db.collection("gegner").doc(docId(key(list[i]))).set(list[i]); } return "db"; }
+    catch(e){ merge({games:list}); ST.synced=false; var err=new Error("Datenbank: "+(e&&(e.code||e.message)||"unbekannter Fehler")); err.local=true; throw err; } } /* wenigstens auf dem Gerät behalten, später erneut versuchen */
   merge({games:list}); return "local";
 }
 var LOG=[];
@@ -663,7 +672,7 @@ async function importBuffers(entries){
   try{ var where=await storeGames(ok);
     toast(ok.length+" Spielbericht"+(ok.length===1?"":"e")+(where==="db"?" gespeichert":" übernommen – für die Mannschaft neue Version exportieren")+(nchk?". "+nchk+"× bitte prüfen (unter Spielberichte verwalten)":""));
     if(where!=="db") render(); }
-  catch(e){ toast("Speichern nicht möglich."); }
+  catch(e){ var m=(e&&e.message)||"unbekannter Fehler"; logLine(false,"In der Datenbank nicht gespeichert ("+esc(m)+")"+(e&&e.local?" – vorerst nur auf diesem Gerät, neuer Versuch beim nächsten Öffnen.":"")); toast("Speichern in der Datenbank nicht möglich: "+m); if(e&&e.local) render(); }
 }
 async function importFiles(files){
   var entries=[]; for(var i=0;i<files.length;i++){ var f=files[i]; entries.push({name:f.name,buf:new Uint8Array(await f.arrayBuffer()),pid:(f.name.match(/(\d{6,})/)||[])[1]}); }
@@ -712,7 +721,7 @@ window.MKOpp={
     ROOT.addEventListener("click",onClick); ROOT.addEventListener("change",onChange); ROOT.addEventListener("input",onInput);
     window.addEventListener("resize",onResize);
     try{ render(); }catch(err){ ROOT.innerHTML='<div class="panel"><p class="note err">Die Gegneranalyse konnte nicht geladen werden.</p></div>'; }
-    if(DATA_URL&&!ST.fetched){ ST.fetched=true; fetch(DATA_URL,{cache:"no-store"}).then(function(r){return r.ok?r.json():null;}).then(function(j){ if(!j) return; var r=merge(j); if(ROOT&&ROOT.isConnected) render(); if(r[0]) toast(r[0]+" neue Spielberichte geladen"); }).catch(function(){}); }
+    if(DATA_URL&&!ST.fetched){ ST.fetched=true; fetch(DATA_URL,{cache:"no-store"}).then(function(r){return r.ok?r.json():null;}).then(function(j){ if(!j) return; ST.srv={}; (j.games||[]).forEach(function(g){ ST.srv[key(g)]=1; }); ((j.cup&&j.cup.games)||[]).forEach(function(e){ if(e.game) ST.srv[key(e.game)]=1; }); var sy=+(String(j.season||"").match(/^(\d{4})/)||[])[1]; ST.since=sy?sy+"-07-01":"0000"; var r=merge(j); if(ROOT&&ROOT.isConnected) render(); if(r[0]) toast(r[0]+" neue Spielberichte geladen"); trySync(); }).catch(function(){}); }
   },
   inject:function(tpl){ try{ load(); var js=JSON.stringify(DATA).replace(/<\//g,"<\\/"); return tpl.replace(/(<script id="gaSeed" type="application\/json">)[\s\S]*?(<\/script>)/,function(m,a,b){return a+js+b;}); }catch(e){ return tpl; } },
   select:function(team){ ST.team=team; ST.game="all"; },  // z. B. Kurzlink „Bericht“ auf dem Team-Board
@@ -1159,7 +1168,7 @@ h1,h2,h3{letter-spacing:-.01em}
   <main class="wrap" id="main">
     <div class="panel empty"><h2>Spiele werden geladen</h2><p>Die gespeicherten Spielauswertungen erscheinen hier gleich.</p></div>
   </main>
-  <footer class="site-foot"><div class="wrap"><span>Moskitos 2 · Spielanalyse</span><span>Version 2.22 · letzte Aktualisierung 29.11.2026</span></div></footer>
+  <footer class="site-foot"><div class="wrap"><span>Moskitos 2 · Spielanalyse</span><span>Version 2.23 · letzte Aktualisierung 29.11.2026</span></div></footer>
 </div>
 <div id="tip" hidden></div>
 <div class="login" id="login" hidden>
