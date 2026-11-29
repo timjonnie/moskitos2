@@ -423,9 +423,9 @@ function render(){
      (ad?'<div class="panel"><h3 style="margin:0 0 8px">Trainer-Notizen</h3><textarea data-ga="notes" placeholder="Abwehrsystem, Auslösungen, Torhüterin … aus Video und eigener Statistik">'+esc(notes)+'</textarea><p class="note">Nur für Admin und Trainer sichtbar, gespeichert auf diesem Gerät.</p></div>':'')+'</div>'+
    (canExp()?'<div id="gaExp">'+exportPanel()+'</div>':'')+
    (ad?'<div class="panel"><h3 style="margin:0 0 8px">Spielberichte hinzufügen</h3>'+
-     '<div class="ga-row" style="margin-top:0"><label class="btn primary" style="display:inline-flex;align-items:center;gap:6px">PDFs auswählen<input type="file" accept="application/pdf,.pdf" multiple data-ga="pdf" style="display:none"></label></div>'+
+     '<div class="ga-row" style="margin-top:0"><label class="btn primary" style="display:inline-flex;align-items:center;gap:6px">PDFs auswählen<input type="file" accept="application/pdf,.pdf,.php" multiple data-ga="pdf" style="display:none"></label></div>'+
      '<div class="ga-row"><input type="url" data-ga="link" placeholder="Link zum Spielbericht (handball360 …)" style="flex:1 1 240px;min-width:0;font:inherit;font-size:14px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink)"><button class="btn" data-ga="fetch">Abrufen</button></div>'+
-     '<p class="note" style="margin-top:8px">Mehrere PDFs auf einmal möglich. Ein Bericht, der schon da ist, wird ersetzt. '+(H().db&&H().db()?'Gespeichert wird in der Datenbank, Lucas sieht neue Berichte sofort.':'Gespeichert wird auf diesem Gerät. Für die Mannschaft danach unter Verwaltung eine neue Version exportieren.')+'</p>'+
+     '<p class="note" style="margin-top:8px">Mehrere PDFs auf einmal möglich (auch Dateien „dhb_acta_completa_pdf.php“ direkt aus handball360). Ein Bericht, der schon da ist, wird ersetzt. '+(H().db&&H().db()?'Gespeichert wird in der Datenbank, Lucas sieht neue Berichte sofort.':'Gespeichert wird auf diesem Gerät. Für die Mannschaft danach unter Verwaltung eine neue Version exportieren.')+'</p>'+
      '<ul id="gaLog" class="note" style="margin:8px 0 0;padding-left:18px">'+logHtml()+'</ul>'+(LOG.length?'<div class="ga-row"><button class="btn small" data-ga="clearlog">Protokoll leeren</button></div>':'')+
      manageHtml()+'</div>':'')+
    (ad?'<div class="panel"><h3 style="margin:0 0 8px">Daten &amp; Export</h3><div class="ga-row"><button class="btn" data-ga="csv">Spielerinnen als CSV</button><button class="btn" data-ga="json">Alle Daten als JSON</button>'+
@@ -1159,7 +1159,7 @@ h1,h2,h3{letter-spacing:-.01em}
   <main class="wrap" id="main">
     <div class="panel empty"><h2>Spiele werden geladen</h2><p>Die gespeicherten Spielauswertungen erscheinen hier gleich.</p></div>
   </main>
-  <footer class="site-foot"><div class="wrap"><span>Moskitos 2 · Spielanalyse</span><span>Version 2.21 · letzte Aktualisierung 22.11.2026</span></div></footer>
+  <footer class="site-foot"><div class="wrap"><span>Moskitos 2 · Spielanalyse</span><span>Version 2.22 · letzte Aktualisierung 29.11.2026</span></div></footer>
 </div>
 <div id="tip" hidden></div>
 <div class="login" id="login" hidden>
