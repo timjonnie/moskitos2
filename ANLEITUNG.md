@@ -28,7 +28,7 @@ Unten auf dem Handy (am Desktop oben) steht immer die Leiste **Start · Spiele �
 - **Liga:** oben **Oberliga | Pokal**, darunter die Reiter **Tabelle** (beim Pokal **Runden**) · **Statistik** · **Ranglisten**
   (nur Trainerstab). In der Statistik ist immer nur ein Abschnitt aufgeklappt.
 - **Gegner:** die Gegneranalyse. Trainer und Admin laden hier auch fehlende Spielberichte hoch.
-- **Team / Ich:** Trainerstab: Werkzeuge (Training, Kader, Spiel erfassen, Spielanalyse, Scouting), Saison, Saisonverlauf, Termine.
+- **Team / Ich:** Trainerstab: Werkzeuge (**Spiel-Orga** = Kader, ZN/Sek, SR-Kosten · Spiel erfassen · Spielanalyse · Scouting · **Spieltag-Mappe** · **Training** = Übungen, Training), Saison, Saisonverlauf, Termine.
   Spielerin: deine komplette Auswertung.
 - **Mehr:** Verwaltung (Admin), Profilansicht prüfen (Trainerstab), Hell/Dunkel, App aufs Handy, Anleitung, Abmelden, Passwort.
 
@@ -73,6 +73,17 @@ Team-Board → **Verwaltung öffnen**.
 **Passwort vergessen:** Ein Admin kann Passwörter nicht zurücksetzen (Einschränkung des kostenlosen Firebase-Tarifs).
 Lösung: den Zugang entfernen und unter einem **neuen** Benutzernamen neu anlegen (z. B. `anna.m2` statt `anna.m`).
 Der alte Benutzername bleibt dauerhaft belegt.
+
+## Spieltag-Mappe
+
+**Team → Spieltag-Mappe** (oder auf der Startseite beim nächsten Spiel „Spieltag-Mappe →“): das nächste Spiel auf einen Blick, oben
+ein anderes kommendes Spiel wählbar.
+- **Spiel & Anfahrt:** Gegner, Datum, Anwurf, Halle (mit Karten-Link), Heim/Auswärts, Tabellenplätze, Hinspiel.
+- **Gegner kompakt:** Form, Ø Tore/Gegentore, Disziplinpunkte, Torschützinnen, für den Trainerstab „Das fällt auf“.
+- **Kader** (Trainerstab): nur **Dabei** und **Offen** – aus Kaderplaner und Zu-/Absagen.
+- **Orga** (Trainerstab): Zeitnehmer/Sekretär, Schiedsrichter, Hinweis aus dem Kaderplaner.
+- **Export ▾:** „PDF für den Trainerstab“ (alles) oder „für die Mannschaft“ (PDF, Bild, Teilen – ohne „Das fällt auf“ und ohne
+  Hinweis), z. B. für die Mannschaftsgruppe. Spielerinnen sehen im Board nur Spiel & Anfahrt und Gegner kompakt.
 
 ## Liga (Oberliga und Pokal)
 
