@@ -5,11 +5,11 @@
   function clear(){["mk2key","mk2tkey"].forEach(function(k){try{sessionStorage.removeItem(k);localStorage.removeItem(k)}catch(e){}})}
   if(site){document.addEventListener("DOMContentLoaded",function(){
     if(document.querySelector(".mk-back"))return;
-    var bar=document.createElement("a");bar.className="mk-back";bar.href="../";
+    var bar=document.createElement("a");bar.className="mk-back";bar.href="../#team";
     bar.innerHTML='<span aria-hidden="true" style="color:#F6C98B;font-size:17px;line-height:1">&#8592;</span> Team-Board';
     bar.style.cssText="display:flex;align-items:center;gap:8px;background:#1B2A4A;color:#fff;text-decoration:none;font:500 14px Lexend,'Segoe UI',system-ui,sans-serif;padding:8px 16px;border-bottom:1px solid rgba(255,255,255,.12)";
     document.body.insertBefore(bar,document.body.firstChild);
-    var f=document.querySelector("footer");if(f&&!f.querySelector(".mk-home")){var a=document.createElement("a");a.className="mk-home";a.href="../";a.textContent="← Team-Board";
+    var f=document.querySelector("footer");if(f&&!f.querySelector(".mk-home")){var a=document.createElement("a");a.className="mk-home";a.href="../#team";a.textContent="← Team-Board";
       a.style.cssText="color:inherit;font-weight:600;margin-right:14px;text-decoration:none";f.insertBefore(a,f.firstChild)}
   })}
   return {site:site,
@@ -558,14 +558,19 @@ async function applySite(D){
 
 /* ---------- UI state ---------- */
 const ui={tab:'uebungen',q:'',cat:'Alle',showPast:false,gamesAll:false,znPast:false,game:null,players:false,sheet:null,draft:null,confirm:false,picker:false,pcat:'Alle',expandHelp:false,tview:'plan',pq:''};
-try{const h=location.hash.slice(1);const t=localStorage.getItem('m2-tab');ui.tab=['uebungen','training','spiele','zn','sr'].includes(h)?h:(t||ui.tab)}catch(e){}
+// Bereich aus dem Team-Board: ?bereich=orga (Spiel-Orga: Kader, ZN/Sek, SR-Kosten) oder ?bereich=training (Übungen, Training)
+const BEREICHE={orga:{name:'Spiel-Orga',tabs:['spiele','zn','sr']},training:{name:'Training',tabs:['uebungen','training']}};
+const BEREICH=(()=>{try{return BEREICHE[new URLSearchParams(location.search).get('bereich')]||null}catch(e){return null}})();
+const TABKEY='m2-tab'+(BEREICH?'-'+BEREICH.name:'');
+const tabErlaubt=t=>!BEREICH||BEREICH.tabs.includes(t);
+try{const h=location.hash.slice(1);const t=localStorage.getItem(TABKEY);ui.tab=['uebungen','training','spiele','zn','sr'].includes(h)&&tabErlaubt(h)?h:(t&&tabErlaubt(t)?t:(BEREICH?BEREICH.tabs[0]:(t||ui.tab)))}catch(e){}
 const TABS=[
  ['uebungen','Übungen','<path d="M4 6h16M4 12h16M4 18h10"/>'],
  ['training','Training','<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>'],
  ['spiele','Kader','<circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="17" cy="9" r="2.4"/><path d="M15.5 14.2c2.4-.3 4.4 1.2 5 4.3"/>'],
  ['zn','ZN / Sek','<circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.5 2M10 2.5h4"/>'],
  ['sr','SR-Kosten','<path d="M17.5 6.5A7 7 0 1 0 17.5 17.5"/><path d="M4 10.5h9M4 13.5h9"/>']];
-function renderTabs(){const T_=TABS.filter(t=>!(t[0]==='sr'&&mode==='static'&&!canEdit()));$('#tabs').style.gridTemplateColumns='repeat('+T_.length+',1fr)';$('#tabs').innerHTML=T_.map(([k,l,ic])=>`<button class="tab" data-a="tab" data-v="${k}" ${ui.tab===k?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg>${l}</button>`).join('')}
+function renderTabs(){const T_=TABS.filter(t=>tabErlaubt(t[0])&&!(t[0]==='sr'&&mode==='static'&&!canEdit()));$('#tabs').style.gridTemplateColumns='repeat('+T_.length+',1fr)';$('#tabs').innerHTML=T_.map(([k,l,ic])=>`<button class="tab" data-a="tab" data-v="${k}" ${ui.tab===k?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg>${l}</button>`).join('')}
 
 let rq=false;
 function render(){if(rq)return;rq=true;requestAnimationFrame(()=>{rq=false;draw()})}
@@ -573,7 +578,7 @@ function keepFocus(root,fn){const ae=document.activeElement;const id=ae&&ae.id&&
   fn();if(id){const el=document.getElementById(id);if(el){el.focus({preventScroll:true});if(sel)try{el.setSelectionRange(sel[0],sel[1])}catch(e){}}}}
 function draw(){renderTabs();const v=$('#view');
   const titles={uebungen:'Übungen',training:'Saisonplanung',spiele:ui.players?'Spielerinnen':'Kaderplaner',zn:'ZN & Sekretäre',sr:'SR-Kosten'};
-  $('#vtitle').textContent=titles[ui.tab];
+  $('#vtitle').textContent=titles[ui.tab];if(BEREICH){const sm=document.querySelector('.brand small');if(sm)sm.textContent='Moskitos 2 · '+BEREICH.name;document.title='Moskitos 2 '+BEREICH.name}
   keepFocus(v,()=>{v.innerHTML=(loaded.size<COLS.length&&mode!=='local')?`<div class="empty"><b>Daten werden geladen</b>Einen Moment …</div>`:(VIEWS[ui.tab]()+localNote())})}
 function localNote(){return mode==='local'?`<p class="note">Vorschau-Modus: Änderungen werden nur in diesem Browser gespeichert.</p>`:''}
 
@@ -1276,7 +1281,8 @@ async function uploadSketch(file){if(mode==='static'&&ui.draft){try{const d=awai
   ui.uploading=false;if(ui.draft===dr)drawSheet()}
 /* ---------- Events ---------- */
 let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,2200)}
-function setTab(t){ui.tab=t;ui.game=null;ui.players=false;try{localStorage.setItem('m2-tab',t)}catch(e){}window.scrollTo(0,0);render()}
+function setTab(t){if(!tabErlaubt(t)){const b=Object.keys(BEREICHE).find(k=>BEREICHE[k].tabs.includes(t));location.href='?bereich='+b+'#'+t;return}   // gehört zum anderen Bereich
+  ui.tab=t;ui.game=null;ui.players=false;try{localStorage.setItem(TABKEY,t)}catch(e){}window.scrollTo(0,0);render()}
 function copyText(text,okMsg){try{navigator.clipboard.writeText(text).then(()=>toast(okMsg||'Kopiert'),()=>openSheet('copytext',{text}))}catch(e){openSheet('copytext',{text})}}
 
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el||el.tagName==='INPUT'||el.tagName==='SELECT')return;const a=el.dataset.a,id=el.dataset.id,v=el.dataset.v;

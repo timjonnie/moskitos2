@@ -153,6 +153,7 @@ body.tb main{ padding-top:14px; }
 .tool{ display:flex; flex-direction:column; gap:2px; padding:12px 14px; border:1px solid var(--line); border-radius:12px; background:var(--panel-2); color:var(--ink); text-decoration:none; }
 .tool b{ font-size:15.5px; } .tool b::after{ content:" →"; color:var(--accent); }
 .tool span{ font-size:12.5px; color:var(--muted); }
+.tool.t-last{ grid-column:-2; }   /* Training immer unten rechts */
 .list.set li{ align-items:center; gap:10px; } .list.set li .sub{ text-align:right; font-size:12.5px; }
 /* Kopfzeile eines Bereichs: Titel links, Export rechts */
 .vh{ display:flex; align-items:flex-start; justify-content:space-between; gap:10px; }
@@ -415,11 +416,11 @@ html{ -webkit-text-size-adjust:100%; text-size-adjust:100%; touch-action:manipul
       <section class="panel" id="toolBox" hidden style="margin-top:12px">
         <h2>Werkzeuge</h2>
         <nav class="tools" aria-label="Werkzeuge">
-          <a class="tool" href="training/"><b>Training</b><span>Einheiten, Übungen, ZN/Sek, SR-Kosten</span></a>
-          <a class="tool" href="training/#spiele"><b>Kader</b><span>Kader fürs nächste Spiel</span></a>
+          <a class="tool" href="training/?bereich=orga"><b>Spiel-Orga</b><span>Kader, ZN/Sek, SR-Kosten</span></a>
           <a class="tool" href="analyse/#erfassung"><b>Spiel erfassen</b><span>Live-Erfassung in der Spielanalyse</span></a>
           <a class="tool" href="analyse/"><b>Spielanalyse</b><span>Eigene Spiele und Spielerinnen</span></a>
           <a class="tool" href="#scouting"><b>Scouting</b><span>Ranglisten RL · OL · VL, Wochenbericht</span></a>
+          <a class="tool t-last" href="training/?bereich=training"><b>Training</b><span>Übungen, Einheiten, Saisonplanung</span></a>
         </nav>
       </section>
       <h2 style="margin-top:14px">Saison</h2>
@@ -470,7 +471,7 @@ html{ -webkit-text-size-adjust:100%; text-size-adjust:100%; touch-action:manipul
     <div id="gegnerView" hidden><div id="gaRoot"></div></div>
   </div>
 </main>
-<footer class="wrap">Team-Board · Version 4.44 · letzte Aktualisierung 29.11.2026</footer>
+<footer class="wrap">Team-Board · Version 4.45 · letzte Aktualisierung 29.11.2026</footer>
 
 <script>
 window.MKFB=(function(){

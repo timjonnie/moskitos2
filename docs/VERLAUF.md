@@ -627,3 +627,6 @@ alt/ + board.json          Nur für den einmaligen Umzug, danach löschen
   Browser – sonst wüsste Safari (Automation) nichts von der installierten App. Pokal: auch Runden ohne Paarung/Termin listen.
 - 4.44: Scouting-Faktoren neu: Verbandsliga 0,5 · Oberliga 1 · Regionalliga 1,5 · 3. Liga 2 (neu, `opt` – nur sichtbar mit Spielen; Erkennung
   „3. LIGA“ beim Hochladen im Scouting und bei „Fehlende Spielberichte“, Gegner-Upload weist sie wie RL/VL ab).
+- 4.45 / Trainertool 1.12: Werkzeuge neu aufgeteilt. Kachel **Spiel-Orga** (oben links) öffnet das Trainertool mit `?bereich=orga`
+  (unten nur Kader · ZN/Sek · SR-Kosten), **Training** (unten rechts) mit `?bereich=training` (Übungen · Training). Kachel „Kader“
+  entfällt (steckt in Spiel-Orga). Gemerkter Reiter je Bereich; ein Reiter des anderen Bereichs wechselt die Adresse. Zurück-Leiste → `../#team`.

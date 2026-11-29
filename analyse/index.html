@@ -6,11 +6,11 @@
   function clear(){["mk2key","mk2tkey"].forEach(function(k){try{sessionStorage.removeItem(k);localStorage.removeItem(k)}catch(e){}})}
   if(site){document.addEventListener("DOMContentLoaded",function(){
     if(document.querySelector(".mk-back"))return;
-    var bar=document.createElement("a");bar.className="mk-back";bar.href="../";
+    var bar=document.createElement("a");bar.className="mk-back";bar.href="../#team";
     bar.innerHTML='<span aria-hidden="true" style="color:#F6C98B;font-size:17px;line-height:1">&#8592;</span> Team-Board';
     bar.style.cssText="display:flex;align-items:center;gap:8px;background:#1B2A4A;color:#fff;text-decoration:none;font:500 14px Lexend,'Segoe UI',system-ui,sans-serif;padding:8px 16px;border-bottom:1px solid rgba(255,255,255,.12)";
     document.body.insertBefore(bar,document.body.firstChild);
-    var f=document.querySelector("footer");if(f&&!f.querySelector(".mk-home")){var a=document.createElement("a");a.className="mk-home";a.href="../";a.textContent="← Team-Board";
+    var f=document.querySelector("footer");if(f&&!f.querySelector(".mk-home")){var a=document.createElement("a");a.className="mk-home";a.href="../#team";a.textContent="← Team-Board";
       a.style.cssText="color:inherit;font-weight:600;margin-right:14px;text-decoration:none";f.insertBefore(a,f.firstChild)}
   })}
   return {site:site,

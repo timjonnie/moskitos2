@@ -28,7 +28,7 @@ Unten auf dem Handy (am Desktop oben) steht immer die Leiste **Start · Spiele �
 - **Liga:** oben **Oberliga | Pokal**, darunter die Reiter **Tabelle** (beim Pokal **Runden**) · **Statistik** · **Ranglisten**
   (nur Trainerstab). In der Statistik ist immer nur ein Abschnitt aufgeklappt.
 - **Gegner:** die Gegneranalyse. Trainer und Admin laden hier auch fehlende Spielberichte hoch.
-- **Team / Ich:** Trainerstab: Werkzeuge (Training, Kader, Spiel erfassen, Spielanalyse, Scouting), Saison, Saisonverlauf, Termine.
+- **Team / Ich:** Trainerstab: Werkzeuge (**Spiel-Orga** = Kader, ZN/Sek, SR-Kosten · Spiel erfassen · Spielanalyse · Scouting · **Training** = Übungen, Training), Saison, Saisonverlauf, Termine.
   Spielerin: deine komplette Auswertung.
 - **Mehr:** Verwaltung (Admin), Profilansicht prüfen (Trainerstab), Hell/Dunkel, App aufs Handy, Anleitung, Abmelden, Passwort.
 
