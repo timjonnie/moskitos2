@@ -19,9 +19,9 @@ Die Vorgeschichte aus Claude Chat und Cowork steht in `docs/VERLAUF.md` – vor 
 | `training/index.html` | Trainertool 1.11 (Firebase-Modus, Präfix `t_`) |
 | `board.json`, `alt/` | Alte verschlüsselte Daten – **nur für den einmaligen Umzug**, danach löschen |
 | `gegner_daten.json` | Öffentliche Spielberichte (`games` = Oberliga), `ligen.RL`/`ligen.VL` (Regional-/Verbandsliga, nur Scouting), `cup`, Termine (`fixtures`); wird montags automatisch erneuert |
-| `spielberichte_abruf.js` | Node-Skript: zählt handball360-IDs ab `START_ID` hoch, lädt PDFs, schreibt `gegner_daten.json`. Schonend: fertig gelesene Spiele werden übersprungen; `VOLL=1` oder geänderter `PARSER_STAND` (bei Änderungen an `ga_parse.js` hochzählen) liest alles neu |
+| `spielberichte_abruf.js` | Node-Skript: zählt handball360-IDs ab `START_ID` hoch, lädt PDFs, schreibt `gegner_daten.json`. **Kleine Pakete:** höchstens `PAKET` (40) Anfragen je Lauf mit 1,5 s Pause; fertige Spiele, Spiele in der Zukunft, fremde Ligen (`data.scan.*.fremd`) und leere Nummern (eine Woche) werden nicht angefragt; Reihenfolge OL → Pokal → RL → VL → Neu-Einlesen (`g.ps` < `PARSER_STAND`). Fortschritt in `data.scan` |
 | `ga_parse.js` | PDF-Auslese (pdf.js) – **gleiche Logik wie im Team-Board** (`gaParse` vor `ga_module`); Änderungen an beiden Stellen synchron halten |
-| `.github/workflows/montag.yml` | Montag 05:23 und 13:47 UTC, Donnerstag 06:17 UTC Abruf, Commit durch „Gegneranalyse-Bot“. **handball360 sperrt GitHub seit Ende 11/2026** (Connect-Timeout) – dann nur `::warning::`, kein roter Lauf; fehlende Berichte per Upload im Team-Board (Gegner) |
+| `.github/workflows/montag.yml` | Täglich 05:23 UTC (kleines Paket) und Montag 13:47 UTC Abruf, Commit durch „Gegneranalyse-Bot“. **handball360 sperrt GitHub seit Ende 11/2026** (Connect-Timeout) – dann nur `::warning::`, kein roter Lauf; fehlende Berichte per Upload im Team-Board (Gegner) |
 | `.github/workflows/pages.yml` | Veröffentlicht die Website (Pages-Quelle „GitHub Actions“); läuft bei Push auf `main` und nach dem Montags-Abruf |
 | `manifest.webmanifest`, `sw.js`, `icons/` | PWA (installierbar, Service Worker cacht bewusst nichts) |
 | `moskitos2-update2.zip` | Älteres Update-Paket, überholt |

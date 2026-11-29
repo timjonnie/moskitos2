@@ -25,7 +25,10 @@ Scout-Zugänge legt der Admin unter **Verwaltung → Neuer Zugang** mit der Roll
   `2627SARVLERWA0105` = 399693). Getrennt von `games`, damit Oberliga-Tabelle, Ligastatistik und Spielberichte unberührt bleiben.
 - **Regionalliga Südwest** holt der Abruf in `ligen.RL.games` (Start-ID 428893, `2627RSWRLERWA0103` = 428898). Einzelne
   Berichte enthalten nur Endstand und Kader ohne Spielverlauf (z. B. 428899) – die werden übersprungen (keine Spielerinnen-Werte).
-- Der Gegner-Upload (Spielanalyse/Team-Board) weist Verbandsliga- und Regionalliga-Berichte ab; die gehören ins Scouting.
+- Der Gegner-Upload (Team-Board) weist Verbandsliga- und Regionalliga-Berichte ab; die gehören ins Scouting.
+- **Abruf in kleinen Paketen:** Der tägliche Abruf holt RL/VL nach Oberliga und Pokal, höchstens 40 Anfragen je Lauf. Nach einer
+  Pause (z. B. Sperre durch handball360) füllt sich das Scouting so nach und nach, ohne viele Anfragen auf einmal. Solange
+  handball360 GitHub sperrt, kommen RL/VL-Berichte nur über „Berichte hochladen“ ins Scouting.
 
 ## Berechnung
 

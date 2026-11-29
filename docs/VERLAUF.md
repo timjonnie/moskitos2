@@ -602,3 +602,8 @@ alt/ + board.json          Nur für den einmaligen Umzug, danach löschen
 - Umgesetzt: schonender Abruf (fertige Spiele überspringen, `PARSER_STAND`), GitHub-Lauf bei Sperre nur noch Warnung. Bis dahin fehlende
   Berichte per Upload im Team-Board. Ein Laptop-Abruf (Windows-Skript) war vorbereitet, der Nutzer möchte ihn nicht. Ob die Sperre
   aufgehoben wird, ist offen; dann läuft der Montags-Abruf wieder von selbst.
+- Nachtrag: Abruf in kleinen Paketen (für RL/VL im Scouting, ohne Sperre zu riskieren): `PAKET`=40 Anfragen je Lauf, 1,5 s Pause,
+  Fortschritt in `data.scan` (je Wettbewerb `fremd` = andere Ligen, `offen` = künftige Spiele mit Termin, `leer`/`nix` = Bericht ohne
+  Verlauf bzw. Nummer ohne Bericht, eine Woche nicht erneut). Neu-Einlesen je Spiel über `g.ps` statt alles auf einmal. Termine aus
+  `scan.OL.offen`, bei unvollständigem Lauf mit den bisherigen zusammengeführt. Workflow täglich 05:23 UTC + Montag 13:47 UTC.
+  Simuliert (nachgebaute Saison, echte PDFs): nach ~10 Läufen alles da, danach ~14 Anfragen je Lauf; bei Sperre 5 Anfragen, nichts geändert.
