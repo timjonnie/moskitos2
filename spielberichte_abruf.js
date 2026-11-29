@@ -67,13 +67,19 @@ function cupEntry(lines, items, id) {
 }
 
 // Abruf mit Zeitlimit und zweitem Versuch; zählt Antworten, damit ein Ausfall von handball360 erkannt wird
-const NETZ = { ok: 0, fehler: 0 };
+const NETZ = { ok: 0, fehler: 0, pdf: 0, kein: 0 };
 async function holen(id) {
   for (let v = 1; v <= 2; v++) {
     try {
       const r = await fetch(URL(id), { headers: { "User-Agent": "Moskitos2-Gegneranalyse (1x pro Woche)" }, signal: AbortSignal.timeout(20000) });
-      const buf = new Uint8Array(await r.arrayBuffer()); NETZ.ok++; return buf;
-    } catch (e) { if (v === 2) { NETZ.fehler++; throw e; } await sleep(2000); }
+      const buf = new Uint8Array(await r.arrayBuffer()); NETZ.ok++;
+      if (String.fromCharCode(...buf.slice(0, 4)) === "%PDF") NETZ.pdf++;
+      else if (NETZ.kein++ < 3) console.log(`Diagnose ${id}: HTTP ${r.status}, ${r.headers && r.headers.get ? r.headers.get("content-type") : "?"}, ${buf.length} Bytes: ${new TextDecoder().decode(buf.slice(0, 160)).replace(/\s+/g, " ")}`);
+      return buf;
+    } catch (e) {
+      if (v === 2) { if (NETZ.fehler++ < 3) console.log(`Diagnose ${id}: keine Antwort – ${e.name}: ${e.message}${e.cause ? " (" + (e.cause.code || e.cause.message) + ")" : ""}`); throw e; }
+      await sleep(2000);
+    }
   }
 }
 
@@ -139,8 +145,10 @@ async function pokalAbruf() {
     if (pf.length) data.fixtures = (data.fixtures || []).filter(f => f.comp !== "Pokal").concat(pf).sort((a, b) => a.date.localeCompare(b.date));
     console.log(`Pokal: ${cup.length} Einträge, ${cup.filter(e => e.status === "gespielt").length} mit Bericht.`); }
   catch (e) { console.log("Pokal-Abruf fehlgeschlagen: " + e.message); }
-  if (NETZ.ok === 0) {                  // handball360 nicht erreichbar: nichts speichern, Lauf als Fehler melden
-    console.error(`handball360 ist nicht erreichbar (${NETZ.fehler} Anfragen ohne Antwort). Daten bleiben unverändert – bitte später erneut starten.`);
+  console.log(`Abruf: ${NETZ.ok} Antworten (${NETZ.pdf} PDF), ${NETZ.fehler} ohne Antwort.`);
+  if (NETZ.pdf === 0) {                 // kein einziger Spielbericht geladen: nichts speichern, Lauf als Fehler melden
+    console.error(NETZ.ok === 0 ? `handball360 ist nicht erreichbar (${NETZ.fehler} Anfragen ohne Antwort). Daten bleiben unverändert – bitte später erneut starten.`
+      : `handball360 antwortet, liefert aber keine Spielberichte (${NETZ.ok} Antworten ohne PDF, siehe „Diagnose“ oben). Daten bleiben unverändert.`);
     process.exitCode = 1; return;
   }
   data.updated = new Date().toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" });
