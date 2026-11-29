@@ -622,3 +622,6 @@ alt/ + board.json          Nur für den einmaligen Umzug, danach löschen
   Anleitung mit englischen Aktionsnamen in Klammern.
 - 4.42: Kurzbefehl lud nur den ersten Bericht (nach 10 s fertig). Ursache: Beginnt der kopierte Text mit einem Link, liefert iOS die
   Zwischenablage als einzelne URL. Jetzt steht eine Textzeile davor, dann findet „URLs aus Eingabe abrufen“ alle 40.
+- 4.43: Montags-Ablauf. Hinweis auf der Startseite (Trainerstab), Adresse `#fehlend` öffnet den Kasten, Anleitung für eine iPhone-
+  Automation (Montag 19:00 → URL öffnen). Gedächtnis (fremd/offen/nix/paket) jetzt in Firestore `sc_spieler/_fehlend` statt nur im
+  Browser – sonst wüsste Safari (Automation) nichts von der installierten App. Pokal: auch Runden ohne Paarung/Termin listen.

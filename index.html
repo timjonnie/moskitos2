@@ -182,6 +182,8 @@ details.acc > summary::after{ content:"+"; font:600 22px var(--font-body); color
 details.acc[open] > summary::after{ content:"–"; }
 details.acc[open] > summary{ margin-bottom:10px; }
 #trendMore svg{ max-width:620px; display:block; }
+.fb-hint{ display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 14px; margin-bottom:12px; border-radius:12px; background:var(--accent-soft); border:1px solid var(--accent); font-size:14.5px; }
+.fb-hint .btn{ flex:none; }
 .fb > summary{ list-style:none; cursor:pointer; display:flex; align-items:center; justify-content:space-between; gap:10px; }
 .fb > summary::-webkit-details-marker{ display:none; } .fb > summary h2{ margin:0; }
 .fb-n{ background:var(--accent); color:#fff; border-radius:999px; font:700 13px var(--font-body); padding:3px 10px; }
@@ -361,6 +363,7 @@ html{ -webkit-text-size-adjust:100%; text-size-adjust:100%; touch-action:manipul
     <!-- Start: nur das Wichtigste -->
     <div id="boardView">
     <div class="banner" id="newBanner" hidden><span id="newTxt"></span><button type="button" id="newClose" aria-label="Hinweis schließen">×</button></div>
+    <div class="fb-hint" id="fbHint" hidden></div>
     <section class="panel" id="rsvpBox" hidden style="margin-bottom:12px"><h2>Rückmeldungen der Spielerinnen</h2><div id="rsvpList"></div></section>
 
     <section class="panel" id="meBox" hidden style="margin-bottom:12px">
@@ -467,7 +470,7 @@ html{ -webkit-text-size-adjust:100%; text-size-adjust:100%; touch-action:manipul
     <div id="gegnerView" hidden><div id="gaRoot"></div></div>
   </div>
 </main>
-<footer class="wrap">Team-Board · Version 4.42 · letzte Aktualisierung 29.11.2026</footer>
+<footer class="wrap">Team-Board · Version 4.43 · letzte Aktualisierung 29.11.2026</footer>
 
 <script>
 window.MKFB=(function(){
@@ -2579,8 +2582,8 @@ function renderScouting(){var root=$("scRoot");if(!root)return;if(!scCan()){root
   root.innerHTML=h}
 // Firestore: Scout-Daten und hochgeladene Berichte
 function scSubscribe(){if(SCD.sub||!CTX||!scCan())return;SCD.sub=true;var fs=CTX.fs;
-  fs.collection("sc_spieler").onSnapshot(function(snap){var m={};snap.docs.forEach(function(d){m[d.id]=d.data()});SCD.sp=m;if(location.hash==="#scouting")renderScouting()},function(e){SCD.err=e&&e.code});
-  fs.collection("sc_berichte").onSnapshot(function(snap){SCD.ber=snap.docs.map(function(d){try{return MKFB.dec(d)}catch(e){return null}}).filter(Boolean);if(location.hash==="#scouting"){renderScouting();scMirror()}},function(e){SCD.err=e&&e.code})}
+  fs.collection("sc_spieler").onSnapshot(function(snap){var m={};snap.docs.forEach(function(d){m[d.id]=d.data()});SCD.sp=m;if(location.hash==="#scouting")renderScouting();else{fbHint();if(document.getElementById("fbBox"))fbRefresh()}},function(e){SCD.err=e&&e.code});
+  fs.collection("sc_berichte").onSnapshot(function(snap){SCD.ber=snap.docs.map(function(d){try{return MKFB.dec(d)}catch(e){return null}}).filter(Boolean);if(location.hash==="#scouting"){renderScouting();scMirror()}else{fbHint();if(document.getElementById("fbBox"))fbRefresh()}},function(e){SCD.err=e&&e.code})}
 // Trainerstab: in der Spielanalyse hochgeladene Berichte auch den Scouts geben
 function scMirror(){if(!isCoach()||!UPL||SCD.mirrored)return;SCD.mirrored=true;var have={};SCD.ber.forEach(function(g){have[String(g.nr||g.id)]=1});
   var base={};((PUB&&PUB.__base&&PUB.__base.games)||[]).forEach(function(g){base[String(g.nr||g.id)]=1});
@@ -2607,8 +2610,23 @@ var FB_PAKET=40,FB_KB="Moskitos Spielberichte",FB_URL="https://handball360.isqua
 var FB_LIGEN=[{k:"RL",start:428893,max:160,klasse:"REGIONALLIGA SW FRAUEN"},{k:"VL",start:399685,max:130,klasse:"VERBANDSLIGA FRAUEN"}];
 var FB_LOG=[];
 function fbHeute(){return new Date().toISOString().slice(0,10)}
-function fbStand(){var s=null;try{s=JSON.parse(localStorage.getItem("mk2_fehlend")||"null")}catch(e){}s=s||{};s.fremd=s.fremd||{};s.offen=s.offen||{};s.nix=s.nix||{};return s}
-function fbSave(s){try{localStorage.setItem("mk2_fehlend",JSON.stringify(s))}catch(e){}}
+// Gedächtnis: in der Datenbank (sc_spieler/_fehlend, für alle Geräte, Trainerstab und Scouts) und zusätzlich auf dem Gerät
+function fbStand(){var s=null;try{s=JSON.parse(localStorage.getItem("mk2_fehlend")||"null")}catch(e){}s=s||{};s.fremd=s.fremd||{};s.offen=s.offen||{};s.nix=s.nix||{};
+  var r=(SCD&&SCD.sp&&SCD.sp._fehlend)||null;
+  if(r){Object.keys(r.fremd||{}).forEach(function(k){s.fremd[k]=1});
+    Object.keys(r.offen||{}).forEach(function(k){if(!s.offen[k]||r.offen[k]>s.offen[k])s.offen[k]=r.offen[k]});
+    Object.keys(r.nix||{}).forEach(function(k){if(!s.nix[k]||r.nix[k]>s.nix[k])s.nix[k]=r.nix[k]});
+    if(r.paket&&(!s.paket||r.paket.t>s.paket.t))s.paket=r.paket}
+  return s}
+function fbSave(s){var h=fbHeute();Object.keys(s.nix).forEach(function(k){if(!fbVor(s.nix[k],14))delete s.nix[k]});Object.keys(s.offen).forEach(function(k){if(s.offen[k]<h&&!fbVor(s.offen[k],30))delete s.offen[k]});
+  try{localStorage.setItem("mk2_fehlend",JSON.stringify(s))}catch(e){}
+  if(SCD&&SCD.sp)SCD.sp._fehlend=s;
+  if(CTX&&scCan())CTX.fs.collection("sc_spieler").doc("_fehlend").set({fremd:s.fremd,offen:s.offen,nix:s.nix,paket:s.paket||null,at:new Date().toISOString(),by:SES.u}).catch(function(){})}
+// Hinweis auf der Startseite (Trainerstab): fehlende Berichte
+function fbHint(){var el=$("fbHint");if(!el)return;if(!SES||!isCoach()||!PUB){el.hidden=true;return}
+  var L=fbListe(),c={};L.forEach(function(x){c[x.k]=(c[x.k]||0)+1});var nm={OL:"Oberliga",POKAL:"Pokal",RL:"Regionalliga",VL:"Verbandsliga"};
+  if(!L.length){el.hidden=true;return}
+  el.innerHTML='<span><b>'+L.length+' Spielbericht'+(L.length===1?'':'e')+' fehl'+(L.length===1?'t':'en')+'</b> · '+Object.keys(c).map(function(k){return nm[k]+" "+c[k]}).join(" · ")+'</span><a class="btn small primary" href="#fehlend">Jetzt holen</a>';el.hidden=false}
 function fbVor(iso,n){var d=new Date(fbHeute()+"T12:00:00");d.setDate(d.getDate()-n);return iso>d.toISOString().slice(0,10)}
 // Welche Spielnummern sind schon da (offizielle Daten, Uploads Gegner und Scouting)?
 function fbKnown(){var K={};function add(g){if(g&&g.id)K[+g.id]=1}
@@ -2620,7 +2638,7 @@ function fbListe(){if(scCan())scSubscribe();var K=fbKnown(),S=fbStand(),h=fbHeut
   function frei(id,k){var sc=scan[k]||{};if(K[id]||S.fremd[id]||(sc.fremd||[]).indexOf(id)>=0)return false;var o=S.offen[id]||((sc.offen||{})[id]||{}).date;if(o&&o>h)return false;
     if(S.nix[id]&&fbVor(S.nix[id],7))return false;return true}
   ((PUB&&PUB.league_fixtures)||[]).forEach(function(f){if(f.id&&f.date<h&&frei(+f.id,"OL"))L.push({id:+f.id,k:"OL"})});
-  if(coach)((PUB&&PUB.cup&&PUB.cup.games)||[]).forEach(function(e){if(e.date&&e.date<h&&e.home&&e.away&&(e.status==="offen"||e.status==="ohne Ergebnis")&&frei(+e.id,"POKAL"))L.push({id:+e.id,k:"POKAL"})});
+  if(coach)((PUB&&PUB.cup&&PUB.cup.games)||[]).forEach(function(e){if((!e.date||e.date<h)&&(e.status==="offen"||e.status==="ohne Ergebnis")&&frei(+e.id,"POKAL"))L.push({id:+e.id,k:"POKAL"})});
   FB_LIGEN.forEach(function(lg){var seen=false,bad=0;
     for(var id=lg.start;id<lg.start+lg.max;id++){
       var sc=scan[lg.k]||{},meins=K[id]||S.offen[id]||((sc.offen||{})[id]);   // sicher in dieser Liga
@@ -2649,6 +2667,11 @@ function fbPanel(){var L=fbListe(),n=L.length,P=Math.ceil(n/FB_PAKET),pk=L.slice
         '<li><b>Warten</b> <span class="note">(Wait)</span> – 2 Sekunden (Pause, damit handball360 nicht sperrt)</li></ul></li>'+
       '</ol>'+
       '<p class="note">Fertig – oben rechts auf „Fertig“. Beim ersten Start fragt das iPhone, ob der Kurzbefehl handball360 aufrufen darf → „Immer erlauben“. Die Dateien heißen dann 1.pdf, 2.pdf …; welche Spielnummer dazugehört, merkt sich das Team-Board.</p></details>'+
+    '<details style="margin-top:8px"><summary style="cursor:pointer;font-weight:600">Jeden Montag automatisch erinnern</summary>'+
+      '<ol class="fb-how"><li>App <b>Kurzbefehle</b> → unten <b>Automation</b> → <b>+</b> (bzw. „Neue Automation“) → <b>Tageszeit</b> <span class="note">(Time of Day)</span>.</li>'+
+      '<li><b>19:00</b>, <b>Wöchentlich</b>, nur <b>Montag</b> → „<b>Sofort ausführen</b>“ wählen → Weiter.</li>'+
+      '<li>„Neuer leerer Kurzbefehl“ → Aktion <b>URL öffnen</b> <span class="note">(Open URLs)</span> mit <code>'+esc(location.origin+location.pathname)+'#fehlend</code> → Fertig.</li></ol>'+
+      '<p class="note">Montags um 19 Uhr öffnet sich dann das Team-Board direkt bei den fehlenden Berichten – nur noch „Paket laden“ und „PDFs hochladen“. Auf der Startseite steht außerdem immer ein Hinweis, solange Berichte fehlen.</p></details>'+
     (n?'<details style="margin-top:8px"><summary style="cursor:pointer;font-weight:600">Ohne iPhone: Links dieses Pakets</summary><p class="note">Einzeln öffnen, als PDF sichern (Dateiname mit der Nummer, z. B. '+pk[0].id+'.pdf) und oben hochladen.</p><ul class="list">'+pk.map(function(x){return '<li><a href="'+FB_URL+x.id+'" target="_blank" rel="noopener">'+x.id+'</a><span class="sub">'+nm[x.k]+'</span></li>'}).join("")+'</ul></details>':'')+
     '<p class="note" style="margin-top:8px">Bitte höchstens 2–3 Pakete am Tag, damit handball360 nicht auch dich sperrt. Sobald der automatische Abruf wieder geht, holt GitHub den Rest selbst.</p></details>'}
 function fbRefresh(){[].forEach.call(document.querySelectorAll("#fbBox"),function(b){var w=document.createElement("div");w.innerHTML=fbPanel();var open=b.open;b.replaceWith(w.firstChild);if(open)document.getElementById("fbBox").open=true})}
@@ -2683,7 +2706,7 @@ async function fbUpload(files){var S=fbStand(),h=fbHeute(),og=[],coach=isCoach()
     catch(e){fbLog(false,esc(f.name)+": "+esc(e&&e.code?fbErr(e):(e&&e.message)||"nicht lesbar"))}}
   if(og.length){try{await window.MKOpp.store(og);UPL=UPL||{games:[],del:{}};og.forEach(function(g){UPL.games=UPL.games.filter(function(x){return String(x.nr||x.id)!==String(g.nr||g.id)}).concat([g])});pubApply();pubRerender()}
     catch(e){nOk-=og.length;fbLog(false,"Oberliga/Pokal nicht gespeichert: "+esc(e&&e.message||e))}}
-  fbSave(S);fbLog(nOk>0,"Fertig: "+nOk+" Spielbericht"+(nOk===1?"":"e")+" übernommen.");fbRefresh()}
+  fbSave(S);fbLog(nOk>0,"Fertig: "+nOk+" Spielbericht"+(nOk===1?"":"e")+" übernommen.");fbRefresh();fbHint()}
 // Erklärung und Legende (Tool-Reiter „So wird gerechnet“ und jeder Export)
 function scCalcHtml(){return '<ul class="list" style="font-size:14px">'+
     '<li><span><b>Scout-Score</b> = gegnerbereinigte Tore je Spiel × Liga-Faktor × Rollenfaktor × Konstanzfaktor − Disziplin</span></li>'+
@@ -2804,7 +2827,7 @@ function buildTabbar(){var it=scIsScout()?[["scouting","Scouting"],["mehr","Mehr
   $("tabbar").hidden=false;document.body.classList.add("tb")}
 // Hash → Ansicht. Alte Adressen bleiben gültig: #berichte → Spiele, #pokal → Liga (Pokal), #auswertung → Ich (Spielerin)
 function curView(){var h=(location.hash||"").replace(/\?.*$/,"");
-  if(h==="#spiele"||h==="#berichte")return "spiele";if(h==="#liga"||h==="#pokal")return "liga";
+  if(h==="#spiele"||h==="#berichte"||h==="#fehlend")return "spiele";if(h==="#liga"||h==="#pokal")return "liga";
   if(h==="#gegner"||h==="#team"||h==="#mehr")return h.slice(1);if(h==="#scouting")return scCan()?"scouting":"start";
   if(h==="#auswertung")return isCoach()?"ausw":"team";return "start"}
 var VIEWS={start:"boardView",spiele:"berichteView",liga:"ligaView",gegner:"gegnerView",team:"teamView",mehr:"mehrView",scouting:"scoutView",ausw:"auswView"};
@@ -2814,9 +2837,10 @@ function route(){if($("dash").hidden||!SES)return;
   var v=curView();Object.keys(VIEWS).forEach(function(k){$(VIEWS[k]).hidden=k!==v});
   [].forEach.call(document.querySelectorAll("#tabbar a"),function(a){var on=a.dataset.tb===v||(v==="ausw"&&a.dataset.tb==="mehr");if(on)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
   if(v==="gegner")mountGegner();else if(window.MKOpp)window.MKOpp.unmount();
-  if(v==="scouting")renderScouting();else if(v==="spiele")renderBerichte();else if(v==="liga")renderLiga();else if(v==="team")renderTeamView();
+  if(v==="start")fbHint();
+  if(v==="scouting")renderScouting();else if(v==="spiele"){renderBerichte();if(location.hash==="#fehlend"&&isCoach()){var fb=$("fbBox");if(fb){fb.open=true;setTimeout(function(){fb.scrollIntoView({block:"start"})},80)}}}else if(v==="liga")renderLiga();else if(v==="team")renderTeamView();
   else if(v==="ausw")$("avRoot").innerHTML=CUR_P?fullAnalysis(CUR_P):'<div class="panel"><p class="sub">Bitte zuerst unter „Profilansicht prüfen“ eine Spielerin wählen.</p></div>';
-  if(v!=="start"||ROUTE_LAST!==v)window.scrollTo(0,0);ROUTE_LAST=v}
+  if((v!=="start"||ROUTE_LAST!==v)&&location.hash!=="#fehlend")window.scrollTo(0,0);ROUTE_LAST=v}
 var ROUTE_LAST=null;
 function renderTeamView(){$("tvMine").innerHTML=isCoach()?"":(MY_P?fullAnalysis(MY_P):'<div class="panel"><p class="sub">Für dein Profil liegen noch keine Daten vor.</p></div>')}
 window.addEventListener("hashchange",route);

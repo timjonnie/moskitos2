@@ -14,7 +14,7 @@ Die Vorgeschichte aus Claude Chat und Cowork steht in `docs/VERLAUF.md` – vor 
 
 | Pfad | Inhalt |
 |---|---|
-| `index.html` | Team-Board 4.42: Firebase-Login, Leiste Start · `#spiele` · `#liga` (Oberliga/Pokal) · `#gegner` · `#team` · `#mehr`, dazu `#scouting`, `#auswertung` (Trainer: gewählte Spielerin), Ersteinrichtung/Umzug. Alte Adressen `#berichte`, `#pokal` leiten um |
+| `index.html` | Team-Board 4.43: Firebase-Login, Leiste Start · `#spiele` · `#liga` (Oberliga/Pokal) · `#gegner` · `#team` · `#mehr`, dazu `#scouting`, `#auswertung` (Trainer: gewählte Spielerin), Ersteinrichtung/Umzug. Alte Adressen `#berichte`, `#pokal` leiten um |
 | `analyse/index.html` | Spielanalyse 2.26 (Firebase-Modus, Präfix `a_`); **ohne Gegneranalyse** – der Reiter „Gegner“ führt zu `../#gegner` |
 | `training/index.html` | Trainertool 1.11 (Firebase-Modus, Präfix `t_`) |
 | `board.json`, `alt/` | Alte verschlüsselte Daten – **nur für den einmaligen Umzug**, danach löschen |
@@ -55,7 +55,10 @@ Die Vorgeschichte aus Claude Chat und Cowork steht in `docs/VERLAUF.md` – vor 
   Nummern); Paket (40 Links) per Zwischenablage an den iOS-Kurzbefehl „Moskitos Spielberichte“ (`shortcuts://run-shortcut`; 7 Aktionen:
   Zwischenablage → URLs aus Eingabe → Mit jedem wiederholen [Inhalte von URL, Namen = Wiederholungsindex.pdf, Datei sichern, Warten 2 s]).
   `1.pdf`… werden über das gemerkte Paket (`mk2_fehlend.paket`, mit Zeitstempel) der Spielnummer zugeordnet. Upload sortiert:
-  OL/Pokal → `MKOpp.store` (a_gegner), RL/VL → `sc_berichte`. Gemerkt je Gerät in `localStorage mk2_fehlend` (fremd/offen/nix).
+  OL/Pokal → `MKOpp.store` (a_gegner), RL/VL → `sc_berichte`. Gemerkt in Firestore `sc_spieler/_fehlend` (für alle Geräte; die
+  Scouting-Logik liest `SCD.sp` nur per Schlüssel) und zusätzlich `localStorage mk2_fehlend` (fremd/offen/nix/paket).
+  Startseite (Trainerstab): Hinweis `#fbHint` „X Spielberichte fehlen → Jetzt holen“; `#fehlend` öffnet Spiele mit offenem Kasten
+  (für die iPhone-Automation montags 19 Uhr).
 - **Rollen:** Admin (alles + Verwaltung), Trainer (Board, Training, Analyse, Gegner, alle Profile, Scouting),
   Scout (sieht nach dem Login nur `#scouting`, Daten in `sc_spieler`/`sc_berichte`, siehe `docs/SCOUTING.md`),
   Spielerin (nur eigenes Profil, `team/summary`, Gegneranalyse – **keine fremden Daten, keine Rankings**,
