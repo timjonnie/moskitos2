@@ -662,6 +662,7 @@ async function importBuffers(entries){
   var ok=[];
   for(var i=0;i<entries.length;i++){ var en=entries[i];
     try{ var items=await gaPdfItems(en.buf), r=gaParse(items,null,en.url||"");
+      var lt=gaLines(items).map(function(l){return l.t;}).join(" ").toUpperCase(); if(/VERBANDSLIGA|REGIONALLIGA/.test(lt)&&lt.indexOf("OBERLIGA")<0){ logLine(false,esc(en.name)+": "+(/REGIONALLIGA/.test(lt)?"Regionalliga":"Verbandsliga")+" – gehört ins Scouting (dort unter „Berichte hochladen“)."); continue; }
       if(r.error){ logLine(false,esc(en.name)+": "+esc(r.error)); continue; }
       if(!r.game.pdf&&en.pid){ r.game.id=+en.pid; r.game.pdf="https://handball360.isquad.de/dhb_acta_completa_pdf.php?id_partido="+en.pid; }
       if(!r.game.pdf){ load(); var old=DATA.games.filter(function(g){return g.nr&&g.nr===r.game.nr;})[0]; if(old){ r.game.id=old.id; r.game.pdf=old.pdf||""; } }
@@ -1168,7 +1169,7 @@ h1,h2,h3{letter-spacing:-.01em}
   <main class="wrap" id="main">
     <div class="panel empty"><h2>Spiele werden geladen</h2><p>Die gespeicherten Spielauswertungen erscheinen hier gleich.</p></div>
   </main>
-  <footer class="site-foot"><div class="wrap"><span>Moskitos 2 · Spielanalyse</span><span>Version 2.23 · letzte Aktualisierung 29.11.2026</span></div></footer>
+  <footer class="site-foot"><div class="wrap"><span>Moskitos 2 · Spielanalyse</span><span>Version 2.24 · letzte Aktualisierung 29.11.2026</span></div></footer>
 </div>
 <div id="tip" hidden></div>
 <div class="login" id="login" hidden>

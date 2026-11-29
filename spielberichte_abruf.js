@@ -14,6 +14,9 @@ const START_ID = 399579;          // erstes Spiel der Saison (2627SAROLERWA0101)
 const MAX_MISS = 30;              // so viele IDs ohne Oberliga-Bericht in Folge -> Ende
 const SAISON = "2026/2027";
 const KLASSEN = ["OBERLIGA FRAUEN"];
+// Weitere Ligen fürs Scouting: eigene Listen unter data.ligen, damit Oberliga-Tabelle und -Statistik unberührt bleiben.
+// Regionalliga Südwest fehlt bewusst: deren Berichte bei handball360 enthalten nur den Endstand (keine Tore je Spielerin).
+const LIGEN = [{ k: "VL", klasse: "VERBANDSLIGA FRAUEN", start: 399685 }];  // 2627SARVLERWA0105 = 399693
 // Pokal (Opel Deckert Cup | Pokal Frauen): alle Runden sind als Berichte vorab angelegt, als Block ab POKAL_START.
 // Neue Saison: erste Nummer des Pokal-Blocks hier eintragen (z. B. aus einem Spielbericht-Link auf handball.net).
 const POKAL = { name: "OPEL DECKERT CUP | POKAL FRAUEN", anzeige: "Opel Deckert Cup", start: 687617, maxMiss: 5 };
@@ -131,6 +134,23 @@ async function pokalAbruf() {
     if (byNr.has(key)) upd++; else neu++;
     byNr.set(key, g);
     console.log(`${id}: ST${g.st} ${g.home} – ${g.away} ${g.score[0]}:${g.score[1]}${g.note ? "  " + g.note : ""}`);
+  }
+  data.ligen = data.ligen || {};
+  for (const L of LIGEN) {
+    if (NETZ.abbruch) break;
+    const alt = new Map((((data.ligen[L.k] || {}).games) || []).map(g => [String(g.nr || g.id), g])); let m = 0, n = 0;
+    for (let id = L.start; m < MAX_MISS && !NETZ.abbruch; id++) {
+      let buf; try { buf = await holen(id); } catch (e) { m++; continue; }
+      await sleep(300);
+      if (String.fromCharCode(...buf.slice(0, 4)) !== "%PDF") { m++; continue; }
+      let items; try { items = await gaPdfItems(buf); } catch (e) { m++; continue; }
+      const text = gaLines(items).map(l => l.t).join("\n").toUpperCase();
+      if (!text.includes(SAISON) || !text.includes(L.klasse)) { m++; continue; }
+      m = 0; const r = gaParse(items, null, URL(id)); if (r.error) continue;   // noch nicht gespielt
+      const g = r.game; delete g.source; g.liga = L.k; alt.set(String(g.nr || g.id), g); n++;
+    }
+    data.ligen[L.k] = { name: L.klasse, games: [...alt.values()].sort((a, b) => a.date.localeCompare(b.date) || String(a.nr).localeCompare(String(b.nr))) };
+    console.log(`${L.k}: ${n} Spielberichte gelesen, ${data.ligen[L.k].games.length} insgesamt.`);
   }
   data.games = [...byNr.values()].sort((a, b) => a.date.localeCompare(b.date) || String(a.nr).localeCompare(String(b.nr)));
   const heute = new Date().toISOString().slice(0, 10);

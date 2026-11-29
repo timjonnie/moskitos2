@@ -452,7 +452,7 @@ html{ -webkit-text-size-adjust:100%; text-size-adjust:100%; touch-action:manipul
     </div>
   </div>
 </main>
-<footer class="wrap">Team-Board · Version 4.34 · letzte Aktualisierung 29.11.2026</footer>
+<footer class="wrap">Team-Board · Version 4.35 · letzte Aktualisierung 29.11.2026</footer>
 
 <script>
 window.MKFB=(function(){
@@ -1081,6 +1081,7 @@ async function importBuffers(entries){
   var ok=[];
   for(var i=0;i<entries.length;i++){ var en=entries[i];
     try{ var items=await gaPdfItems(en.buf), r=gaParse(items,null,en.url||"");
+      var lt=gaLines(items).map(function(l){return l.t;}).join(" ").toUpperCase(); if(/VERBANDSLIGA|REGIONALLIGA/.test(lt)&&lt.indexOf("OBERLIGA")<0){ logLine(false,esc(en.name)+": "+(/REGIONALLIGA/.test(lt)?"Regionalliga":"Verbandsliga")+" – gehört ins Scouting (dort unter „Berichte hochladen“)."); continue; }
       if(r.error){ logLine(false,esc(en.name)+": "+esc(r.error)); continue; }
       if(!r.game.pdf&&en.pid){ r.game.id=+en.pid; r.game.pdf="https://handball360.isquad.de/dhb_acta_completa_pdf.php?id_partido="+en.pid; }
       if(!r.game.pdf){ load(); var old=DATA.games.filter(function(g){return g.nr&&g.nr===r.game.nr;})[0]; if(old){ r.game.id=old.id; r.game.pdf=old.pdf||""; } }
@@ -2437,6 +2438,7 @@ function scDocId(k){return String(k).replace(/[^A-Za-z0-9_\-.]/g,"_").slice(0,70
 // alle Ligaspiele mit Liga-Kennung (Pokal zählt nicht)
 function scGames(){var map={};
   ((PUB&&PUB.games)||[]).forEach(function(g){if(g.score&&g.events&&g.comp!=="Pokal")map[String(g.nr||g.id)]=Object.assign({liga:g.liga||"OL"},g)});
+  var LG=(PUB&&PUB.ligen)||{};Object.keys(LG).forEach(function(k){((LG[k]&&LG[k].games)||[]).forEach(function(g){if(g.score&&g.events)map[String(g.nr||g.id)]=Object.assign({},g,{liga:g.liga||k})})});
   SCD.ber.forEach(function(g){if(g&&g.score&&g.events&&g.comp!=="Pokal"){var k=String(g.nr||g.id);if(!map[k])map[k]=Object.assign({liga:g.liga||"OL"},g)}});
   return Object.keys(map).map(function(k){return map[k]}).sort(function(a,b){return a.date.localeCompare(b.date)})}
 // Kennzahlen aller Spielerinnen; bis = nur Spiele vor diesem Datum (für Wochenvergleich)
@@ -2537,7 +2539,7 @@ function renderScouting(){var root=$("scRoot");if(!root)return;if(!scCan()){root
   if(SCV.profile){var p=C.all.filter(function(x){return x.key===SCV.profile})[0];if(p){root.innerHTML=scProfileHtml(p,C);return}SCV.profile=null}
   var cnt={};C.games.forEach(function(g){cnt[g.liga]=(cnt[g.liga]||0)+1});
   var TABS=[["top","Top 50 gesamt"],["liga","Top 25 je Liga"],["week","Wochenbericht"],["watch","Beobachtungsliste"],["tw","Torhüterinnen"],["up","Berichte hochladen"],["calc","So wird gerechnet"]];
-  var h='<div class="panel"><h1 class="lg-h1">Scouting</h1><p class="sub">'+SC_LIGEN.map(function(l){return l.name+': '+(cnt[l.k]||0)+' Spiele'}).join(" · ")+' · Stand '+esc((PUB&&PUB.updated)||"–")+'</p>'+
+  var h='<div class="panel"><h1 class="lg-h1">Scouting</h1><p class="sub">'+SC_LIGEN.map(function(l){var n=cnt[l.k]||0;return l.name+': '+n+' Spiel'+(n===1?'':'e')}).join(" · ")+' · Stand '+esc((PUB&&PUB.updated)||"–")+'</p>'+
     '<div class="lg-tabs" role="tablist">'+TABS.map(function(t){return '<button type="button" role="tab" data-sctab="'+t[0]+'" aria-selected="'+(SCV.tab===t[0])+'">'+t[1]+'</button>'}).join("")+'</div>'+
     '<label class="sc-search">Suche <input type="search" data-scq value="'+esc(SCV.q)+'" placeholder="Name oder Verein"></label></div>';
   var q=SCV.q.toLowerCase();function flt(L){return q?L.filter(function(p){return (p.name+" "+p.team).toLowerCase().indexOf(q)>=0}):L}
@@ -2579,7 +2581,7 @@ async function scUpload(files){SCD.log=SCD.log||[];function log(ok,t){SCD.log.un
   try{await scEnsurePdf()}catch(e){log(false,esc(e.message));return}
   for(var i=0;i<files.length;i++){var f=files[i];try{var buf=new Uint8Array(await f.arrayBuffer());if(String.fromCharCode.apply(null,buf.slice(0,4))!=="%PDF"){log(false,esc(f.name)+": kein PDF");continue}
       var items=await gaPdfItems(buf),txt=gaLines(items).map(function(l){return l.t}).join(" ").toUpperCase(),r=gaParse(items,null,"");
-      if(r.error){log(false,esc(f.name)+": "+esc(r.error));continue}var g=r.game;if(g.comp==="Pokal"){log(false,esc(f.name)+": Pokalspiel – im Scouting zählen nur Ligaspiele");continue}
+      if(r.error){log(false,esc(f.name)+": "+(/REGIONALLIGA/.test(txt)?"Regionalliga – der Bericht bei handball360 enthält nur den Endstand, keine Tore je Spielerin.":esc(r.error)));continue}var g=r.game;if(g.comp==="Pokal"){log(false,esc(f.name)+": Pokalspiel – im Scouting zählen nur Ligaspiele");continue}
       g.liga=/REGIONALLIGA/.test(txt)?"RL":/VERBANDSLIGA/.test(txt)?"VL":"OL";var pid=(f.name.match(/(\d{6,})/)||[])[1];if(pid){g.id=+pid;g.pdf="https://handball360.isquad.de/dhb_acta_completa_pdf.php?id_partido="+pid}
       await CTX.fs.collection("sc_berichte").doc(scDocId(g.nr||g.id)).set(MKFB.enc(g));log(true,scLiga(g.liga).k+" · "+(g.st?"ST"+g.st+" ":"")+dd(g.date)+" "+esc(g.home)+" – "+esc(g.away)+" "+g.score[0]+":"+g.score[1])}
     catch(e){log(false,esc(f.name)+": "+esc(e&&e.code?fbErr(e):(e&&e.message)||"nicht lesbar"))}}}

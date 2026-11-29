@@ -532,3 +532,7 @@ alt/ + board.json          Nur für den einmaligen Umzug, danach löschen
   durch den Trainerstab). Details und Regel-Ergänzung: `docs/SCOUTING.md`.
 - Offen: Datenquellen für Regionalliga Südwest und Verbandsliga Saar (Links zu je einem Spielbericht vom Nutzer), Abruf-Skript um
   `liga` erweitern; Firestore-Regeln für `sc_*` und Rolle `scout` in der Konsole ergänzen.
+- Nutzer schickte je einen Bericht 1. Spieltag Regionalliga (428899) und Verbandsliga (399693). VL: vollständig, gleiches Format.
+  RL: bei handball360 nur Endstand „22:23 ()“ und Kader, kein Spielverlauf → keine Spielerinnen-Werte möglich (Quelle offen).
+- Abruf: `LIGEN=[{k:"VL",klasse:"VERBANDSLIGA FRAUEN",start:399685}]` → `data.ligen.VL.games` (mit `liga:"VL"`), getrennt von `games`.
+  Scouting liest `PUB.ligen`. Gegner-Upload weist VL/RL-Berichte mit Hinweis ab (beide Kopien). Team-Board 4.35, Spielanalyse 2.24.
