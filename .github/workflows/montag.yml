@@ -1,11 +1,11 @@
 name: Spielberichte Montag
 on:
   schedule:
-    # GitHub startet Zeitpläne oft verspätet oder lässt sie zur vollen Stunde ganz aus.
-    # Darum krumme Minuten und ein zweiter Versuch; ohne neue Berichte entsteht kein Commit.
-    - cron: "23 5 * * 1"    # Montag 06:23 MEZ / 07:23 MESZ
-    - cron: "47 13 * * 1"   # Montag 14:47 MEZ / 15:47 MESZ (Nachzügler, falls der erste Lauf ausfällt)
-    - cron: "17 6 * * 4"    # Donnerstag 07:17 MEZ – weiterer Versuch, falls handball360 am Montag nicht erreichbar war
+    # Täglich ein kleines Paket (höchstens 40 Anfragen mit Pause, siehe spielberichte_abruf.js), montags ein zweiter Lauf
+    # für die Wochenendspiele. Krumme Minuten, weil GitHub Zeitpläne zur vollen Stunde oft verspätet oder gar nicht startet.
+    # Ist handball360 nicht erreichbar, endet der Lauf nach 5 Anfragen mit einem Hinweis (keine Fehler-Mail, keine Änderung).
+    - cron: "23 5 * * *"    # täglich 06:23 MEZ / 07:23 MESZ
+    - cron: "47 13 * * 1"   # Montag 14:47 MEZ / 15:47 MESZ (Wochenendspiele)
   workflow_dispatch: {}    # zusätzlich per Knopfdruck startbar
 permissions:
   contents: write

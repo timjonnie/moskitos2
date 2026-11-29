@@ -589,3 +589,21 @@ alt/ + board.json          Nur für den einmaligen Umzug, danach löschen
   (Werkzeuge, Saison, Saisonverlauf, Termine) bzw. Ich (eigene Auswertung), Mehr-View (Verwaltung, Profilansicht, Einstellungen).
 - Alte Adressen bleiben gültig: `#berichte` → Spiele, `#pokal` → Liga/Pokal, `#auswertung` → Ich (Spielerin) bzw. gewählte Spielerin
   (Trainer, aus „Profilansicht prüfen“).
+
+### 29.11.2026 – Spielberichte-Abruf: Sperre durch handball360
+
+- Ursache: handball360 nimmt von GitHub-Runnern keine Verbindung mehr an (`UND_ERR_CONNECT_TIMEOUT`, TCP läuft ins Leere); auch aus der
+  Claude-Cloud-Umgebung bricht die Verbindung ab. Vom privaten Anschluss (Handy) geht es. Vermutlich eine Sperre von Rechenzentrums-Adressen,
+  ausgelöst durch die vielen Abrufe (jeder Lauf lud alle 300–600 Berichte der Saison neu; dazu viele Handstarts am 23.–29.11.).
+  Die „grünen“ Läufe am 29.11. 07:30/08:13 UTC hatten ebenfalls 0 Berichte (altes Skript meldete das nicht). Letzte echte Daten: 16.11.
+- Geprüft: handball.net ist nur eine Oberfläche auf handball360 (gleiche Daten, gleicher Server) – darüber abzurufen wäre eine Umgehung,
+  also nein. Abruf im Browser scheitert an CORS (handball360 erlaubt fremden Seiten das Lesen der PDFs nicht). Erneuter GitHub-Lauf
+  29.11. 15:20 UTC: weiterhin Connect-Timeout.
+- Umgesetzt: schonender Abruf (fertige Spiele überspringen, `PARSER_STAND`), GitHub-Lauf bei Sperre nur noch Warnung. Bis dahin fehlende
+  Berichte per Upload im Team-Board. Ein Laptop-Abruf (Windows-Skript) war vorbereitet, der Nutzer möchte ihn nicht. Ob die Sperre
+  aufgehoben wird, ist offen; dann läuft der Montags-Abruf wieder von selbst.
+- Nachtrag: Abruf in kleinen Paketen (für RL/VL im Scouting, ohne Sperre zu riskieren): `PAKET`=40 Anfragen je Lauf, 1,5 s Pause,
+  Fortschritt in `data.scan` (je Wettbewerb `fremd` = andere Ligen, `offen` = künftige Spiele mit Termin, `leer`/`nix` = Bericht ohne
+  Verlauf bzw. Nummer ohne Bericht, eine Woche nicht erneut). Neu-Einlesen je Spiel über `g.ps` statt alles auf einmal. Termine aus
+  `scan.OL.offen`, bei unvollständigem Lauf mit den bisherigen zusammengeführt. Workflow täglich 05:23 UTC + Montag 13:47 UTC.
+  Simuliert (nachgebaute Saison, echte PDFs): nach ~10 Läufen alles da, danach ~14 Anfragen je Lauf; bei Sperre 5 Anfragen, nichts geändert.
