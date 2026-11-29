@@ -184,6 +184,19 @@ Spielberichte genauso aus wie die der Gegner: Bilanz, Torphasen, Spielverläufe,
   Inhalt: Kennzahlen, Prognose, Vorschüsse, alle Spiele mit Schiedsrichtern, Beträgen, Stand und Beleg-Status, Summen je
   Schiedsrichter/in, Prüfung und dahinter alle Belege als eigene Seiten.
 
+## Scouting (Trainer, Admin und Scouts)
+
+Schnellzugriff **„Scouting“** bzw. für Zugänge mit der Rolle **Scout** direkt nach dem Login (Scouts sehen nur das Scouting).
+Spielerinnen sehen es nicht. Reiter:
+- **Top 50 gesamt** und **Top 25 je Liga** nach Scout-Score (Liga-Faktor RL 1,25 · OL 1,0 · VL 0,75, gegnerbereinigt,
+  Teamanteil, Konstanz, Disziplin; ab 4 Spielen). Moskitos 1/2/3 sind markiert. Tippen auf einen Namen öffnet das **Profil**
+  (Leistung, Formkurve, Heim/Auswärts, gegen starke/schwache Gegner, alle Spiele) mit **Beobachten**, **Status**,
+  **Torhüterin markieren** und **Notizen** – als PDF exportierbar.
+- **Wochenbericht** (Spielerin der Woche, Torschützinnen, Auf-/Absteigerinnen der Top 50, Formstärkste) als PDF.
+- **Beobachtungsliste**, **Torhüterinnen** (nur markierte; die Berichte enthalten keine Paraden), **Berichte hochladen**
+  (Scouts laden Spielberichte selbst hoch, Liga wird erkannt), **So wird gerechnet**.
+- Scout-Zugang: Verwaltung → Neuer Zugang → Rolle **Scout**. Vorher die Firebase-Regeln ergänzen (`docs/SCOUTING.md`).
+
 ## Als App aufs Handy
 
 - iPhone (Safari): Teilen → „Zum Home-Bildschirm“.

@@ -1,0 +1,63 @@
+# Scouting-Tool
+
+Bereich `#scouting` im Team-Board (ab Version 4.34).
+
+## Wer sieht was
+
+| Rolle | Scouting | Rest des Team-Boards |
+|---|---|---|
+| Admin, Trainer | ja (Schnellzugriff „Scouting“) | ja |
+| Scout | ja – sieht nach dem Login **nur** das Scouting | nein (wird auf `#scouting` umgeleitet) |
+| Spielerin | nein | wie bisher |
+
+Scout-Zugänge legt der Admin unter **Verwaltung → Neuer Zugang** mit der Rolle **Scout** an.
+
+## Daten
+
+- Ligaspiele der laufenden Saison aus `gegner_daten.json` (Montags-Abruf), beim Trainerstab zusätzlich die in der
+  Spielanalyse hochgeladenen Berichte (`a_gegner`, werden beim Öffnen des Scoutings durch den Trainerstab nach
+  `sc_berichte` gespiegelt, damit Scouts sie auch sehen).
+- Von Scouts im Reiter **„Berichte hochladen“** hochgeladene PDFs → Firestore `sc_berichte/{Spielnummer}` (`{j}`),
+  Liga wird aus dem Bericht erkannt (Regionalliga/Oberliga/Verbandsliga).
+- Scout-Daten je Spielerin → `sc_spieler/{Schlüssel}`: Beobachtungsliste, Status, Torhüterin, Notizen (mit Autor/Datum).
+- Liga je Spiel: Feld `liga` (`RL`, `OL`, `VL`), ohne Angabe `OL`.
+- **Verbandsliga Saar** holt der Montags-Abruf in `gegner_daten.json` → `ligen.VL.games` (Start-ID 399685,
+  `2627SARVLERWA0105` = 399693). Getrennt von `games`, damit Oberliga-Tabelle, Ligastatistik und Spielberichte unberührt bleiben.
+- **Regionalliga Südwest** holt der Abruf in `ligen.RL.games` (Start-ID 428893, `2627RSWRLERWA0103` = 428898). Einzelne
+  Berichte enthalten nur Endstand und Kader ohne Spielverlauf (z. B. 428899) – die werden übersprungen (keine Spielerinnen-Werte).
+- Der Gegner-Upload (Spielanalyse/Team-Board) weist Verbandsliga- und Regionalliga-Berichte ab; die gehören ins Scouting.
+
+## Berechnung
+
+- **Liga-Faktor:** Regionalliga Südwest 1,25 · Oberliga Saar 1,0 · Verbandsliga Saar 0,75.
+- **Scout-Score** = gegnerbereinigte Tore je Spiel × Liga-Faktor × Rollenfaktor × Konstanzfaktor − Disziplin.
+  - gegnerbereinigt: Tore gegen den Tabellenersten ×1,2, gegen den Letzten ×0,8 (linear dazwischen).
+  - Rollenfaktor: 0,9 + Anteil an den Teamtoren (0,9 … 1,3).
+  - Konstanzfaktor: 1,1 (gleichmäßig) … 0,9 (stark schwankend), aus dem Variationskoeffizienten der Tore.
+  - Disziplin: −0,15 je Zeitstrafe pro Spiel, −0,5 je Disqualifikation pro Spiel.
+- **Rangliste** ab 4 Spielen und mindestens 1 Tor: Top 50 gesamt, Top 25 je Liga. Moskitos 1/2/3 werden markiert.
+- **Form:** gegnerbereinigte Tore der letzten 3 Spiele, ▲/▼ gegenüber dem Saisonschnitt.
+- **Torhüterinnen:** in den Berichten nicht erkennbar → im Profil als „Torhüterin“ markieren; Liste mit Gegentoren
+  des Teams in ihren Spielen (nur Anhaltspunkt).
+- **Wochenbericht** (Mo–So): Spielerin der Woche und Torschützinnen je Liga, Top-50-Bewegung (Aufsteigerinnen, neu,
+  herausgefallen), Formstärkste; als PDF/PNG/Teilen.
+
+## Firestore-Regeln (in der Firebase-Konsole ergänzen)
+
+Die Regeln liegen nicht im Repo. Für das Scouting müssen sie zwei neue Sammlungen für Admin, Trainer und Scout freigeben
+und die Rolle `scout` zulassen. Beispiel – an die vorhandene Hilfsfunktion für die Rolle anpassen:
+
+```
+function rolle() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role; }
+
+match /sc_spieler/{id}  { allow read, write: if request.auth != null && rolle() in ['admin', 'trainer', 'scout']; }
+match /sc_berichte/{id} { allow read, write: if request.auth != null && rolle() in ['admin', 'trainer', 'scout']; }
+```
+
+Falls die Regeln beim Anlegen von Zugängen die erlaubten Rollen prüfen (z. B. `role in ['admin','trainer','spielerin']`),
+dort `'scout'` ergänzen. Scouts brauchen sonst keinen Zugriff (kein `a_*`, `t_*`, `team/summary`, `profiles`, `rsvp`).
+
+## Datenschutz
+
+Profile namentlich genannter Spielerinnen anderer Vereine nur intern verwenden. Notizen und Bewertungen liegen nur in
+Firestore (nicht im öffentlichen Repo); Exporte sind als „nur für den internen Gebrauch“ gekennzeichnet.

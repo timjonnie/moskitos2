@@ -519,3 +519,23 @@ alt/ + board.json          Nur für den einmaligen Umzug, danach löschen
   Hinweis „Speichern nicht möglich.“ und es wurde gar nichts gespeichert. Jetzt: genaue Fehlermeldung (z. B. `permission-denied`)
   im Protokoll und als Hinweis, Bericht bleibt auf dem Gerät, `trySync()` versucht es beim nächsten Öffnen erneut.
   Falls `permission-denied`: Firestore-Regeln müssen `a_gegner` für Admin/Trainer zum Schreiben freigeben.
+
+### 29.11.2026 – Scouting-Tool (Start mit der Oberliga)
+
+- Wunsch: Scouting für den Verein aus den Spielberichten, Rolle „Scout“ (sieht nur das Tool), Trainer alles, Spielerinnen nichts.
+  Ligen RL Südwest (Faktor 1,25), OL Saar (1,0), VL Saar (0,75); Top 25 je Liga, Top 50 gesamt; Wochenbericht, Form, Kennzahlen,
+  Profil. Entscheidungen per Auswahl: alle drei Ligen; Abruf weiter über GitHub (kein Laptop), bis dahin Uploads (auch durch Scouts);
+  Torhüterinnen eigene Liste mit Hinweis; Moskitos 1/2/3 anzeigen und markieren; Scouts lesen + Notizen/Beobachtungsliste,
+  Trainerstab sieht alles; nur laufende Saison; Rangliste ab 4 Spielen.
+- Team-Board 4.34: `#scouting` (`renderScouting`, `scCompute`, `scWeekly`, `scProfileHtml`, `scExport`), Rolle `scout` in `ROLES`,
+  Scout-Login → nur `#scouting` (route leitet um), Firestore `sc_spieler` (Meta) und `sc_berichte` (Uploads, gespiegelt aus `a_gegner`
+  durch den Trainerstab). Details und Regel-Ergänzung: `docs/SCOUTING.md`.
+- Offen: Datenquellen für Regionalliga Südwest und Verbandsliga Saar (Links zu je einem Spielbericht vom Nutzer), Abruf-Skript um
+  `liga` erweitern; Firestore-Regeln für `sc_*` und Rolle `scout` in der Konsole ergänzen.
+- Nutzer schickte je einen Bericht 1. Spieltag Regionalliga (428899) und Verbandsliga (399693). VL: vollständig, gleiches Format.
+  RL: bei handball360 nur Endstand „22:23 ()“ und Kader, kein Spielverlauf → keine Spielerinnen-Werte möglich (Quelle offen).
+- Abruf: `LIGEN=[{k:"VL",klasse:"VERBANDSLIGA FRAUEN",start:399685}]` → `data.ligen.VL.games` (mit `liga:"VL"`), getrennt von `games`.
+  Scouting liest `PUB.ligen`. Gegner-Upload weist VL/RL-Berichte mit Hinweis ab (beide Kopien). Team-Board 4.35, Spielanalyse 2.24.
+- Zweiter RL-Bericht (428898, Wittlich – Budenheim 29:22) ist vollständig → RL grundsätzlich auswertbar, nur einzelne Berichte ohne
+  Spielverlauf. Abruf: `LIGEN` um `{k:"RL",klasse:"REGIONALLIGA SW FRAUEN",start:428893}` erweitert → `ligen.RL.games`.
+  `gaTeam` (ga_parse.js + beide Inline-Kopien): weitere Kürzel groß (SF, TSG, TSV, HSV, SSG, JSG, MTV, SSV, TG, FC, BSC, HV, RL, III), „VfL/VfR/VfB“.
