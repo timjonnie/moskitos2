@@ -28,7 +28,8 @@ Scout-Zugänge legt der Admin unter **Verwaltung → Neuer Zugang** mit der Roll
 - Der Gegner-Upload (Team-Board) weist Verbandsliga- und Regionalliga-Berichte ab; die gehören ins Scouting.
 - **Abruf in kleinen Paketen:** Der tägliche Abruf holt RL/VL nach Oberliga und Pokal, höchstens 40 Anfragen je Lauf. Nach einer
   Pause (z. B. Sperre durch handball360) füllt sich das Scouting so nach und nach, ohne viele Anfragen auf einmal. Solange
-  handball360 GitHub sperrt, kommen RL/VL-Berichte nur über „Berichte hochladen“ ins Scouting.
+  handball360 GitHub sperrt: Reiter „Berichte hochladen“ → **Fehlende Spielberichte** – das Board listet die fehlenden RL/VL-Nummern,
+  der iPhone-Kurzbefehl „Moskitos Spielberichte“ lädt sie paketweise (40) herunter, danach alle auf einmal hochladen.
 
 ## Berechnung
 

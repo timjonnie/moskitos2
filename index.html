@@ -182,6 +182,13 @@ details.acc > summary::after{ content:"+"; font:600 22px var(--font-body); color
 details.acc[open] > summary::after{ content:"–"; }
 details.acc[open] > summary{ margin-bottom:10px; }
 #trendMore svg{ max-width:620px; display:block; }
+.fb > summary{ list-style:none; cursor:pointer; display:flex; align-items:center; justify-content:space-between; gap:10px; }
+.fb > summary::-webkit-details-marker{ display:none; } .fb > summary h2{ margin:0; }
+.fb-n{ background:var(--accent); color:#fff; border-radius:999px; font:700 13px var(--font-body); padding:3px 10px; }
+.fb[open] > summary{ margin-bottom:10px; }
+.fb-step{ display:flex; gap:12px; align-items:flex-start; margin:10px 0; } .fb-step > b{ flex:none; width:26px; height:26px; border-radius:50%; background:var(--band); color:#fff; display:grid; place-items:center; font-size:14px; }
+.fb-step .note{ margin-top:4px; } .fb-log li.neg span{ color:var(--accent); }
+.fb-how{ padding-left:20px; margin:8px 0; font-size:14px; line-height:1.5; } .fb-how li{ margin:6px 0; } .fb-how code{ font-size:12px; overflow-wrap:anywhere; }
 .br-act{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:10px; }
 
 .banner{ background:var(--accent-soft); border:1px solid var(--accent); color:var(--ink); border-radius:10px; padding:10px 14px; margin-bottom:12px; font-size:14.5px; display:flex; justify-content:space-between; gap:10px; align-items:center; }
@@ -460,7 +467,7 @@ html{ -webkit-text-size-adjust:100%; text-size-adjust:100%; touch-action:manipul
     <div id="gegnerView" hidden><div id="gaRoot"></div></div>
   </div>
 </main>
-<footer class="wrap">Team-Board · Version 4.39 · letzte Aktualisierung 29.11.2026</footer>
+<footer class="wrap">Team-Board · Version 4.40 · letzte Aktualisierung 29.11.2026</footer>
 
 <script>
 window.MKFB=(function(){
@@ -1203,7 +1210,8 @@ window.MKOpp={
     if(DATA_URL&&!ST.fetched){ ST.fetched=true; fetch(DATA_URL,{cache:"no-store"}).then(function(r){return r.ok?r.json():null;}).then(function(j){ if(!j) return; ST.srv={}; (j.games||[]).forEach(function(g){ ST.srv[key(g)]=1; }); ((j.cup&&j.cup.games)||[]).forEach(function(e){ if(e.game) ST.srv[key(e.game)]=1; }); var sy=+(String(j.season||"").match(/^(\d{4})/)||[])[1]; ST.since=sy?sy+"-07-01":"0000"; var r=merge(j); if(ROOT&&ROOT.isConnected) render(); if(r[0]) toast(r[0]+" neue Spielberichte geladen"); trySync(); }).catch(function(){}); }
   },
   inject:function(tpl){ try{ load(); var js=JSON.stringify(DATA).replace(/<\//g,"<\\/"); return tpl.replace(/(<script id="gaSeed" type="application\/json">)[\s\S]*?(<\/script>)/,function(m,a,b){return a+js+b;}); }catch(e){ return tpl; } },
-  select:function(team){ ST.team=team; ST.game="all"; },  // z. B. Kurzlink „Bericht“ auf dem Team-Board
+  select:function(team){ ST.team=team; ST.game="all"; },
+  store:function(list){ return storeGames(list).then(function(w){ if(w!=="db") throw new Error("nur auf diesem Gerät gespeichert"); return w; }); },  // Fehlende Spielberichte (Team-Board)  // z. B. Kurzlink „Bericht“ auf dem Team-Board
   x:{XP:XP,XW:XW,XPAD:XPAD,img:xImg,canvas:xCanvas,crop:xCrop,t:xT,rich:xRich,title:xTitle,pages:xPages,long:xLong,pdf:xPdf,blob:xBlob,save:save,slug:slug},  // Export-Bausteine (z. B. Ligastatistik)
   unmount:function(){ window.removeEventListener("resize",onResize); ROOT=null; }
 };
@@ -1907,9 +1915,10 @@ function renderBerichte(){var cup=BV.comp==="pokal",all=brAll();
   var gs=all.filter(function(g){return (!BV.st||String(cup?g.round:g.st)===BV.st)&&(!BV.team||g.home===BV.team||g.away===BV.team)}).sort(brSort);
   var h='<div class="panel"><div class="vh"><h1 class="lg-h1">Spiele</h1>'+(isCoach()?xMenu(brExportItems(null)):'')+'</div>'+compSel+
     '<p class="sub" style="margin:8px 0 0">'+(cup?'Alle Pokalspiele ('+esc(cupName())+') aus den offiziellen Spielberichten':'Alle Ligaspiele aus den offiziellen Spielberichten')+' · '+all.length+' Spiele · Stand '+esc((PUB&&PUB.updated)||"–")+(PUB&&PUB.uplNeu?' · davon '+PUB.uplNeu+' selbst hochgeladen':'')+(cup?'':' · <a href="#liga">Ligastatistik →</a>')+'</p>'+
-    (isCoach()?'<p class="sub" style="margin:4px 0 0">Fehlt ein Spiel? PDF unter <a href="#gegner">Gegner → „Spielberichte hinzufügen“</a> hochladen – es erscheint hier sofort.</p>':'')+
+
     '<div class="br-f"><label>'+(cup?'Runde':'Spieltag')+'<select data-brst><option value="">Alle</option>'+keys.map(function(k){return '<option value="'+esc(k)+'"'+(String(k)===BV.st?" selected":"")+'>'+(cup?esc(k):k+'. Spieltag')+'</option>'}).join("")+'</select></label>'+
     '<label>Mannschaft<select data-brteam><option value="">Alle</option>'+TL.map(function(t){return '<option'+(t===BV.team?" selected":"")+'>'+esc(t)+'</option>'}).join("")+'</select></label></div></div>';
+  if(isCoach())h+=fbPanel();
   h+='<div id="brList">';var cur=null;
   gs.forEach(function(g){var key=brKey(g);if(key!==cur){if(cur!==null)h+='</div>';cur=key;h+='<div class="panel lg-sec"><h2>'+esc(key)+'</h2>'}
     var w=g.score[0]>g.score[1]?0:g.score[0]<g.score[1]?1:-1,own=g.home===OWN||g.away===OWN,ht=g.ht||["–","–"];
@@ -2563,7 +2572,7 @@ function renderScouting(){var root=$("scRoot");if(!root)return;if(!scCan()){root
     h+='<div class="panel"><label class="sc-lab">Woche <select data-scweek>'+ws.map(function(w){var e=new Date(scWeekEnd(w)+"T12:00:00");e.setDate(e.getDate()-1);return '<option value="'+w+'"'+(w===SCV.week?" selected":"")+'>'+dd(w)+' – '+dd(e.toISOString().slice(0,10))+e.getFullYear()+'</option>'}).join("")+'</select></label>'+scExpBtns('Wochenbericht als PDF')+'</div>'+(SCV.week?scWeeklyHtml(scWeekly(SCV.week)):'')}
   else if(SCV.tab==="watch")h+='<section class="panel lg-sec"><h2>Beobachtungsliste</h2>'+scWatch(C)+'</section>';
   else if(SCV.tab==="tw")h+='<section class="panel lg-sec"><h2>Torhüterinnen</h2>'+scGoalies(C)+'</section>';
-  else if(SCV.tab==="up")h+='<section class="panel lg-sec"><h2>Berichte hochladen</h2><p class="sub">Spielberichte (PDF, auch „dhb_acta_completa_pdf.php“ von handball360) aus Regionalliga, Oberliga und Verbandsliga. Die Liga wird aus dem Bericht erkannt.</p>'+
+  else if(SCV.tab==="up")h+=fbPanel().replace('class="panel fb"','class="panel fb lg-sec" open')+'<section class="panel lg-sec"><h2>Einzelne Berichte hochladen</h2><p class="sub">Spielberichte (PDF, auch „dhb_acta_completa_pdf.php“ von handball360) aus Regionalliga, Oberliga und Verbandsliga. Die Liga wird aus dem Bericht erkannt.</p>'+
     '<label class="btn primary" style="display:inline-flex;margin-top:8px">PDFs auswählen<input type="file" accept="application/pdf,.pdf,.php" multiple data-scup style="display:none"></label><ul class="note" id="scLog" style="margin:8px 0 0;padding-left:18px">'+(SCD.log||[]).map(function(l){return '<li class="'+(l[0]?"":"neg")+'">'+l[1]+'</li>'}).join("")+'</ul>'+
     '<p class="sub" style="margin-top:10px">Hochgeladen: '+SCD.ber.length+' Bericht'+(SCD.ber.length===1?'':'e')+'.</p></section>';
   else h+='<section class="panel lg-sec"><h2>So wird gerechnet</h2>'+scCalcHtml()+'</section><section class="panel lg-sec"><h2>Legende der Tabellen</h2>'+scLegendHtml()+'</section>';
@@ -2590,6 +2599,80 @@ async function scUpload(files){SCD.log=SCD.log||[];function log(ok,t){SCD.log.un
       g.liga=/REGIONALLIGA/.test(txt)?"RL":/VERBANDSLIGA/.test(txt)?"VL":"OL";var pid=(f.name.match(/(\d{6,})/)||[])[1];if(pid){g.id=+pid;g.pdf="https://handball360.isquad.de/dhb_acta_completa_pdf.php?id_partido="+pid}
       await CTX.fs.collection("sc_berichte").doc(scDocId(g.nr||g.id)).set(MKFB.enc(g));log(true,scLiga(g.liga).k+" · "+(g.st?"ST"+g.st+" ":"")+dd(g.date)+" "+esc(g.home)+" – "+esc(g.away)+" "+g.score[0]+":"+g.score[1])}
     catch(e){log(false,esc(f.name)+": "+esc(e&&e.code?fbErr(e):(e&&e.message)||"nicht lesbar"))}}}
+/* ---------- Fehlende Spielberichte: iPhone-Kurzbefehl lädt sie in Paketen, hier hochladen ----------
+   Solange handball360 den automatischen Abruf von GitHub sperrt. Das iPhone lädt über den eigenen Anschluss
+   (wie von Hand), höchstens FB_PAKET Berichte je Paket mit Pause. Gemerkt wird je Gerät (localStorage mk2_fehlend):
+   fremd = Nummer gehört zu einer anderen Liga/Saison, offen = Spiel liegt in der Zukunft {id: Datum}, nix = kein Bericht {id: Datum}. */
+var FB_PAKET=40,FB_KB="Moskitos Spielberichte",FB_URL="https://handball360.isquad.de/dhb_acta_completa_pdf.php?id_partido=";
+var FB_LIGEN=[{k:"RL",start:428893,max:160,klasse:"REGIONALLIGA SW FRAUEN"},{k:"VL",start:399685,max:130,klasse:"VERBANDSLIGA FRAUEN"}];
+var FB_LOG=[];
+function fbHeute(){return new Date().toISOString().slice(0,10)}
+function fbStand(){var s=null;try{s=JSON.parse(localStorage.getItem("mk2_fehlend")||"null")}catch(e){}s=s||{};s.fremd=s.fremd||{};s.offen=s.offen||{};s.nix=s.nix||{};return s}
+function fbSave(s){try{localStorage.setItem("mk2_fehlend",JSON.stringify(s))}catch(e){}}
+function fbVor(iso,n){var d=new Date(fbHeute()+"T12:00:00");d.setDate(d.getDate()-n);return iso>d.toISOString().slice(0,10)}
+// Welche Spielnummern sind schon da (offizielle Daten, Uploads Gegner und Scouting)?
+function fbKnown(){var K={};function add(g){if(g&&g.id)K[+g.id]=1}
+  ((PUB&&PUB.games)||[]).forEach(add);(UPL&&UPL.games||[]).forEach(add);(SCD&&SCD.ber||[]).forEach(add);
+  Object.keys((PUB&&PUB.ligen)||{}).forEach(function(k){(PUB.ligen[k].games||[]).forEach(add)});
+  ((PUB&&PUB.cup&&PUB.cup.games)||[]).forEach(function(e){if(e.game&&e.game.score)K[+e.id]=1;else if(["kampflos","Freilos","Ergebnis"].indexOf(e.status)>=0)K[+e.id]=1});return K}
+// Liste der fehlenden Berichte: [{id,k}] – Oberliga und Pokal genau aus den Terminen, RL/VL durch Abtasten der Nummern
+function fbListe(){if(scCan())scSubscribe();var K=fbKnown(),S=fbStand(),h=fbHeute(),L=[],scan=(PUB&&PUB.scan)||{},coach=isCoach();
+  function frei(id,k){var sc=scan[k]||{};if(K[id]||S.fremd[id]||(sc.fremd||[]).indexOf(id)>=0)return false;var o=S.offen[id]||((sc.offen||{})[id]||{}).date;if(o&&o>h)return false;
+    if(S.nix[id]&&fbVor(S.nix[id],7))return false;return true}
+  ((PUB&&PUB.league_fixtures)||[]).forEach(function(f){if(f.id&&f.date<h&&frei(+f.id,"OL"))L.push({id:+f.id,k:"OL"})});
+  if(coach)((PUB&&PUB.cup&&PUB.cup.games)||[]).forEach(function(e){if(e.date&&e.date<h&&e.home&&e.away&&(e.status==="offen"||e.status==="ohne Ergebnis")&&frei(+e.id,"POKAL"))L.push({id:+e.id,k:"POKAL"})});
+  FB_LIGEN.forEach(function(lg){var seen=false,bad=0;
+    for(var id=lg.start;id<lg.start+lg.max;id++){
+      var sc=scan[lg.k]||{},meins=K[id]||S.offen[id]||((sc.offen||{})[id]);   // sicher in dieser Liga
+      if(meins){seen=true;bad=0}else if(S.fremd[id]||S.nix[id]||(sc.fremd||[]).indexOf(id)>=0){bad++;if(seen&&bad>=15)break}   // Ende der Liga erkannt
+      if(frei(id,lg.k))L.push({id:id,k:lg.k})}});
+  var seen2={};return L.filter(function(x){if(seen2[x.id])return false;seen2[x.id]=1;return true})}
+function fbPanel(){var L=fbListe(),n=L.length,P=Math.ceil(n/FB_PAKET),pk=L.slice(0,FB_PAKET),cnt={};L.forEach(function(x){cnt[x.k]=(cnt[x.k]||0)+1});
+  var nm={OL:"Oberliga",POKAL:"Pokal",RL:"Regionalliga",VL:"Verbandsliga"};
+  return '<details class="panel fb" id="fbBox"'+(FB_LOG.length?' open':'')+'><summary><h2>Fehlende Spielberichte</h2><span class="fb-n">'+(n?n:"✓")+'</span></summary>'+
+    '<p class="sub" style="margin:0 0 8px">handball360 sperrt den automatischen Abruf. Darum lädt dein iPhone die fehlenden Berichte in Paketen herunter (über deinen Anschluss, wie von Hand), und du lädst sie hier hoch. Das Team-Board sortiert sie selbst ein: Oberliga und Pokal in Spiele/Liga/Gegner, Regional- und Verbandsliga ins Scouting.</p>'+
+    (n?'<p class="sub" style="margin:0 0 8px"><b>'+n+' offen</b>: '+Object.keys(cnt).map(function(k){return nm[k]+" "+cnt[k]}).join(" · ")+(cnt.RL||cnt.VL?' <span class="note">(Regional-/Verbandsliga: beim ersten Mal sind auch Nummern anderer Ligen und künftige Spiele dabei – die merkt sich das Board und fragt sie nicht wieder an)</span>':'')+'</p>'+
+      '<div class="fb-step"><b>1</b><div><button class="btn primary" type="button" data-fbgo>Paket 1 von '+P+' aufs iPhone laden ('+pk.length+')</button><div class="note">Kopiert die Liste und startet den Kurzbefehl „'+FB_KB+'“. Dauert etwa '+Math.max(1,Math.round(pk.length*3/60))+' Minuten.</div></div></div>'+
+      '<div class="fb-step"><b>2</b><div><label class="btn">PDFs hochladen<input type="file" accept="application/pdf,.pdf" multiple data-fbup hidden></label><div class="note">Im Ordner „Spielberichte“ (Dateien → iCloud Drive → Kurzbefehle) auf „Auswählen“ → „Alle auswählen“ → „Öffnen“.</div></div></div>'
+      :'<p class="sub"><b>Alles da.</b> Neue Berichte erscheinen hier nach den nächsten Spielen.</p>')+
+    '<ul class="list fb-log" id="fbLog">'+FB_LOG.map(function(l){return '<li class="'+(l[0]?"":"neg")+'"><span>'+l[1]+'</span></li>'}).join("")+'</ul>'+
+    '<details style="margin-top:10px"><summary style="cursor:pointer;font-weight:600">Kurzbefehl „'+FB_KB+'“ einrichten (einmalig)</summary>'+
+      '<ol class="fb-how"><li>App <b>Kurzbefehle</b> öffnen → <b>+</b> → oben den Namen <b>'+FB_KB+'</b> eintragen (genau so).</li>'+
+      '<li>Vorher in der App <b>Dateien</b> unter iCloud Drive → Kurzbefehle einen Ordner <b>Spielberichte</b> anlegen. Im Kurzbefehl als Erstes: <b>Ordnerinhalt abrufen</b> (Ordner „Spielberichte“) und <b>Datei löschen</b> („Löschen bestätigen“ aus) – so liegt im Ordner immer nur das aktuelle Paket.</li>'+
+      '<li><b>Zwischenablage abrufen</b>.</li>'+
+      '<li><b>Text teilen</b> → „Teilen bei: Neue Zeilen“.</li>'+
+      '<li><b>Wiederholen mit jedem Objekt</b>, darin:<br>· <b>Text</b>: <code>'+FB_URL+'</code> und dahinter die Variable <b>Wiederholungsobjekt</b><br>· <b>Inhalte von URL abrufen</b> (mit dem Text)<br>· <b>Namen festlegen</b>: Variable <b>Wiederholungsobjekt</b> und dahinter <code>.pdf</code><br>· <b>Datei sichern</b> → Ordner <b>Spielberichte</b>, „Fragen, wo gesichert werden soll“ aus, „Ersetzen“ an<br>· <b>Warten</b>: 2 Sekunden</li>'+
+      '<li>Nach „Wiederholen beenden“: <b>Mitteilung zeigen</b> „Fertig – jetzt im Team-Board hochladen“ und <b>URL öffnen</b> <code>'+esc(location.origin+location.pathname)+'#spiele</code>.</li></ol>'+
+      '<p class="note">Beim ersten Start fragt das iPhone, ob der Kurzbefehl handball360 aufrufen darf → „Immer erlauben“.</p></details>'+
+    (n?'<details style="margin-top:8px"><summary style="cursor:pointer;font-weight:600">Ohne iPhone: Links dieses Pakets</summary><p class="note">Einzeln öffnen, als PDF sichern (Dateiname mit der Nummer, z. B. '+pk[0].id+'.pdf) und oben hochladen.</p><ul class="list">'+pk.map(function(x){return '<li><a href="'+FB_URL+x.id+'" target="_blank" rel="noopener">'+x.id+'</a><span class="sub">'+nm[x.k]+'</span></li>'}).join("")+'</ul></details>':'')+
+    '<p class="note" style="margin-top:8px">Bitte höchstens 2–3 Pakete am Tag, damit handball360 nicht auch dich sperrt. Sobald der automatische Abruf wieder geht, holt GitHub den Rest selbst.</p></details>'}
+function fbRefresh(){[].forEach.call(document.querySelectorAll("#fbBox"),function(b){var w=document.createElement("div");w.innerHTML=fbPanel();var open=b.open;b.replaceWith(w.firstChild);if(open)document.getElementById("fbBox").open=true})}
+function fbLog(ok,t){FB_LOG.unshift([ok,t]);FB_LOG=FB_LOG.slice(0,40);var el=$("fbLog");if(el)el.innerHTML=FB_LOG.map(function(l){return '<li class="'+(l[0]?"":"neg")+'"><span>'+l[1]+'</span></li>'}).join("")}
+document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-fbgo]");if(!b)return;
+  var txt=fbListe().slice(0,FB_PAKET).map(function(x){return x.id}).join("\n"),go=function(){location.href="shortcuts://run-shortcut?name="+encodeURIComponent(FB_KB)};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(go,function(){prompt("Liste kopieren und dann den Kurzbefehl starten:",txt)});else prompt("Liste kopieren und dann den Kurzbefehl starten:",txt)});
+document.addEventListener("change",function(e){var t=e.target;if(t&&t.hasAttribute&&t.hasAttribute("data-fbup")){var fs=[].slice.call(t.files||[]);t.value="";if(fs.length)fbUpload(fs)}});
+// Hochladen: jede Datei lesen und einsortieren (Oberliga/Pokal → Gegner-Daten, RL/VL → Scouting); Unbrauchbares merken
+async function fbUpload(files){var S=fbStand(),h=fbHeute(),og=[],coach=isCoach(),nOk=0;
+  try{await scEnsurePdf()}catch(e){fbLog(false,esc(e.message));return}
+  fbLog(true,files.length+" Datei"+(files.length===1?"":"en")+" werden gelesen …");
+  for(var i=0;i<files.length;i++){var f=files[i],pid=+((f.name.match(/(\d{6,})/)||[])[1]||0);
+    try{var buf=new Uint8Array(await f.arrayBuffer());
+      if(String.fromCharCode.apply(null,buf.slice(0,4))!=="%PDF"){if(pid)S.nix[pid]=h;fbLog(false,esc(f.name)+": kein Spielbericht unter dieser Nummer");continue}
+      var items=await gaPdfItems(buf),txt=gaLines(items).map(function(l){return l.t}).join("\n").toUpperCase();
+      var k=txt.indexOf("OBERLIGA FRAUEN")>=0?"OL":txt.indexOf("POKAL FRAUEN")>=0?"POKAL":txt.indexOf("REGIONALLIGA SW FRAUEN")>=0?"RL":txt.indexOf("VERBANDSLIGA FRAUEN")>=0?"VL":null;
+      if(!k||txt.indexOf("2026/2027")<0){if(pid)S.fremd[pid]=1;delete S.nix[pid];continue}   // andere Liga/Saison: still merken
+      var r=gaParse(items,null,pid?FB_URL+pid:"");
+      if(r.error||!r.game.events.length){var m=txt.match(/DATUM\s+(\d{2})\.(\d{2})\.(\d{4})/),d=m?m[3]+"-"+m[2]+"-"+m[1]:h;
+        if(pid){if(d>h)S.offen[pid]=d;else S.nix[pid]=h}fbLog(false,esc(f.name)+": "+(d>h?"noch nicht gespielt ("+dd(d)+d.slice(0,4)+")":"noch kein Spielverlauf im Bericht"));continue}
+      var g=r.game;if(pid){g.id=pid;g.pdf=FB_URL+pid}delete S.nix[pid];delete S.offen[pid];
+      if(k==="RL"||k==="VL"||!coach){if(k==="POKAL")continue;g.liga=k;await CTX.fs.collection("sc_berichte").doc(scDocId(g.nr||g.id)).set(MKFB.enc(g));SCD.ber=(SCD.ber||[]).filter(function(x){return String(x.nr||x.id)!==String(g.nr||g.id)}).concat([g])}
+      else og.push(g);
+      nOk++;fbLog(true,({OL:"Oberliga",POKAL:"Pokal",RL:"Regionalliga",VL:"Verbandsliga"})[k]+" · "+dd(g.date)+" "+esc(g.home)+" – "+esc(g.away)+" "+g.score[0]+":"+g.score[1])}
+    catch(e){fbLog(false,esc(f.name)+": "+esc(e&&e.code?fbErr(e):(e&&e.message)||"nicht lesbar"))}}
+  if(og.length){try{await window.MKOpp.store(og);UPL=UPL||{games:[],del:{}};og.forEach(function(g){UPL.games=UPL.games.filter(function(x){return String(x.nr||x.id)!==String(g.nr||g.id)}).concat([g])});pubApply();pubRerender()}
+    catch(e){nOk-=og.length;fbLog(false,"Oberliga/Pokal nicht gespeichert: "+esc(e&&e.message||e))}}
+  fbSave(S);fbLog(nOk>0,"Fertig: "+nOk+" Spielbericht"+(nOk===1?"":"e")+" übernommen.");fbRefresh()}
 // Erklärung und Legende (Tool-Reiter „So wird gerechnet“ und jeder Export)
 function scCalcHtml(){return '<ul class="list" style="font-size:14px">'+
     '<li><span><b>Scout-Score</b> = gegnerbereinigte Tore je Spiel × Liga-Faktor × Rollenfaktor × Konstanzfaktor − Disziplin</span></li>'+

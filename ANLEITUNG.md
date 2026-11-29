@@ -119,8 +119,13 @@ Nach einem Spieltag also: Spiel in der Analyse erfassen, danach einmal das Team-
 ## Spielberichte (automatisch)
 
 - **Seit Ende November 2026 sperrt handball360 den Abruf von GitHub** (Verbindungen von GitHubs Servern laufen ins Leere).
-  Bis die Sperre aufgehoben ist: neue Spielberichte als PDF bei handball.net/handball360 speichern und im Team-Board unter
-  **Gegner → „Spielberichte hinzufügen“** hochladen (geht auch am Handy, mehrere auf einmal).
+  Bis die Sperre aufgehoben ist: **Spiele → „Fehlende Spielberichte“** (Trainerstab) bzw. **Scouting → Berichte hochladen**.
+  Das Team-Board weiß, welche Berichte fehlen (Oberliga, Pokal, Regional- und Verbandsliga) und gibt sie in **Paketen von 40**
+  an den iPhone-Kurzbefehl **„Moskitos Spielberichte“** weiter. Der lädt sie über dein Handy-Internet in den Ordner
+  „Spielberichte“ (mit 2 Sekunden Pause). Danach **„PDFs hochladen“** → im Ordner alle auswählen. Das Board sortiert selbst ein:
+  Oberliga/Pokal → Spiele, Liga, Gegner; Regional-/Verbandsliga → Scouting. Nummern anderer Ligen, künftige Spiele und leere
+  Nummern merkt es sich (auf diesem Gerät) und fragt sie nicht wieder an. Höchstens 2–3 Pakete am Tag.
+  Den Kurzbefehl einmal einrichten: Anleitung direkt im Kasten („Kurzbefehl … einrichten“).
 - GitHub versucht es weiterhin montags und donnerstags (Actions → Spielberichte Montag). Solange die Sperre besteht, gibt es
   dort nur einen gelben Hinweis statt einer Fehler-Mail; wird sie aufgehoben, läuft alles wieder von selbst.
 - Der Abruf läuft **täglich in kleinen Paketen** (höchstens 40 Anfragen mit Pause): fertig gelesene Spiele, Spiele in der
