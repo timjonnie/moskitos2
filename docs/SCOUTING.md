@@ -23,8 +23,8 @@ Scout-Zugänge legt der Admin unter **Verwaltung → Neuer Zugang** mit der Roll
 - Liga je Spiel: Feld `liga` (`RL`, `OL`, `VL`), ohne Angabe `OL`.
 - **Verbandsliga Saar** holt der Montags-Abruf in `gegner_daten.json` → `ligen.VL.games` (Start-ID 399685,
   `2627SARVLERWA0105` = 399693). Getrennt von `games`, damit Oberliga-Tabelle, Ligastatistik und Spielberichte unberührt bleiben.
-- **Regionalliga Südwest:** Die Berichte bei handball360 (z. B. `2627RSWRLERWA0104` = 428899) enthalten nur Endstand und Kader –
-  keine Tore, Strafen oder Spielverlauf. Daraus lassen sich keine Spielerinnen bewerten; Datenquelle noch offen.
+- **Regionalliga Südwest** holt der Abruf in `ligen.RL.games` (Start-ID 428893, `2627RSWRLERWA0103` = 428898). Einzelne
+  Berichte enthalten nur Endstand und Kader ohne Spielverlauf (z. B. 428899) – die werden übersprungen (keine Spielerinnen-Werte).
 - Der Gegner-Upload (Spielanalyse/Team-Board) weist Verbandsliga- und Regionalliga-Berichte ab; die gehören ins Scouting.
 
 ## Berechnung

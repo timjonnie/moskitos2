@@ -536,3 +536,6 @@ alt/ + board.json          Nur für den einmaligen Umzug, danach löschen
   RL: bei handball360 nur Endstand „22:23 ()“ und Kader, kein Spielverlauf → keine Spielerinnen-Werte möglich (Quelle offen).
 - Abruf: `LIGEN=[{k:"VL",klasse:"VERBANDSLIGA FRAUEN",start:399685}]` → `data.ligen.VL.games` (mit `liga:"VL"`), getrennt von `games`.
   Scouting liest `PUB.ligen`. Gegner-Upload weist VL/RL-Berichte mit Hinweis ab (beide Kopien). Team-Board 4.35, Spielanalyse 2.24.
+- Zweiter RL-Bericht (428898, Wittlich – Budenheim 29:22) ist vollständig → RL grundsätzlich auswertbar, nur einzelne Berichte ohne
+  Spielverlauf. Abruf: `LIGEN` um `{k:"RL",klasse:"REGIONALLIGA SW FRAUEN",start:428893}` erweitert → `ligen.RL.games`.
+  `gaTeam` (ga_parse.js + beide Inline-Kopien): weitere Kürzel groß (SF, TSG, TSV, HSV, SSG, JSG, MTV, SSV, TG, FC, BSC, HV, RL, III), „VfL/VfR/VfB“.

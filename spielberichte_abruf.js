@@ -15,8 +15,11 @@ const MAX_MISS = 30;              // so viele IDs ohne Oberliga-Bericht in Folge
 const SAISON = "2026/2027";
 const KLASSEN = ["OBERLIGA FRAUEN"];
 // Weitere Ligen fürs Scouting: eigene Listen unter data.ligen, damit Oberliga-Tabelle und -Statistik unberührt bleiben.
-// Regionalliga Südwest fehlt bewusst: deren Berichte bei handball360 enthalten nur den Endstand (keine Tore je Spielerin).
-const LIGEN = [{ k: "VL", klasse: "VERBANDSLIGA FRAUEN", start: 399685 }];  // 2627SARVLERWA0105 = 399693
+// Regionalliga Südwest: manche Berichte enthalten nur den Endstand (ohne Spielverlauf) – die werden übersprungen.
+const LIGEN = [
+  { k: "RL", klasse: "REGIONALLIGA SW FRAUEN", start: 428893 },   // 2627RSWRLERWA0103 = 428898
+  { k: "VL", klasse: "VERBANDSLIGA FRAUEN", start: 399685 },      // 2627SARVLERWA0105 = 399693
+];
 // Pokal (Opel Deckert Cup | Pokal Frauen): alle Runden sind als Berichte vorab angelegt, als Block ab POKAL_START.
 // Neue Saison: erste Nummer des Pokal-Blocks hier eintragen (z. B. aus einem Spielbericht-Link auf handball.net).
 const POKAL = { name: "OPEL DECKERT CUP | POKAL FRAUEN", anzeige: "Opel Deckert Cup", start: 687617, maxMiss: 5 };
