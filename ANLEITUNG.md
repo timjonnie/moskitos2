@@ -118,8 +118,14 @@ Nach einem Spieltag also: Spiel in der Analyse erfassen, danach einmal das Team-
 
 ## Spielberichte (automatisch)
 
-- Jeden Montag um 6 Uhr (Winterzeit) holt GitHub die neuen Spielberichte von handball360 und aktualisiert `gegner_daten.json`.
-- Sofort abrufen: GitHub → **Actions → Spielberichte Montag → Run workflow**.
+- **Seit Ende November 2026 sperrt handball360 den Abruf von GitHub** (Verbindungen von GitHubs Servern laufen ins Leere).
+  Deshalb läuft der Abruf auf dem **Windows-Laptop**: Ordner `laptop` im Projekt, **`spielberichte_abrufen.cmd`** doppelklicken
+  (einmalige Einrichtung und automatischer Abruf montags/donnerstags: siehe `laptop/LIESMICH.md`). Die neuen Daten gehen
+  danach zu GitHub, die Website aktualisiert sich von selbst.
+- GitHub versucht es weiterhin montags und donnerstags (Actions → Spielberichte Montag). Solange die Sperre besteht, gibt es
+  dort nur einen gelben Hinweis statt einer Fehler-Mail.
+- Der Abruf ist schonend: Fertig gelesene Spiele werden nicht erneut geladen, nur neue und offene Berichte. Nach einer Änderung an
+  der Auslese (`PARSER_STAND` im Abruf-Skript hochzählen) liest der nächste Lauf einmal alles neu.
 - Verlegte Spiele erscheinen automatisch, sobald ein Endstand vorliegt.
 - Einzelne PDFs können im Team-Board unter **Gegner → „Spielberichte hinzufügen“** hochgeladen werden.
 

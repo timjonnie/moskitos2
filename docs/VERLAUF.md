@@ -589,3 +589,13 @@ alt/ + board.json          Nur für den einmaligen Umzug, danach löschen
   (Werkzeuge, Saison, Saisonverlauf, Termine) bzw. Ich (eigene Auswertung), Mehr-View (Verwaltung, Profilansicht, Einstellungen).
 - Alte Adressen bleiben gültig: `#berichte` → Spiele, `#pokal` → Liga/Pokal, `#auswertung` → Ich (Spielerin) bzw. gewählte Spielerin
   (Trainer, aus „Profilansicht prüfen“).
+
+### 29.11.2026 – Spielberichte-Abruf vom Laptop
+
+- Ursache: handball360 nimmt von GitHub-Runnern keine Verbindung mehr an (`UND_ERR_CONNECT_TIMEOUT`, TCP läuft ins Leere); auch aus der
+  Claude-Cloud-Umgebung bricht die Verbindung ab. Vom privaten Anschluss (Handy) geht es. Vermutlich eine Sperre von Rechenzentrums-Adressen,
+  ausgelöst durch die vielen Abrufe (jeder Lauf lud alle 300–600 Berichte der Saison neu; dazu viele Handstarts am 23.–29.11.).
+  Die „grünen“ Läufe am 29.11. 07:30/08:13 UTC hatten ebenfalls 0 Berichte (altes Skript meldete das nicht). Letzte echte Daten: 16.11.
+- Keine Umgehung der Sperre (kein Proxy o. Ä.). Stattdessen: Abruf auf dem Windows-Laptop (`laptop/spielberichte_abrufen.cmd`,
+  optional Aufgabenplanung Mo/Do 20:00 mit „StartWhenAvailable“), schonender Abruf (fertige Spiele überspringen, `PARSER_STAND`),
+  GitHub-Lauf bei Sperre nur noch Warnung. Ob die Sperre irgendwann aufgehoben wird, ist offen.
