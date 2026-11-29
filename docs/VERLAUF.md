@@ -630,3 +630,6 @@ alt/ + board.json          Nur für den einmaligen Umzug, danach löschen
 - 4.45 / Trainertool 1.12: Werkzeuge neu aufgeteilt. Kachel **Spiel-Orga** (oben links) öffnet das Trainertool mit `?bereich=orga`
   (unten nur Kader · ZN/Sek · SR-Kosten), **Training** (unten rechts) mit `?bereich=training` (Übungen · Training). Kachel „Kader“
   entfällt (steckt in Spiel-Orga). Gemerkter Reiter je Bereich; ein Reiter des anderen Bereichs wechselt die Adresse. Zurück-Leiste → `../#team`.
+- 4.46: Kachel **Spieltag-Mappe** (unten links) mit Abschnitten Spiel & Anfahrt, Gegner kompakt, Kader (nur Dabei/Offen), Orga; Export
+  Trainerstab/Mannschaft. Kader-Logik als `kaderStatus` gemeinsam mit „Rückmeldungen“ (keine Doppelung), „Das fällt auf“ über `MKOpp.facts`.
+  Trainerdaten laden zusätzlich `t_staff` und `t_refs`. Banner „Spielberichte fehlen“ jetzt oben in allen Bereichen, auch für Scouts.
