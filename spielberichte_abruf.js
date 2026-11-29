@@ -77,7 +77,8 @@ async function holen(id) {
       else if (NETZ.kein++ < 3) console.log(`Diagnose ${id}: HTTP ${r.status}, ${r.headers && r.headers.get ? r.headers.get("content-type") : "?"}, ${buf.length} Bytes: ${new TextDecoder().decode(buf.slice(0, 160)).replace(/\s+/g, " ")}`);
       return buf;
     } catch (e) {
-      if (v === 2) { if (NETZ.fehler++ < 3) console.log(`Diagnose ${id}: keine Antwort – ${e.name}: ${e.message}${e.cause ? " (" + (e.cause.code || e.cause.message) + ")" : ""}`); throw e; }
+      if (v === 2) { if (NETZ.ok === 0 && NETZ.fehler >= 4) NETZ.abbruch = true;   // 5 Anfragen in Folge ohne jede Verbindung → abbrechen
+        if (NETZ.fehler++ < 3) console.log(`Diagnose ${id}: keine Antwort – ${e.name}: ${e.message}${e.cause ? " (" + (e.cause.code || e.cause.message) + ")" : ""}`); throw e; }
       await sleep(2000);
     }
   }
@@ -85,7 +86,7 @@ async function holen(id) {
 
 async function pokalAbruf() {
   const out = []; let miss = 0;
-  for (let id = POKAL.start; miss < POKAL.maxMiss; id++) {
+  for (let id = POKAL.start; miss < POKAL.maxMiss && !NETZ.abbruch; id++) {
     let buf;
     try { buf = await holen(id); }
     catch (e) { miss++; continue; }
@@ -108,7 +109,7 @@ async function pokalAbruf() {
   const byNr = new Map(data.games.map(g => [String(g.nr || g.id), g]));
   const fixtures = [], ligaFixtures = [];
   let miss = 0, neu = 0, upd = 0, offen = 0;
-  for (let id = START_ID; miss < MAX_MISS; id++) {
+  for (let id = START_ID; miss < MAX_MISS && !NETZ.abbruch; id++) {
     let buf;
     try { buf = await holen(id); } catch (e) { miss++; continue; }
     await sleep(300);

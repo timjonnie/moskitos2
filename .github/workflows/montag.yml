@@ -5,6 +5,7 @@ on:
     # Darum krumme Minuten und ein zweiter Versuch; ohne neue Berichte entsteht kein Commit.
     - cron: "23 5 * * 1"    # Montag 06:23 MEZ / 07:23 MESZ
     - cron: "47 13 * * 1"   # Montag 14:47 MEZ / 15:47 MESZ (Nachzügler, falls der erste Lauf ausfällt)
+    - cron: "17 6 * * 4"    # Donnerstag 07:17 MEZ – weiterer Versuch, falls handball360 am Montag nicht erreichbar war
   workflow_dispatch: {}    # zusätzlich per Knopfdruck startbar
 permissions:
   contents: write
