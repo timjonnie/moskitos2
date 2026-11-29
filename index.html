@@ -79,6 +79,13 @@ li.pk-own{ background:var(--accent-soft); margin:0 -8px; padding-left:8px; paddi
 .br-g[open]>summary .br-s b{ color:var(--accent); } .br-det{ padding:4px 0 12px; } .br-t td:first-child{ color:var(--muted); }
 .br-h3{ font:600 13px var(--font-display); text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin:14px 0 4px; }
 .br-gd{ color:#15803d; } .br-bd{ color:var(--accent); } .br-t td .sub{ font-size:12px; }
+.sc-pl{ font:inherit; text-align:left; background:none; border:0; padding:0; color:inherit; cursor:pointer; } table.mkst td>button.sc-pl:only-child,table.mkst td>button.sc-pl{ border:0!important; background:none!important; min-height:0!important; min-width:0!important; padding:0!important; } .sc-pl b{ color:var(--ink); font-size:15px; } .sc-pl .sub{ font-size:12.5px; font-weight:400; } .sc-pl:hover b{ color:var(--accent); }
+.sc-own{ display:inline-block; font-size:11px; font-weight:700; padding:1px 7px; border-radius:999px; background:var(--accent); color:#fff; vertical-align:1px; } .sc-w{ color:var(--accent); }
+.sc-tr{ font-size:12px; color:var(--muted); } .sc-tr.up{ color:var(--good); } .sc-tr.dn{ color:var(--bad); }
+.sc-search{ display:flex; flex-direction:column; gap:4px; margin-top:12px; font-size:13px; color:var(--muted); } .sc-search input{ font:inherit; font-size:15px; padding:9px 11px; border:1px solid var(--line); border-radius:9px; background:var(--panel); color:var(--ink); }
+.sc-lab{ display:inline-flex; flex-direction:column; gap:4px; font-size:13px; color:var(--muted); } .sc-lab select{ font:inherit; font-size:15px; padding:8px 10px; border:1px solid var(--line); border-radius:9px; background:var(--panel); color:var(--ink); }
+.sc-star{ display:flex; flex-direction:column; gap:4px; padding:12px 14px; border-radius:12px; background:var(--accent-soft,rgba(194,65,12,.08)); margin-bottom:10px; } .sc-big{ font-size:24px; }
+.sc-acts{ display:flex; flex-wrap:wrap; gap:8px; align-items:flex-end; } .sc-note{ display:flex; flex-direction:column; gap:6px; margin-top:8px; } .sc-note textarea{ font:inherit; font-size:15px; padding:9px 11px; border:1px solid var(--line); border-radius:9px; background:var(--panel); color:var(--ink); min-height:64px; }
 .br-sc{ display:grid; grid-template-columns:1fr 1fr; gap:14px; } .br-sh{ font-weight:600; font-size:14px; } .br-sc .list li{ font-size:13.5px; }
 .br-g.pk-own{ margin:0 -8px; padding:0 8px; }
 .lg-own{ color:var(--accent); font-weight:600; }
@@ -435,13 +442,17 @@ html{ -webkit-text-size-adjust:100%; text-size-adjust:100%; touch-action:manipul
       <a class="more" href="#" id="lvBack" style="margin:0 0 12px">← Zurück zum Team-Board</a>
       <div id="lvRoot"></div>
     </div>
+    <div id="scoutView" hidden>
+      <a class="more" href="#" id="scBack" style="margin:0 0 12px">← Zurück zum Team-Board</a>
+      <div id="scRoot"></div>
+    </div>
     <div id="gegnerView" hidden>
       <a class="more" href="#" id="gvBack" style="margin:0 0 12px">← Zurück zum Team-Board</a>
       <div id="gaRoot"></div>
     </div>
   </div>
 </main>
-<footer class="wrap">Team-Board · Version 4.33 · letzte Aktualisierung 29.11.2026</footer>
+<footer class="wrap">Team-Board · Version 4.34 · letzte Aktualisierung 29.11.2026</footer>
 
 <script>
 window.MKFB=(function(){
@@ -1144,7 +1155,7 @@ window.MKOpp={
 "use strict";
 var OWN="Moskitos 2", ITER=310000;
 var MODS={analyse:{file:"analyse/index.html",re:/window\.__MOSKITO_LOCKED__=(\{[\s\S]*?\});/},training:{file:"training/index.html",re:/window\.__MK2T_LOCKED__=(\{[\s\S]*?\});/}};
-var ROLES={admin:"Admin",trainer:"Trainer",spielerin:"Spielerin"};
+var ROLES={admin:"Admin",trainer:"Trainer",spielerin:"Spielerin",scout:"Scout"};
 var STATUS={x:["Dabei","st-x"],"?":["Offen","st-q"],o:["Absage","st-o"],"-":["Nicht nominiert","st-n"]};
 var $=function(id){return document.getElementById(id)};
 var TE=new TextEncoder(),TD=new TextDecoder();
@@ -1330,10 +1341,14 @@ async function showDash(){
   $("adminBody").innerHTML='<p class="sub">Zugänge, Rollen, Namensabgleich und Spielerinnenprofile.</p><button class="btn primary" id="adminOpen" type="button">Verwaltung öffnen</button>';$("adminOpen").onclick=openAdmin;
   $("login").hidden=true;$("setup").hidden=true;$("dash").hidden=false;$("who").hidden=false;
   $("whoName").textContent=SES.u+(SES.role?" · "+(ROLES[SES.role]||SES.role):"");
+  if(SES.role==="scout"){$("scBack").hidden=true;$("adminBox").hidden=true;$("quick").innerHTML="";
+    PUB=await fetch("gegner_daten.json",{cache:"no-cache"}).then(function(r){return r.ok?r.json():null}).catch(function(){return null});
+    if(location.hash!=="#scouting")location.replace("#scouting");else route();return}
+  $("scBack").hidden=false;
   $("tilesWrap").hidden=false;$("tTraining").hidden=!isCoach();$("tAnalyse").hidden=!isCoach();$("tMine").hidden=!(SES.role==="spielerin");
   $("lastLink").hidden=!isCoach();$("adminBox").hidden=!isAdmin();
   var q="";
-  if(isCoach()){q+='<a class="qbtn" href="analyse/#erfassung"><span class="dot"></span>Spiel erfassen</a><a class="qbtn" href="training/"><span class="dot"></span>Kader fürs nächste Spiel</a><a class="qbtn" href="#gegner" id="qBericht"><span class="dot"></span>Bericht</a><a class="qbtn" href="#liga"><span class="dot"></span>Ligastatistik</a><a class="qbtn" href="#berichte"><span class="dot"></span>Spielberichte</a>';
+  if(isCoach()){q+='<a class="qbtn" href="analyse/#erfassung"><span class="dot"></span>Spiel erfassen</a><a class="qbtn" href="training/"><span class="dot"></span>Kader fürs nächste Spiel</a><a class="qbtn" href="#gegner" id="qBericht"><span class="dot"></span>Bericht</a><a class="qbtn" href="#liga"><span class="dot"></span>Ligastatistik</a><a class="qbtn" href="#berichte"><span class="dot"></span>Spielberichte</a><a class="qbtn" href="#scouting"><span class="dot"></span>Scouting</a>';
     q+=isAdmin()?'<button class="qbtn" type="button" id="qAdmin"><span class="dot"></span>Zugänge verwalten</button>':""}
   $("quick").innerHTML=q;if($("qBericht"))$("qBericht").onclick=function(){if(window.MKOpp&&MKOpp.select)MKOpp.select("Moskitos 2")};["tGegner","nextLink"].forEach(function(id){if($(id))$(id).onclick=function(){if(window.MKOpp&&MKOpp.select)MKOpp.select(null)}});if($("qAdmin"))$("qAdmin").onclick=function(){$("adminBox").scrollIntoView({behavior:"smooth"});openAdmin()};
   PUB=await fetch("gegner_daten.json",{cache:"no-cache"}).then(function(r){return r.ok?r.json():null}).catch(function(){return null});
@@ -2405,6 +2420,197 @@ async function runSetup(ev){
   }catch(e){step("Abgebrochen: "+(e.code?fbErr(e):(e.message||e)));btn.disabled=false}
 }
 
+/* ---------- Scouting-Tool (#scouting) – Rolle „scout“ sieht nur dieses Tool, Trainer/Admin zusätzlich, Spielerinnen nie ----------
+   Daten: Ligaspiele aus gegner_daten.json (+ beim Trainerstab hochgeladene Berichte) + von Scouts hochgeladene Berichte (Firestore sc_berichte).
+   Scout-Daten (Beobachtung, Status, Torhüterin, Notizen) in sc_spieler/{id}. Liga je Spiel: g.liga (RL/OL/VL), Standard OL. */
+var SC_LIGEN=[{k:"RL",name:"Regionalliga Südwest",f:1.25},{k:"OL",name:"Oberliga Saar",f:1},{k:"VL",name:"Verbandsliga Saar",f:0.75}];
+var SC_MIN=4,SC_OWN=/MARPINGEN|ALSWEILER|MOSKITOS/i;
+var SCV={tab:"top",liga:"",q:"",profile:null,week:"",loaded:false};
+var SCD={ber:[],sp:{},sub:false};
+function scIsScout(){return SES&&SES.role==="scout"}
+function scCan(){return isCoach()||scIsScout()}
+function scLiga(k){return SC_LIGEN.filter(function(l){return l.k===k})[0]||SC_LIGEN[1]}
+function scOwn(team){return team===OWN||SC_OWN.test(team||"")}
+function scOwnLabel(team){if(!scOwn(team))return "";var t=String(team).toUpperCase();return team===OWN||/(II|2)\s*$/.test(t)?"Moskitos 2":/(III|3)\s*$/.test(t)?"Moskitos 3":"Moskitos 1"}
+function scKey(liga,team,name){return liga+"|"+team+"|"+String(name||"").toLowerCase().replace(/\s+/g," ").trim()}
+function scDocId(k){return String(k).replace(/[^A-Za-z0-9_\-.]/g,"_").slice(0,700)}
+// alle Ligaspiele mit Liga-Kennung (Pokal zählt nicht)
+function scGames(){var map={};
+  ((PUB&&PUB.games)||[]).forEach(function(g){if(g.score&&g.events&&g.comp!=="Pokal")map[String(g.nr||g.id)]=Object.assign({liga:g.liga||"OL"},g)});
+  SCD.ber.forEach(function(g){if(g&&g.score&&g.events&&g.comp!=="Pokal"){var k=String(g.nr||g.id);if(!map[k])map[k]=Object.assign({liga:g.liga||"OL"},g)}});
+  return Object.keys(map).map(function(k){return map[k]}).sort(function(a,b){return a.date.localeCompare(b.date)})}
+// Kennzahlen aller Spielerinnen; bis = nur Spiele vor diesem Datum (für Wochenvergleich)
+function scCompute(bis){var all=scGames().filter(function(g){return !bis||g.date<bis}),P={},rank={};
+  SC_LIGEN.forEach(function(l){var gs=all.filter(function(g){return g.liga===l.k});if(!gs.length)return;var rows=lgAgg(lgEntries(gs,"all")),n=rows.length;
+    rank[l.k]={n:n,r:{}};rows.forEach(function(x,i){rank[l.k].r[x.team]=i+1})});
+  function oppF(liga,team){var R=rank[liga];if(!R||!R.r[team]||R.n<2)return 1;return 1.2-0.4*(R.r[team]-1)/(R.n-1)}
+  all.forEach(function(g){var tg={home:g.score[0],away:g.score[1]};["home","away"].forEach(function(sd){var od=sd==="home"?"away":"home",team=g[sd],opp=g[od],ro=(g.roster||{})[sd]||{},by={};
+    function pl(nr){var nm=ro[nr]||("Nr. "+nr),k=scKey(g.liga,team,nm);if(by[k])return by[k];var p=P[k]||(P[k]={key:k,name:nm,team:team,liga:g.liga,nrs:{},G:[]});p.nrs[nr]=1;
+      var e={date:g.date,st:g.st,opp:opp,home:sd==="home",oppF:oppF(g.liga,opp),oppTop:rank[g.liga]&&rank[g.liga].r[opp]?rank[g.liga].r[opp]<=Math.ceil(rank[g.liga].n/2):null,
+        res:g.score[sd==="home"?0:1]-g.score[sd==="home"?1:0],score:g.score[sd==="home"?0:1]+":"+g.score[sd==="home"?1:0],tg:tg[sd],ga:tg[od],t:0,pg:0,pa:0,two:0,warn:0,disq:0,h1:0,h2:0,late:0,close:Math.abs(g.score[0]-g.score[1])<=3,id:g.id};
+      p.G.push(e);by[k]=e;return e}
+    Object.keys(ro).forEach(pl);
+    g.events.forEach(function(ev){if(ev.side!==sd||ev.nr==null)return;var e=pl(ev.nr);
+      if(GOAL[ev.type]){e.t++;if(ev.s<1800)e.h1++;else e.h2++;if(ev.s>=3000)e.late++}
+      if(ev.type==="pen_goal"){e.pg++;e.pa++}else if(ev.type==="pen_miss")e.pa++;else if(ev.type==="two_min")e.two++;else if(ev.type==="warning")e.warn++;else if(ev.type==="disq")e.disq++})})});
+  var L=Object.keys(P).map(function(k){var p=P[k],G=p.G,n=G.length,f=scLiga(p.liga).f;function s(x){return G.reduce(function(a,e){return a+e[x]},0)}
+    p.sp=n;p.t=s("t");p.pg=s("pg");p.pa=s("pa");p.two=s("two");p.warn=s("warn");p.disq=s("disq");p.tg=s("tg");p.ga=s("ga");
+    p.tpg=n?p.t/n:0;p.adj=n?G.reduce(function(a,e){return a+e.t*e.oppF},0)/n:0;p.share=p.tg?p.t/p.tg:0;
+    var m=p.tpg,sd=n>1?Math.sqrt(G.reduce(function(a,e){return a+(e.t-m)*(e.t-m)},0)/n):0;p.cv=m>0?sd/m:1;
+    var l3=G.slice(-3);p.form=l3.length?l3.reduce(function(a,e){return a+e.t*e.oppF},0)/l3.length:0;p.trend=p.form-p.adj;
+    p.score=Math.max(0,p.adj*f*Math.min(1.3,Math.max(0.9,0.9+p.share))*(1.1-0.2*Math.min(1,p.cv))-0.15*(n?p.two/n:0)-0.5*(n?p.disq/n:0));
+    p.ranked=n>=SC_MIN&&p.t>0;p.own=scOwn(p.team);p.nr=Object.keys(p.nrs).join("/");return p});
+  var rk=function(list){list.sort(function(a,b){return b.score-a.score||b.t-a.t});list.forEach(function(p,i){p._r=i+1});return list};
+  var top=rk(L.filter(function(p){return p.ranked}));top.forEach(function(p){p.rG=p._r});
+  SC_LIGEN.forEach(function(l){rk(top.filter(function(p){return p.liga===l.k})).forEach(function(p){p.rL=p._r})});
+  return {all:L,top:top,games:all,rank:rank}}
+function scExpBtns(lbl){var sh=!!(navigator.canShare&&navigator.share);return '<div class="lg-exp" style="border:0;padding-top:0;margin-top:10px">'+(sh?'<button class="btn small primary" type="button" data-scx="share">Teilen …</button>':'')+'<button class="btn small'+(sh?'':' primary')+'" type="button" data-scx="pdf">'+lbl+'</button><button class="btn small" type="button" data-scx="png">Als Bild (PNG)</button></div>'}
+function scMeta(k){return SCD.sp[scDocId(k)]||{}}
+function scFmt(x,d){return (Math.round(x*Math.pow(10,d==null?1:d))/Math.pow(10,d==null?1:d)).toFixed(d==null?1:d).replace(".",",")}
+function scTrend(p){var t=p.trend;return Math.abs(t)<0.3?'<span class="sc-tr">→</span>':t>0?'<span class="sc-tr up">▲</span>':'<span class="sc-tr dn">▼</span>'}
+function scName(p){var m=scMeta(p.key);return '<button class="sc-pl" type="button" data-scp="'+esc(p.key)+'"><b>'+esc(p.name)+'</b>'+(p.own?' <span class="sc-own">'+scOwnLabel(p.team)+'</span>':'')+(m.watch?' <span class="sc-w" title="Beobachtungsliste">★</span>':'')+'<br><span class="sub">'+esc(shortName(p.team))+' · '+scLiga(p.liga).k+'</span></button>'}
+function scTable(list,showLiga){if(!list.length)return '<p class="sub">Noch keine Spielerinnen mit mindestens '+SC_MIN+' Spielen.</p>';
+  return '<table class="lgt sc-t"><tr><th class="n">#</th><th>Spielerin</th><th class="n">Sp</th><th class="n">Tore</th><th class="n">T/Sp</th><th class="n">7m</th><th class="n">Anteil</th><th class="n">Form</th><th class="n">Score</th></tr>'+
+    list.map(function(p,i){return '<tr class="'+(p.own?"own":"")+'"><td class="n">'+(i+1)+'</td><td>'+scName(p)+'</td><td class="n">'+p.sp+'</td><td class="n">'+p.t+'</td><td class="n">'+scFmt(p.tpg)+'</td><td class="n">'+(p.pa?p.pg+"/"+p.pa:"–")+'</td><td class="n">'+Math.round(p.share*100)+' %</td><td class="n">'+scFmt(p.form)+' '+scTrend(p)+'</td><td class="n"><b>'+scFmt(p.score,2)+'</b></td></tr>'}).join("")+'</table>'}
+// Wochen (Mo–So) mit Spielen
+function scWeek(d){var x=new Date(d+"T12:00:00"),w=(x.getDay()+6)%7;x.setDate(x.getDate()-w);return x.toISOString().slice(0,10)}
+function scWeekEnd(m){var x=new Date(m+"T12:00:00");x.setDate(x.getDate()+7);return x.toISOString().slice(0,10)}
+function scWeekly(week){var C=scCompute(),B=scCompute(week),end=scWeekEnd(week),out={week:week,end:end,lig:[],up:[],neu:[],out:[]};
+  var wg=C.games.filter(function(g){return g.date>=week&&g.date<end});
+  SC_LIGEN.forEach(function(l){var gs=wg.filter(function(g){return g.liga===l.k});if(!gs.length)return;var ids={};gs.forEach(function(g){ids[g.id]=1});
+    var perf=C.all.map(function(p){var e=p.G.filter(function(x){return ids[x.id]});if(!e.length)return null;var t=e.reduce(function(a,x){return a+x.t},0),w=e.reduce(function(a,x){return a+x.t*x.oppF},0);return {p:p,t:t,w:w,pg:e.reduce(function(a,x){return a+x.pg},0),e:e}}).filter(function(x){return x&&x.t>0}).sort(function(a,b){return b.w-a.w||b.t-a.t});
+    out.lig.push({l:l,games:gs,perf:perf.slice(0,5)})});
+  var before={};B.top.slice(0,50).forEach(function(p){before[p.key]=p.rG});var after={};C.top.slice(0,50).forEach(function(p){after[p.key]=p.rG});
+  C.top.slice(0,50).forEach(function(p){if(before[p.key]==null)out.neu.push(p);else if(before[p.key]-p.rG>=3)out.up.push({p:p,d:before[p.key]-p.rG})});
+  B.top.slice(0,50).forEach(function(p){if(after[p.key]==null)out.out.push(p)});out.up.sort(function(a,b){return b.d-a.d});
+  out.form=C.top.filter(function(p){return p.trend>=1}).sort(function(a,b){return b.trend-a.trend}).slice(0,5);return out}
+function scWeeklyHtml(W){var h='';
+  W.lig.forEach(function(x){var b=x.perf[0];h+='<section class="panel lg-sec"><h2>'+esc(x.l.name)+' – '+x.games.length+' Spiel'+(x.games.length===1?'':'e')+'</h2>'+
+    (b?'<div class="sc-star"><span class="eyebrow">Spielerin der Woche</span><div>'+scName(b.p)+'</div><b class="sc-big">'+b.t+' Tore</b><span class="sub">'+b.e.map(function(e){return (e.home?"gegen ":"bei ")+esc(shortName(e.opp))+" "+e.score}).join(", ")+'</span></div>':'')+
+    (x.perf.length?'<h3>Torschützinnen der Woche</h3><ul class="list">'+x.perf.map(function(r){return '<li><span>'+esc(r.p.name)+' <span class="sub">'+esc(shortName(r.p.team))+'</span></span><b>'+r.t+(r.pg?' <span class="sub">('+r.pg+'×7m)</span>':'')+'</b></li>'}).join("")+'</ul>':'<p class="sub">Keine Tore erfasst.</p>')+'</section>'});
+  function li(p,extra){return '<li><span>'+esc(p.name)+' <span class="sub">'+esc(shortName(p.team))+' · '+scLiga(p.liga).k+'</span></span><b>'+extra+'</b></li>'}
+  h+='<section class="panel lg-sec"><h2>Top 50 – Bewegung</h2>'+
+    '<h3>Aufsteigerinnen</h3>'+(W.up.length?'<ul class="list">'+W.up.slice(0,8).map(function(u){return li(u.p,'▲ '+u.d+' · jetzt '+u.p.rG+'.')}).join("")+'</ul>':'<p class="sub">Keine größeren Sprünge.</p>')+
+    '<h3>Neu in den Top 50</h3>'+(W.neu.length?'<ul class="list">'+W.neu.map(function(p){return li(p,p.rG+'.')}).join("")+'</ul>':'<p class="sub">Keine.</p>')+
+    '<h3>Aus den Top 50 gefallen</h3>'+(W.out.length?'<ul class="list">'+W.out.map(function(p){return li(p,'–')}).join("")+'</ul>':'<p class="sub">Keine.</p>')+
+    '<h3>Formstärkste</h3>'+(W.form.length?'<ul class="list">'+W.form.map(function(p){return li(p,'Form '+scFmt(p.form)+' (Ø '+scFmt(p.adj)+')')}).join("")+'</ul>':'<p class="sub">Keine.</p>')+'</section>';
+  return h}
+// Profil
+function scSpark(p){var G=p.G;if(!G.length)return "";var W=640,H=150,L=28,mx=Math.max(4,Math.max.apply(null,G.map(function(e){return e.t}))),bw=(W-L-10)/G.length,ac=cssv("--accent"),mu=cssv("--muted"),ln=cssv("--line"),sv="";
+  for(var v=0;v<=mx;v+=Math.max(1,Math.ceil(mx/4))){var y=H-22-(v/mx)*(H-34);sv+='<line x1="'+L+'" x2="'+(W-6)+'" y1="'+y+'" y2="'+y+'" stroke="'+ln+'"/><text x="'+(L-4)+'" y="'+(y+4)+'" font-size="12" text-anchor="end" fill="'+mu+'">'+v+'</text>'}
+  G.forEach(function(e,i){var x=L+i*bw+bw*0.15,h=(e.t/mx)*(H-34),y=H-22-h;sv+='<rect x="'+x+'" y="'+y+'" width="'+(bw*0.7)+'" height="'+Math.max(h,0.5)+'" rx="2" fill="'+(e.res>0?ac:mu)+'"><title>'+dd(e.date)+' '+esc(e.opp)+': '+e.t+'</title></rect>';
+    if(G.length<=16)sv+='<text x="'+(x+bw*0.35)+'" y="'+(H-6)+'" font-size="11" text-anchor="middle" fill="'+mu+'">'+(e.st||(i+1))+'</text>'});
+  var ya=H-22-(p.adj/mx)*(H-34);sv+='<line x1="'+L+'" x2="'+(W-6)+'" y1="'+ya+'" y2="'+ya+'" stroke="'+cssv("--ink")+'" stroke-dasharray="4 4"/>';
+  return '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Tore je Spiel">'+sv+'</svg><p class="sub" style="margin:2px 0 0">Tore je Spiel (orange = Sieg) · gestrichelt: gegnerbereinigter Schnitt</p>'}
+function scProfileHtml(p,C){var m=scMeta(p.key),G=p.G,n=G.length||1;function s(f){return G.reduce(function(a,e){return a+f(e)},0)}
+  var hm=G.filter(function(e){return e.home}),aw=G.filter(function(e){return !e.home}),top=G.filter(function(e){return e.oppTop===true}),bot=G.filter(function(e){return e.oppTop===false});
+  function tps(L){return L.length?scFmt(L.reduce(function(a,e){return a+e.t},0)/L.length)+' <span class="sub">('+L.length+' Sp.)</span>':'–'}
+  var h='<div class="panel"><a class="more" href="#" data-scback>← Zurück zur Liste</a><h1 class="lg-h1" style="margin-top:6px">'+esc(p.name)+'</h1><p class="sub">'+esc(p.team)+' · '+scLiga(p.liga).name+' (Faktor '+scFmt(scLiga(p.liga).f,2)+') · Nr. '+esc(p.nr)+(p.own?' · <span class="sc-own">'+scOwnLabel(p.team)+'</span>':'')+'</p>'+
+    '<div class="facts"><div class="fact"><b>'+scFmt(p.score,2)+'</b><span>Scout-Score</span></div><div class="fact"><b>'+(p.rG?p.rG+'.':'–')+'</b><span>Rang gesamt</span></div><div class="fact"><b>'+(p.rL?p.rL+'.':'–')+'</b><span>Rang '+scLiga(p.liga).k+'</span></div></div>'+
+    (p.ranked?'':'<p class="sub">Noch nicht in der Rangliste (mind. '+SC_MIN+' Spiele und ein Tor).</p>')+'</div>'+
+    '<section class="panel lg-sec"><h2>Leistung</h2><div class="liga">'+[["Spiele",p.sp,""],["Tore",p.t,scFmt(p.tpg)+" je Spiel"],["Gegnerbereinigt",scFmt(p.adj),"Tore je Spiel, gewichtet nach Tabellenplatz des Gegners"],
+      ["Feldtore",p.t-p.pg,""],["7m",p.pa?p.pg+"/"+p.pa:"–",p.pa?Math.round(p.pg/p.pa*100)+" %":""],["Anteil an Teamtoren",Math.round(p.share*100)+" %",p.t+" von "+p.tg],
+      ["Form (letzte 3)",scFmt(p.form),p.trend>=0.3?"über dem Schnitt":p.trend<=-0.3?"unter dem Schnitt":"im Schnitt"],["Konstanz",p.cv<0.4?"hoch":p.cv<0.8?"mittel":"schwankend","Streuung "+scFmt(p.cv,2)],
+      ["Disziplin",p.two+" × 2 Min.",(p.warn?p.warn+" Verwarnung"+(p.warn>1?"en":"")+", ":"")+(p.disq?p.disq+" Disq.":"keine Disqualifikation")]].map(function(r){return '<div class="lg-it"><div class="lg-l">'+r[0]+'</div><div class="lg-v">'+r[1]+'</div><div class="lg-d">'+r[2]+'</div></div>'}).join("")+'</div></section>'+
+    '<section class="panel lg-sec"><h2>Formkurve</h2>'+scSpark(p)+'</section>'+
+    '<section class="panel lg-sec"><h2>Profil</h2><table class="lgt"><tr><th></th><th class="n">Tore je Spiel</th></tr>'+
+      '<tr><td>Heim</td><td class="n">'+tps(hm)+'</td></tr><tr><td>Auswärts</td><td class="n">'+tps(aw)+'</td></tr><tr><td>gegen obere Tabellenhälfte</td><td class="n">'+tps(top)+'</td></tr><tr><td>gegen untere Tabellenhälfte</td><td class="n">'+tps(bot)+'</td></tr>'+
+      '<tr><td>1. Halbzeit / 2. Halbzeit</td><td class="n">'+scFmt(s(function(e){return e.h1})/n)+' / '+scFmt(s(function(e){return e.h2})/n)+'</td></tr><tr><td>Schlussphase (51.–60.) in engen Spielen</td><td class="n">'+s(function(e){return e.close?e.late:0})+' Tore</td></tr></table></section>'+
+    '<section class="panel lg-sec"><h2>Spiele</h2><table class="lgt"><tr><th>Datum</th><th>Gegner</th><th class="n">Erg.</th><th class="n">Tore</th><th class="n">7m</th><th class="n">2 Min.</th></tr>'+
+      G.slice().reverse().map(function(e){var R=C.rank[p.liga],pl=R&&R.r[e.opp];return '<tr><td>'+dd(e.date)+'</td><td>'+(e.home?"":"@ ")+esc(shortName(e.opp))+(pl?' <span class="sub">('+pl+'.)</span>':'')+'</td><td class="n">'+e.score+'</td><td class="n"><b>'+e.t+'</b></td><td class="n">'+(e.pa?e.pg+"/"+e.pa:"–")+'</td><td class="n">'+(e.two||"–")+'</td></tr>'}).join("")+'</table></section>'+
+    '<section class="panel lg-sec"><h2>Scouting</h2><div class="sc-acts"><button class="btn small'+(m.watch?' primary':'')+'" type="button" data-scset="watch">'+(m.watch?'★ Auf der Beobachtungsliste':'☆ Beobachten')+'</button>'+
+      '<label class="sc-lab">Status <select data-scstat>'+["","beobachten","gesichtet","interessant","kontaktiert","kein Interesse"].map(function(s){return '<option value="'+s+'"'+((m.status||"")===s?" selected":"")+'>'+(s||"–")+'</option>'}).join("")+'</select></label>'+
+      '<button class="btn small'+(m.tw?' primary':'')+'" type="button" data-scset="tw">'+(m.tw?'✓ Torhüterin':'Als Torhüterin markieren')+'</button></div>'+
+      '<h3>Notizen</h3>'+((m.notes||[]).length?'<ul class="list">'+m.notes.slice().reverse().map(function(x){return '<li><span>'+esc(x.t)+'<br><span class="sub">'+esc(x.by||"")+' · '+esc(x.d||"")+'</span></span></li>'}).join("")+'</ul>':'<p class="sub">Noch keine Notizen.</p>')+
+      '<div class="sc-note"><textarea data-scnote rows="2" placeholder="z. B. live gesehen am …, stark im 1:1, Linkshänderin"></textarea><button class="btn small primary" type="button" data-scaddnote>Notiz speichern</button></div>'+
+      scExpBtns('Profil als PDF')+'</section>';
+  return h}
+// Torhüterinnen (markiert): Gegentore des Teams in ihren Spielen
+function scGoalies(C){var L=C.all.filter(function(p){return scMeta(p.key).tw}).map(function(p){var n=p.G.length||1;return {p:p,ga:p.G.reduce(function(a,e){return a+e.ga},0)/n,w:p.G.filter(function(e){return e.res>0}).length}}).sort(function(a,b){return a.ga-b.ga});
+  return '<p class="sub">Die Spielberichte enthalten keine Paraden. Torhüterinnen erscheinen hier, sobald sie im Profil als „Torhüterin“ markiert sind. Gegentore des Teams in ihren Spielen sind nur ein grober Anhaltspunkt.</p>'+
+    (L.length?'<table class="lgt"><tr><th>Torhüterin</th><th class="n">Sp</th><th class="n">Gegentore Team / Spiel</th><th class="n">Siege</th></tr>'+L.map(function(x){return '<tr class="'+(x.p.own?"own":"")+'"><td>'+scName(x.p)+'</td><td class="n">'+x.p.sp+'</td><td class="n">'+scFmt(x.ga)+'</td><td class="n">'+x.w+'</td></tr>'}).join("")+'</table>':'<p class="sub">Noch keine Torhüterin markiert.</p>')}
+function scWatch(C){var L=C.all.filter(function(p){return scMeta(p.key).watch}).sort(function(a,b){return b.score-a.score});
+  return L.length?'<table class="lgt"><tr><th>Spielerin</th><th>Status</th><th class="n">Sp</th><th class="n">T/Sp</th><th class="n">Form</th><th class="n">Score</th><th class="n">Rang</th></tr>'+L.map(function(p){var m=scMeta(p.key);return '<tr class="'+(p.own?"own":"")+'"><td>'+scName(p)+'</td><td>'+esc(m.status||"–")+'</td><td class="n">'+p.sp+'</td><td class="n">'+scFmt(p.tpg)+'</td><td class="n">'+scFmt(p.form)+' '+scTrend(p)+'</td><td class="n">'+scFmt(p.score,2)+'</td><td class="n">'+(p.rG||"–")+'</td></tr>'}).join("")+'</table>':'<p class="sub">Noch niemand auf der Beobachtungsliste. Im Profil auf „Beobachten“ tippen.</p>'}
+function scWeeks(C){var W={};C.games.forEach(function(g){W[scWeek(g.date)]=1});return Object.keys(W).sort().reverse()}
+function renderScouting(){var root=$("scRoot");if(!root)return;if(!scCan()){root.innerHTML='<div class="panel"><p class="sub">Kein Zugriff.</p></div>';return}
+  scSubscribe();var C=scCompute();
+  if(SCV.profile){var p=C.all.filter(function(x){return x.key===SCV.profile})[0];if(p){root.innerHTML=scProfileHtml(p,C);return}SCV.profile=null}
+  var cnt={};C.games.forEach(function(g){cnt[g.liga]=(cnt[g.liga]||0)+1});
+  var TABS=[["top","Top 50 gesamt"],["liga","Top 25 je Liga"],["week","Wochenbericht"],["watch","Beobachtungsliste"],["tw","Torhüterinnen"],["up","Berichte hochladen"],["calc","So wird gerechnet"]];
+  var h='<div class="panel"><h1 class="lg-h1">Scouting</h1><p class="sub">'+SC_LIGEN.map(function(l){return l.name+': '+(cnt[l.k]||0)+' Spiele'}).join(" · ")+' · Stand '+esc((PUB&&PUB.updated)||"–")+'</p>'+
+    '<div class="lg-tabs" role="tablist">'+TABS.map(function(t){return '<button type="button" role="tab" data-sctab="'+t[0]+'" aria-selected="'+(SCV.tab===t[0])+'">'+t[1]+'</button>'}).join("")+'</div>'+
+    '<label class="sc-search">Suche <input type="search" data-scq value="'+esc(SCV.q)+'" placeholder="Name oder Verein"></label></div>';
+  var q=SCV.q.toLowerCase();function flt(L){return q?L.filter(function(p){return (p.name+" "+p.team).toLowerCase().indexOf(q)>=0}):L}
+  if(q){var hits=flt(C.all).sort(function(a,b){return b.score-a.score}).slice(0,40);h+='<section class="panel lg-sec"><h2>Suchergebnis</h2>'+scTable(hits)+'</section>'}
+  else if(SCV.tab==="top")h+='<section class="panel lg-sec"><h2>Top 50 über alle Ligen</h2>'+scTable(C.top.slice(0,50))+'</section>';
+  else if(SCV.tab==="liga")SC_LIGEN.forEach(function(l){var L=C.top.filter(function(p){return p.liga===l.k}).slice(0,25);h+='<section class="panel lg-sec"><h2>Top 25 '+esc(l.name)+'</h2>'+(cnt[l.k]?scTable(L):'<p class="sub">Für diese Liga liegen noch keine Spielberichte vor.</p>')+'</section>'});
+  else if(SCV.tab==="week"){var ws=scWeeks(C);if(!SCV.week||ws.indexOf(SCV.week)<0)SCV.week=ws[0]||"";
+    h+='<div class="panel"><label class="sc-lab">Woche <select data-scweek>'+ws.map(function(w){var e=new Date(scWeekEnd(w)+"T12:00:00");e.setDate(e.getDate()-1);return '<option value="'+w+'"'+(w===SCV.week?" selected":"")+'>'+dd(w)+' – '+dd(e.toISOString().slice(0,10))+e.getFullYear()+'</option>'}).join("")+'</select></label>'+scExpBtns('Wochenbericht als PDF')+'</div>'+(SCV.week?scWeeklyHtml(scWeekly(SCV.week)):'')}
+  else if(SCV.tab==="watch")h+='<section class="panel lg-sec"><h2>Beobachtungsliste</h2>'+scWatch(C)+'</section>';
+  else if(SCV.tab==="tw")h+='<section class="panel lg-sec"><h2>Torhüterinnen</h2>'+scGoalies(C)+'</section>';
+  else if(SCV.tab==="up")h+='<section class="panel lg-sec"><h2>Berichte hochladen</h2><p class="sub">Spielberichte (PDF, auch „dhb_acta_completa_pdf.php“ von handball360) aus Regionalliga, Oberliga und Verbandsliga. Die Liga wird aus dem Bericht erkannt.</p>'+
+    '<label class="btn primary" style="display:inline-flex;margin-top:8px">PDFs auswählen<input type="file" accept="application/pdf,.pdf,.php" multiple data-scup style="display:none"></label><ul class="note" id="scLog" style="margin:8px 0 0;padding-left:18px">'+(SCD.log||[]).map(function(l){return '<li class="'+(l[0]?"":"neg")+'">'+l[1]+'</li>'}).join("")+'</ul>'+
+    '<p class="sub" style="margin-top:10px">Hochgeladen: '+SCD.ber.length+' Bericht'+(SCD.ber.length===1?'':'e')+'.</p></section>';
+  else h+='<section class="panel lg-sec"><h2>So wird gerechnet</h2><ul class="list" style="font-size:14px">'+
+    '<li><span><b>Scout-Score</b> = gegnerbereinigte Tore je Spiel × Liga-Faktor × Rollenfaktor × Konstanzfaktor − Disziplin</span></li>'+
+    '<li><span><b>Liga-Faktor:</b> '+SC_LIGEN.map(function(l){return l.name+" "+scFmt(l.f,2)}).join(", ")+'</span></li>'+
+    '<li><span><b>Gegnerbereinigt:</b> Tore gegen den Tabellenersten zählen ×1,2, gegen den Letzten ×0,8 (dazwischen gleichmäßig).</span></li>'+
+    '<li><span><b>Rollenfaktor:</b> 0,9 + Anteil an den Teamtoren (zwischen 0,9 und 1,3) – Leistungsträgerinnen zählen mehr.</span></li>'+
+    '<li><span><b>Konstanzfaktor:</b> 1,1 bei sehr gleichmäßigen Leistungen bis 0,9 bei starken Schwankungen.</span></li>'+
+    '<li><span><b>Disziplin:</b> −0,15 je Zeitstrafe pro Spiel, −0,5 je Disqualifikation pro Spiel.</span></li>'+
+    '<li><span><b>Form:</b> gegnerbereinigte Tore der letzten 3 Spiele; ▲/▼ gegenüber dem Saisonschnitt.</span></li>'+
+    '<li><span><b>Rangliste</b> ab '+SC_MIN+' Spielen und mindestens einem Tor. Grundlage sind nur offizielle Spielberichte (keine Würfe, Assists oder Paraden).</span></li></ul></section>';
+  root.innerHTML=h}
+// Firestore: Scout-Daten und hochgeladene Berichte
+function scSubscribe(){if(SCD.sub||!CTX||!scCan())return;SCD.sub=true;var fs=CTX.fs;
+  fs.collection("sc_spieler").onSnapshot(function(snap){var m={};snap.docs.forEach(function(d){m[d.id]=d.data()});SCD.sp=m;if(location.hash==="#scouting")renderScouting()},function(e){SCD.err=e&&e.code});
+  fs.collection("sc_berichte").onSnapshot(function(snap){SCD.ber=snap.docs.map(function(d){try{return MKFB.dec(d)}catch(e){return null}}).filter(Boolean);if(location.hash==="#scouting"){renderScouting();scMirror()}},function(e){SCD.err=e&&e.code})}
+// Trainerstab: in der Spielanalyse hochgeladene Berichte auch den Scouts geben
+function scMirror(){if(!isCoach()||!UPL||SCD.mirrored)return;SCD.mirrored=true;var have={};SCD.ber.forEach(function(g){have[String(g.nr||g.id)]=1});
+  var base={};((PUB&&PUB.__base&&PUB.__base.games)||[]).forEach(function(g){base[String(g.nr||g.id)]=1});
+  UPL.games.filter(function(g){return g.comp!=="Pokal"&&!have[String(g.nr||g.id)]&&!base[String(g.nr||g.id)]}).forEach(function(g){CTX.fs.collection("sc_berichte").doc(scDocId(g.nr||g.id)).set(MKFB.enc(g)).catch(function(){})})}
+async function scSetMeta(k,patch){var id=scDocId(k),cur=Object.assign({},SCD.sp[id]||{}),p=null;scCompute().all.forEach(function(x){if(x.key===k)p=x});
+  var doc=Object.assign(cur,{key:k,name:p?p.name:cur.name||"",team:p?p.team:cur.team||"",liga:p?p.liga:cur.liga||"",at:new Date().toISOString(),by:SES.u},patch);
+  SCD.sp[id]=doc;renderScouting();try{await CTX.fs.collection("sc_spieler").doc(id).set(doc)}catch(e){alert("Speichern nicht möglich: "+fbErr(e))}}
+function scEnsurePdf(){if(window.pdfjsLib)return Promise.resolve();var B="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/";
+  function add(src){return new Promise(function(ok,no){var s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=function(){no(new Error("PDF-Leser konnte nicht geladen werden"))};document.head.appendChild(s)})}
+  return add(B+"pdf.min.js").then(function(){window.pdfjsLib.GlobalWorkerOptions.workerSrc=B+"pdf.worker.min.js"})}
+async function scUpload(files){SCD.log=SCD.log||[];function log(ok,t){SCD.log.unshift([ok,t]);SCD.log=SCD.log.slice(0,20);var el=$("scLog");if(el)el.innerHTML=SCD.log.map(function(l){return '<li class="'+(l[0]?"":"neg")+'">'+l[1]+'</li>'}).join("")}
+  try{await scEnsurePdf()}catch(e){log(false,esc(e.message));return}
+  for(var i=0;i<files.length;i++){var f=files[i];try{var buf=new Uint8Array(await f.arrayBuffer());if(String.fromCharCode.apply(null,buf.slice(0,4))!=="%PDF"){log(false,esc(f.name)+": kein PDF");continue}
+      var items=await gaPdfItems(buf),txt=gaLines(items).map(function(l){return l.t}).join(" ").toUpperCase(),r=gaParse(items,null,"");
+      if(r.error){log(false,esc(f.name)+": "+esc(r.error));continue}var g=r.game;if(g.comp==="Pokal"){log(false,esc(f.name)+": Pokalspiel – im Scouting zählen nur Ligaspiele");continue}
+      g.liga=/REGIONALLIGA/.test(txt)?"RL":/VERBANDSLIGA/.test(txt)?"VL":"OL";var pid=(f.name.match(/(\d{6,})/)||[])[1];if(pid){g.id=+pid;g.pdf="https://handball360.isquad.de/dhb_acta_completa_pdf.php?id_partido="+pid}
+      await CTX.fs.collection("sc_berichte").doc(scDocId(g.nr||g.id)).set(MKFB.enc(g));log(true,scLiga(g.liga).k+" · "+(g.st?"ST"+g.st+" ":"")+dd(g.date)+" "+esc(g.home)+" – "+esc(g.away)+" "+g.score[0]+":"+g.score[1])}
+    catch(e){log(false,esc(f.name)+": "+esc(e&&e.code?fbErr(e):(e&&e.message)||"nicht lesbar"))}}}
+async function scExport(kind,btn){var X=window.MKOpp&&MKOpp.x,old=btn.textContent;btn.disabled=true;btn.textContent="Wird erstellt …";
+  try{var C=scCompute(),S,head,name;var de=document.documentElement,th=de.getAttribute("data-theme");de.setAttribute("data-theme","light");
+    try{if(SCV.profile){var p=C.all.filter(function(x){return x.key===SCV.profile})[0];var host=document.createElement("div");host.innerHTML=scProfileHtml(p,C);
+        S=[].slice.call(host.querySelectorAll("section.lg-sec")).filter(function(s){return !/Scouting/.test(s.querySelector("h2").textContent)}).map(function(s){var h2=s.querySelector("h2").textContent;s.querySelector("h2").remove();return [h2,s.innerHTML]});
+        var m=scMeta(p.key);if((m.notes||[]).length||m.status)S.push(["Scouting",'<ul class="list">'+(m.status?'<li><span>Status</span><b>'+esc(m.status)+'</b></li>':'')+(m.notes||[]).map(function(x){return '<li><span>'+esc(x.t)+' <span class="sub">('+esc(x.by||"")+', '+esc(x.d||"")+')</span></span></li>'}).join("")+'</ul>']);
+        head={eyebrow:"SCOUTING · SPIELERINNEN-PROFIL",title:p.name,sub:p.team+" · "+scLiga(p.liga).name+" · Score "+scFmt(p.score,2)+(p.rG?" · Rang "+p.rG+" gesamt":""),note:"Aus offiziellen Spielberichten berechnet · nur für den internen Gebrauch"};name="Scouting_"+MKOpp.x.slug(p.name)}
+      else{var W=scWeekly(SCV.week),host2=document.createElement("div");host2.innerHTML=scWeeklyHtml(W);
+        [].slice.call(host2.querySelectorAll(".sc-star")).forEach(function(st){var nm=st.querySelector(".sc-pl b"),tm=st.querySelector(".sc-pl .sub"),gl=st.querySelector(".sc-big"),gm=st.querySelector(":scope > .sub");
+          var u=document.createElement("ul");u.className="list";u.innerHTML='<li><span><b>Spielerin der Woche: '+esc(nm?nm.textContent:"")+'</b> · '+esc(tm?tm.textContent:"")+(gm?'<br>'+esc(gm.textContent):'')+'</span><span>'+esc(gl?gl.textContent:"")+'</span></li>';st.replaceWith(u)});
+        S=[].slice.call(host2.querySelectorAll("section.lg-sec")).map(function(s){var h2=s.querySelector("h2").textContent;s.querySelector("h2").remove();return [h2,s.innerHTML]});
+        S.push(["Top 50 gesamt",scTable(C.top.slice(0,50))]);var e=new Date(W.end+"T12:00:00");e.setDate(e.getDate()-1);
+        head={eyebrow:"SCOUTING · WOCHENBERICHT",title:"Woche "+dd(W.week)+" – "+dd(e.toISOString().slice(0,10)),sub:SC_LIGEN.map(function(l){return l.k+" ×"+scFmt(l.f,2)}).join(" · ")+" · Stand "+((PUB&&PUB.updated)||""),note:"Aus offiziellen Spielberichten berechnet · nur für den internen Gebrauch"};name="Scouting_Wochenbericht_"+W.week}}
+    finally{if(th==null)de.removeAttribute("data-theme");else de.setAttribute("data-theme",th)}
+    var B=await lvBlocks(false,{sections:S,head:head});
+    if(kind==="pdf")X.save(await X.pdf(X.pages(B,false)),name+".pdf");else if(kind==="png")X.save(await X.blob(X.long(B,false),"image/png"),name+".png");
+    else{var f=new File([await X.pdf(X.pages(B,false))],name+".pdf",{type:"application/pdf"});if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:head.title});else X.save(f,f.name)}}
+  catch(err){if(!err||err.name!=="AbortError")alert("Export nicht möglich: "+((err&&err.message)||err))}finally{btn.disabled=false;btn.textContent=old}}
+document.addEventListener("click",function(e){var t=e.target;if(!t.closest||!$("scRoot")||!$("scRoot").contains(t))return;
+  var a=t.closest("[data-sctab]");if(a){SCV.tab=a.dataset.sctab;SCV.q="";renderScouting();return}
+  a=t.closest("[data-scp]");if(a){SCV.profile=a.dataset.scp;renderScouting();window.scrollTo(0,0);return}
+  a=t.closest("[data-scback]");if(a){e.preventDefault();SCV.profile=null;renderScouting();return}
+  a=t.closest("[data-scset]");if(a&&SCV.profile){var k=a.dataset.scset,m=scMeta(SCV.profile),o={};o[k]=!m[k];scSetMeta(SCV.profile,o);return}
+  a=t.closest("[data-scaddnote]");if(a&&SCV.profile){var ta=$("scRoot").querySelector("[data-scnote]"),v=(ta&&ta.value||"").trim();if(!v)return;var m2=scMeta(SCV.profile);scSetMeta(SCV.profile,{notes:(m2.notes||[]).concat([{t:v,by:SES.u,d:new Date().toLocaleDateString("de-DE")}])});return}
+  a=t.closest("[data-scx]");if(a){scExport(a.dataset.scx,a);return}});
+document.addEventListener("change",function(e){var t=e.target;if(!t||!t.closest||!$("scRoot")||!$("scRoot").contains(t))return;
+  if(t.hasAttribute("data-scweek")){SCV.week=t.value;renderScouting()}else if(t.hasAttribute("data-scstat")&&SCV.profile){scSetMeta(SCV.profile,{status:t.value})}else if(t.hasAttribute("data-scup")){var fs=[].slice.call(t.files||[]);t.value="";if(fs.length)scUpload(fs)}});
+document.addEventListener("input",function(e){var t=e.target;if(t&&t.hasAttribute&&t.hasAttribute("data-scq")){SCV.q=t.value;clearTimeout(SCV.qt);SCV.qt=setTimeout(function(){var pos=t.selectionStart;renderScouting();var n=$("scRoot").querySelector("[data-scq]");if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(x){}}},250)}});
+
 /* ---------- Selbst hochgeladene Spielberichte (Spielanalyse → Gegner → „Spielberichte hinzufügen“, Firestore a_gegner) ----------
    Für den Trainerstab werden sie mit gegner_daten.json zusammengeführt (Spielberichte, Ligastatistik, Pokal, Startseite).
    Spielerinnen haben keinen Zugriff auf a_*: Der Trainer-Browser übernimmt die noch fehlenden Spiele in team/summary (upl, uplDel),
@@ -2443,8 +2649,11 @@ function mountGegner(){
     sc.textContent=JSON.stringify(PUB);document.body.appendChild(sc);GA_MOUNTED=true}
   window.MKOpp.mount($("gaRoot"));
 }
-function route(){var on=!$("dash").hidden,g=on&&location.hash==="#gegner",a=on&&location.hash==="#auswertung",lv=on&&location.hash==="#liga",pv=on&&location.hash==="#pokal",bv=on&&location.hash==="#berichte";
-  $("gegnerView").hidden=!g;$("auswView").hidden=!a;$("ligaView").hidden=!lv;$("pokalView").hidden=!pv;$("berichteView").hidden=!bv;$("boardView").hidden=g||a||lv||pv||bv;
+function route(){var on=!$("dash").hidden;
+  if(on&&typeof scIsScout==="function"&&scIsScout()&&location.hash!=="#scouting"){location.replace("#scouting");return}  /* Scouts sehen nur das Scouting-Tool */
+  var sc=on&&location.hash==="#scouting"&&scCan(),g=on&&location.hash==="#gegner",a=on&&location.hash==="#auswertung",lv=on&&location.hash==="#liga",pv=on&&location.hash==="#pokal",bv=on&&location.hash==="#berichte";
+  $("scoutView").hidden=!sc;$("gegnerView").hidden=!g;$("auswView").hidden=!a;$("ligaView").hidden=!lv;$("pokalView").hidden=!pv;$("berichteView").hidden=!bv;$("boardView").hidden=g||a||lv||pv||bv||sc;
+  if(sc){renderScouting();window.scrollTo(0,0)}
   if(pv){renderPokal();window.scrollTo(0,0)}
   if(bv){renderBerichte();window.scrollTo(0,0)}
   if(lv){renderLiga();window.scrollTo(0,0)}else if(!g&&!a&&!pv&&!bv)lgFillSoon();
