@@ -467,7 +467,7 @@ html{ -webkit-text-size-adjust:100%; text-size-adjust:100%; touch-action:manipul
     <div id="gegnerView" hidden><div id="gaRoot"></div></div>
   </div>
 </main>
-<footer class="wrap">Team-Board · Version 4.41 · letzte Aktualisierung 29.11.2026</footer>
+<footer class="wrap">Team-Board · Version 4.42 · letzte Aktualisierung 29.11.2026</footer>
 
 <script>
 window.MKFB=(function(){
@@ -2655,7 +2655,8 @@ function fbRefresh(){[].forEach.call(document.querySelectorAll("#fbBox"),functio
 function fbLog(ok,t){FB_LOG.unshift([ok,t]);FB_LOG=FB_LOG.slice(0,40);var el=$("fbLog");if(el)el.innerHTML=FB_LOG.map(function(l){return '<li class="'+(l[0]?"":"neg")+'"><span>'+l[1]+'</span></li>'}).join("")}
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-fbgo]");if(!b)return;
   var ids=fbListe().slice(0,FB_PAKET).map(function(x){return x.id}),S=fbStand();S.paket={ids:ids,t:Date.now()};fbSave(S);
-  var txt=ids.map(function(id){return FB_URL+id}).join("\n"),go=function(){location.href="shortcuts://run-shortcut?name="+encodeURIComponent(FB_KB)};
+  // Erste Zeile ist Text: sonst hält iOS die Zwischenablage für EINEN Link, und der Kurzbefehl bekommt nur den ersten
+  var txt="Moskitos Spielberichte – Paket mit "+ids.length+" Berichten\n"+ids.map(function(id){return FB_URL+id}).join("\n"),go=function(){location.href="shortcuts://run-shortcut?name="+encodeURIComponent(FB_KB)};
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(go,function(){prompt("Liste kopieren und dann den Kurzbefehl starten:",txt)});else prompt("Liste kopieren und dann den Kurzbefehl starten:",txt)});
 document.addEventListener("change",function(e){var t=e.target;if(t&&t.hasAttribute&&t.hasAttribute("data-fbup")){var fs=[].slice.call(t.files||[]);t.value="";if(fs.length)fbUpload(fs)}});
 // Hochladen: jede Datei lesen und einsortieren (Oberliga/Pokal → Gegner-Daten, RL/VL → Scouting); Unbrauchbares merken

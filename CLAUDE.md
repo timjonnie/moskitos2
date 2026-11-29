@@ -14,7 +14,7 @@ Die Vorgeschichte aus Claude Chat und Cowork steht in `docs/VERLAUF.md` – vor 
 
 | Pfad | Inhalt |
 |---|---|
-| `index.html` | Team-Board 4.41: Firebase-Login, Leiste Start · `#spiele` · `#liga` (Oberliga/Pokal) · `#gegner` · `#team` · `#mehr`, dazu `#scouting`, `#auswertung` (Trainer: gewählte Spielerin), Ersteinrichtung/Umzug. Alte Adressen `#berichte`, `#pokal` leiten um |
+| `index.html` | Team-Board 4.42: Firebase-Login, Leiste Start · `#spiele` · `#liga` (Oberliga/Pokal) · `#gegner` · `#team` · `#mehr`, dazu `#scouting`, `#auswertung` (Trainer: gewählte Spielerin), Ersteinrichtung/Umzug. Alte Adressen `#berichte`, `#pokal` leiten um |
 | `analyse/index.html` | Spielanalyse 2.26 (Firebase-Modus, Präfix `a_`); **ohne Gegneranalyse** – der Reiter „Gegner“ führt zu `../#gegner` |
 | `training/index.html` | Trainertool 1.11 (Firebase-Modus, Präfix `t_`) |
 | `board.json`, `alt/` | Alte verschlüsselte Daten – **nur für den einmaligen Umzug**, danach löschen |

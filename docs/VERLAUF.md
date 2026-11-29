@@ -620,3 +620,5 @@ alt/ + board.json          Nur für den einmaligen Umzug, danach löschen
   (z. B. kein „Text teilen“). Jetzt Links in der Zwischenablage → „URLs aus Eingabe abrufen“, Dateien heißen 1.pdf, 2.pdf …
   (Wiederholungsindex), Zuordnung über das gemerkte Paket; kein Ordner-Löschen nötig (ältere Dateien per Zeitstempel ignoriert).
   Anleitung mit englischen Aktionsnamen in Klammern.
+- 4.42: Kurzbefehl lud nur den ersten Bericht (nach 10 s fertig). Ursache: Beginnt der kopierte Text mit einem Link, liefert iOS die
+  Zwischenablage als einzelne URL. Jetzt steht eine Textzeile davor, dann findet „URLs aus Eingabe abrufen“ alle 40.
