@@ -126,6 +126,9 @@ Nach einem Spieltag also: Spiel in der Analyse erfassen, danach einmal das Team-
   Oberliga/Pokal → Spiele, Liga, Gegner; Regional-/Verbandsliga → Scouting. Nummern anderer Ligen, künftige Spiele und leere
   Nummern merkt es sich (auf diesem Gerät) und fragt sie nicht wieder an. Höchstens 2–3 Pakete am Tag.
   Den Kurzbefehl einmal einrichten: Anleitung direkt im Kasten („Kurzbefehl … einrichten“).
+  Solange Berichte fehlen, steht auf der **Startseite** ein Hinweis mit „Jetzt holen“. **Jeden Montag erinnern:** Kurzbefehle →
+  Automation → Tageszeit Montag 19:00, „Sofort ausführen“, Aktion „URL öffnen“ `https://timjonnie.github.io/moskitos2/#fehlend`
+  (öffnet direkt den Kasten). Was schon geprüft ist, merkt sich das Board in der Datenbank – egal ob App, Safari oder anderes Gerät.
 - GitHub versucht es weiterhin montags und donnerstags (Actions → Spielberichte Montag). Solange die Sperre besteht, gibt es
   dort nur einen gelben Hinweis statt einer Fehler-Mail; wird sie aufgehoben, läuft alles wieder von selbst.
 - Der Abruf läuft **täglich in kleinen Paketen** (höchstens 40 Anfragen mit Pause): fertig gelesene Spiele, Spiele in der
