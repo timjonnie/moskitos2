@@ -57,6 +57,21 @@ function gaEventsFlat(lines){
   while((m=re.exec(flat))){ var typ=gaType(m[4]), nr=m[5]?+m[5]:null; if(nr===0) continue; ev.push({s:+m[2]*60+ +m[3],side:m[1]==="Heim"?"home":"away",type:typ,nr:typ==="timeout"?null:nr}); }
   return ev;
 }
+// Blaue Karte: Zeit in der Kader-Spalte "Ber." (Disqualifikation mit Bericht) → [{side,nr,s}]
+function gaBer(items){
+  var out=[];
+  items.filter(function(i){return i.s==="Ber.";}).forEach(function(h){
+    var pg=items.filter(function(i){return i.p===h.p;});
+    var lab=pg.filter(function(i){return /^(Heim|Gast):/.test(i.s)&&i.y>h.y;}).sort(function(a,b){return a.y-b.y;})[0]; if(!lab) return;
+    var side=/^Heim/.test(lab.s)?"home":"away";
+    var stop=pg.filter(function(i){return (/^(Heim|Gast):/.test(i.s)||i.s==="Ber."||/^Spielverlauf/.test(i.s))&&i.y<h.y-1;}).map(function(i){return i.y;});
+    var yEnd=stop.length?Math.max.apply(null,stop):-1e9;
+    pg.forEach(function(i){ if(!/^\d{2}:\d{2}$/.test(i.s)||Math.abs(i.x-h.x)>12||i.y>=h.y-1||i.y<=yEnd) return;
+      var n=pg.filter(function(k){return /^\d{1,3}$/.test(k.s)&&Math.abs(k.y-i.y)<2.5&&k.x<h.x-150;}).sort(function(a,b){return a.x-b.x;})[0]; if(!n) return;
+      var t=i.s.split(":"); out.push({side:side,nr:+n.s,s:+t[0]*60+ +t[1]}); });
+  });
+  return out;
+}
 function gaParse(items, id, url){
   var lines=gaLines(items), t=lines.map(function(l){return l.t;}).join("\n");
   var m=t.match(/(\d+):(\d+)\s*\((\d+)-(\d+)\)/); if(!m) return {error:"Kein Endstand im Bericht. Das Spiel ist vermutlich noch nicht gespielt."};
@@ -73,6 +88,8 @@ function gaParse(items, id, url){
   function count(ev){ return ["home","away"].map(function(sd){return ev.filter(function(e){return e.side===sd&&(e.type==="goal"||e.type==="pen_goal");}).length;}); }
   var a=gaEventsByColumns(items,lines), b=gaEventsFlat(lines), ev=null;
   if(a&&String(count(a))===String(score)) ev=a; else if(String(count(b))===String(score)) ev=b; else ev=(a&&a.length>=b.length)?a:b;
+  gaBer(items).forEach(function(b){ var d=ev.filter(function(e){return e.type==="disq"&&e.side===b.side&&e.nr===b.nr&&Math.abs(e.s-b.s)<=60;})[0];
+    if(d) d.ber=1; else ev.push({s:b.s,side:b.side,type:"disq",nr:b.nr,ber:1}); });
   var c=count(ev), note=String(c)===String(score)?"":"Prüfen: aus dem Spielverlauf gezählt "+c[0]+":"+c[1]+", Endstand "+score[0]+":"+score[1];
   var pid=url&&(url.match(/id_partido=(\d+)/)||[])[1];
   return {game:{id:pid?+pid:(id||nr),nr:nr,comp:/POKAL/.test(kl)?"Pokal":"Liga",st:st?+st:null,date:dt[3]+"-"+dt[2]+"-"+dt[1],time:dt[4],
