@@ -616,3 +616,7 @@ alt/ + board.json          Nur für den einmaligen Umzug, danach löschen
   im Board (alle auswählen). Einsortieren nach Liga im Bericht; fremde/künftige/leere Nummern je Gerät gemerkt (`mk2_fehlend`).
 - RL/VL: noch keine Daten → Nummernfenster RL 428893+160, VL 399685+130; beim ersten Mal ~290 Nummern (≈ 8 Pakete), danach
   nur noch neue. Hinweis: höchstens 2–3 Pakete am Tag.
+- 4.41: Kurzbefehl vereinfacht, weil die Anleitung zu kompliziert war und Aktionsnamen auf dem iPhone anders heißen
+  (z. B. kein „Text teilen“). Jetzt Links in der Zwischenablage → „URLs aus Eingabe abrufen“, Dateien heißen 1.pdf, 2.pdf …
+  (Wiederholungsindex), Zuordnung über das gemerkte Paket; kein Ordner-Löschen nötig (ältere Dateien per Zeitstempel ignoriert).
+  Anleitung mit englischen Aktionsnamen in Klammern.
