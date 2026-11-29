@@ -470,7 +470,7 @@ html{ -webkit-text-size-adjust:100%; text-size-adjust:100%; touch-action:manipul
     <div id="gegnerView" hidden><div id="gaRoot"></div></div>
   </div>
 </main>
-<footer class="wrap">Team-Board · Version 4.43 · letzte Aktualisierung 29.11.2026</footer>
+<footer class="wrap">Team-Board · Version 4.44 · letzte Aktualisierung 29.11.2026</footer>
 
 <script>
 window.MKFB=(function(){
@@ -1150,7 +1150,7 @@ async function importBuffers(entries){
   var ok=[];
   for(var i=0;i<entries.length;i++){ var en=entries[i];
     try{ var items=await gaPdfItems(en.buf), r=gaParse(items,null,en.url||"");
-      var lt=gaLines(items).map(function(l){return l.t;}).join(" ").toUpperCase(); if(/VERBANDSLIGA|REGIONALLIGA/.test(lt)&&lt.indexOf("OBERLIGA")<0){ logLine(false,esc(en.name)+": "+(/REGIONALLIGA/.test(lt)?"Regionalliga":"Verbandsliga")+" – gehört ins Scouting (dort unter „Berichte hochladen“)."); continue; }
+      var lt=gaLines(items).map(function(l){return l.t;}).join(" ").toUpperCase(); if(/VERBANDSLIGA|REGIONALLIGA|3\.\s*LIGA/.test(lt)&&lt.indexOf("OBERLIGA")<0){ logLine(false,esc(en.name)+": "+(/3\.\s*LIGA/.test(lt)?"3. Liga":/REGIONALLIGA/.test(lt)?"Regionalliga":"Verbandsliga")+" – gehört ins Scouting (dort unter „Berichte hochladen“)."); continue; }
       if(r.error){ logLine(false,esc(en.name)+": "+esc(r.error)); continue; }
       if(!r.game.pdf&&en.pid){ r.game.id=+en.pid; r.game.pdf="https://handball360.isquad.de/dhb_acta_completa_pdf.php?id_partido="+en.pid; }
       if(!r.game.pdf){ load(); var old=DATA.games.filter(function(g){return g.nr&&g.nr===r.game.nr;})[0]; if(old){ r.game.id=old.id; r.game.pdf=old.pdf||""; } }
@@ -2444,13 +2444,15 @@ async function runSetup(ev){
 /* ---------- Scouting-Tool (#scouting) – Rolle „scout“ sieht nur dieses Tool, Trainer/Admin zusätzlich, Spielerinnen nie ----------
    Daten: Ligaspiele aus gegner_daten.json (+ beim Trainerstab hochgeladene Berichte) + von Scouts hochgeladene Berichte (Firestore sc_berichte).
    Scout-Daten (Beobachtung, Status, Torhüterin, Notizen) in sc_spieler/{id}. Liga je Spiel: g.liga (RL/OL/VL), Standard OL. */
-var SC_LIGEN=[{k:"RL",name:"Regionalliga Südwest",f:1.25},{k:"OL",name:"Oberliga Saar",f:1},{k:"VL",name:"Verbandsliga Saar",f:0.75}];
+// Liga-Faktoren fürs Scouting (eine Stelle – Erklärung, Legende, Exporte und CSV lesen von hier). opt = nur anzeigen, wenn Spiele da sind
+var SC_LIGEN=[{k:"3L",name:"3. Liga",f:2,opt:1},{k:"RL",name:"Regionalliga Südwest",f:1.5},{k:"OL",name:"Oberliga Saar",f:1},{k:"VL",name:"Verbandsliga Saar",f:0.5}];
 var SC_MIN=4,SC_OWN=/MARPINGEN|ALSWEILER|MOSKITOS/i;
 var SCV={tab:"top",liga:"",q:"",profile:null,week:"",loaded:false};
 var SCD={ber:[],sp:{},sub:false};
 function scIsScout(){return SES&&SES.role==="scout"}
 function scCan(){return isCoach()||scIsScout()}
-function scLiga(k){return SC_LIGEN.filter(function(l){return l.k===k})[0]||SC_LIGEN[1]}
+function scLiga(k){return SC_LIGEN.filter(function(l){return l.k===k})[0]||SC_LIGEN.filter(function(l){return l.k==="OL"})[0]}
+function scLigenSicht(cnt){return SC_LIGEN.filter(function(l){return !l.opt||cnt[l.k]})}   // optionale Ligen (3. Liga) nur mit Spielen
 function scOwn(team){return team===OWN||SC_OWN.test(team||"")}
 function scOwnLabel(team){if(!scOwn(team))return "";var t=String(team).toUpperCase();return team===OWN||/(II|2)\s*$/.test(t)?"Moskitos 2":/(III|3)\s*$/.test(t)?"Moskitos 3":"Moskitos 1"}
 function scKey(liga,team,name){return liga+"|"+team+"|"+String(name||"").toLowerCase().replace(/\s+/g," ").trim()}
@@ -2564,13 +2566,13 @@ function renderScouting(){var root=$("scRoot");if(!root)return;if(!scCan()){root
   if(SCV.profile){var p=C.all.filter(function(x){return x.key===SCV.profile})[0];if(p){root.innerHTML=scProfileHtml(p,C);return}SCV.profile=null}
   var cnt={};C.games.forEach(function(g){cnt[g.liga]=(cnt[g.liga]||0)+1});
   var TABS=[["top","Top 50 gesamt"],["liga","Top 25 je Liga"],["week","Wochenbericht"],["watch","Beobachtungsliste"],["tw","Torhüterinnen"],["up","Berichte hochladen"],["calc","So wird gerechnet"]];
-  var h='<div class="panel"><div class="vh"><h1 class="lg-h1">Scouting</h1>'+scExportPanel()+'</div><p class="sub">'+SC_LIGEN.map(function(l){var n=cnt[l.k]||0;return l.name+': '+n+' Spiel'+(n===1?'':'e')}).join(" · ")+' · Stand '+esc((PUB&&PUB.updated)||"–")+'</p>'+
+  var h='<div class="panel"><div class="vh"><h1 class="lg-h1">Scouting</h1>'+scExportPanel()+'</div><p class="sub">'+scLigenSicht(cnt).map(function(l){var n=cnt[l.k]||0;return l.name+': '+n+' Spiel'+(n===1?'':'e')}).join(" · ")+' · Stand '+esc((PUB&&PUB.updated)||"–")+'</p>'+
     '<div class="lg-tabs" role="tablist">'+TABS.map(function(t){return '<button type="button" role="tab" data-sctab="'+t[0]+'" aria-selected="'+(SCV.tab===t[0])+'">'+t[1]+'</button>'}).join("")+'</div>'+
     '<label class="sc-search">Suche <input type="search" data-scq value="'+esc(SCV.q)+'" placeholder="Name oder Verein"></label></div>';
   var q=SCV.q.toLowerCase();function flt(L){return q?L.filter(function(p){return (p.name+" "+p.team).toLowerCase().indexOf(q)>=0}):L}
   if(q){var hits=flt(C.all).sort(function(a,b){return b.score-a.score}).slice(0,40);h+='<section class="panel lg-sec"><h2>Suchergebnis</h2>'+scTable(hits)+'</section>'}
   else if(SCV.tab==="top")h+='<section class="panel lg-sec"><h2>Top 50 über alle Ligen</h2>'+scTable(C.top.slice(0,50))+'</section>';
-  else if(SCV.tab==="liga")SC_LIGEN.forEach(function(l){var L=C.top.filter(function(p){return p.liga===l.k}).slice(0,25);h+='<section class="panel lg-sec"><h2>Top 25 '+esc(l.name)+'</h2>'+(cnt[l.k]?scTable(L):'<p class="sub">Für diese Liga liegen noch keine Spielberichte vor.</p>')+'</section>'});
+  else if(SCV.tab==="liga")scLigenSicht(cnt).forEach(function(l){var L=C.top.filter(function(p){return p.liga===l.k}).slice(0,25);h+='<section class="panel lg-sec"><h2>Top 25 '+esc(l.name)+'</h2>'+(cnt[l.k]?scTable(L):'<p class="sub">Für diese Liga liegen noch keine Spielberichte vor.</p>')+'</section>'});
   else if(SCV.tab==="week"){var ws=scWeeks(C);if(!SCV.week||ws.indexOf(SCV.week)<0)SCV.week=ws[0]||"";
     h+='<div class="panel"><label class="sc-lab">Woche <select data-scweek>'+ws.map(function(w){var e=new Date(scWeekEnd(w)+"T12:00:00");e.setDate(e.getDate()-1);return '<option value="'+w+'"'+(w===SCV.week?" selected":"")+'>'+dd(w)+' – '+dd(e.toISOString().slice(0,10))+e.getFullYear()+'</option>'}).join("")+'</select></label>'+scExpBtns('Wochenbericht als PDF')+'</div>'+(SCV.week?scWeeklyHtml(scWeekly(SCV.week)):'')}
   else if(SCV.tab==="watch")h+='<section class="panel lg-sec"><h2>Beobachtungsliste</h2>'+scWatch(C)+'</section>';
@@ -2599,7 +2601,7 @@ async function scUpload(files){SCD.log=SCD.log||[];function log(ok,t){SCD.log.un
   for(var i=0;i<files.length;i++){var f=files[i];try{var buf=new Uint8Array(await f.arrayBuffer());if(String.fromCharCode.apply(null,buf.slice(0,4))!=="%PDF"){log(false,esc(f.name)+": kein PDF");continue}
       var items=await gaPdfItems(buf),txt=gaLines(items).map(function(l){return l.t}).join(" ").toUpperCase(),r=gaParse(items,null,"");
       if(r.error){log(false,esc(f.name)+": "+(/REGIONALLIGA/.test(txt)?"Regionalliga – der Bericht bei handball360 enthält nur den Endstand, keine Tore je Spielerin.":esc(r.error)));continue}var g=r.game;if(g.comp==="Pokal"){log(false,esc(f.name)+": Pokalspiel – im Scouting zählen nur Ligaspiele");continue}
-      g.liga=/REGIONALLIGA/.test(txt)?"RL":/VERBANDSLIGA/.test(txt)?"VL":"OL";var pid=(f.name.match(/(\d{6,})/)||[])[1];if(pid){g.id=+pid;g.pdf="https://handball360.isquad.de/dhb_acta_completa_pdf.php?id_partido="+pid}
+      g.liga=/3\.\s*LIGA/.test(txt)?"3L":/REGIONALLIGA/.test(txt)?"RL":/VERBANDSLIGA/.test(txt)?"VL":"OL";var pid=(f.name.match(/(\d{6,})/)||[])[1];if(pid){g.id=+pid;g.pdf="https://handball360.isquad.de/dhb_acta_completa_pdf.php?id_partido="+pid}
       await CTX.fs.collection("sc_berichte").doc(scDocId(g.nr||g.id)).set(MKFB.enc(g));log(true,scLiga(g.liga).k+" · "+(g.st?"ST"+g.st+" ":"")+dd(g.date)+" "+esc(g.home)+" – "+esc(g.away)+" "+g.score[0]+":"+g.score[1])}
     catch(e){log(false,esc(f.name)+": "+esc(e&&e.code?fbErr(e):(e&&e.message)||"nicht lesbar"))}}}
 /* ---------- Fehlende Spielberichte: iPhone-Kurzbefehl lädt sie in Paketen, hier hochladen ----------
@@ -2694,15 +2696,15 @@ async function fbUpload(files){var S=fbStand(),h=fbHeute(),og=[],coach=isCoach()
     try{var buf=new Uint8Array(await f.arrayBuffer());
       if(String.fromCharCode.apply(null,buf.slice(0,4))!=="%PDF"){if(pid)S.nix[pid]=h;fbLog(false,esc(f.name)+": kein Spielbericht unter dieser Nummer");continue}
       var items=await gaPdfItems(buf),txt=gaLines(items).map(function(l){return l.t}).join("\n").toUpperCase();
-      var k=txt.indexOf("OBERLIGA FRAUEN")>=0?"OL":txt.indexOf("POKAL FRAUEN")>=0?"POKAL":txt.indexOf("REGIONALLIGA SW FRAUEN")>=0?"RL":txt.indexOf("VERBANDSLIGA FRAUEN")>=0?"VL":null;
+      var k=/3\.\s*LIGA FRAUEN/.test(txt)?"3L":txt.indexOf("OBERLIGA FRAUEN")>=0?"OL":txt.indexOf("POKAL FRAUEN")>=0?"POKAL":txt.indexOf("REGIONALLIGA SW FRAUEN")>=0?"RL":txt.indexOf("VERBANDSLIGA FRAUEN")>=0?"VL":null;
       if(!k||txt.indexOf("2026/2027")<0){if(pid)S.fremd[pid]=1;delete S.nix[pid];continue}   // andere Liga/Saison: still merken
       var r=gaParse(items,null,pid?FB_URL+pid:"");
       if(r.error||!r.game.events.length){var m=txt.match(/DATUM\s+(\d{2})\.(\d{2})\.(\d{4})/),d=m?m[3]+"-"+m[2]+"-"+m[1]:h;
         if(pid){if(d>h)S.offen[pid]=d;else S.nix[pid]=h}fbLog(false,esc(f.name)+": "+(d>h?"noch nicht gespielt ("+dd(d)+d.slice(0,4)+")":"noch kein Spielverlauf im Bericht"));continue}
       var g=r.game;if(pid){g.id=pid;g.pdf=FB_URL+pid}delete S.nix[pid];delete S.offen[pid];
-      if(k==="RL"||k==="VL"||!coach){if(k==="POKAL")continue;g.liga=k;await CTX.fs.collection("sc_berichte").doc(scDocId(g.nr||g.id)).set(MKFB.enc(g));SCD.ber=(SCD.ber||[]).filter(function(x){return String(x.nr||x.id)!==String(g.nr||g.id)}).concat([g])}
+      if(k==="RL"||k==="VL"||k==="3L"||!coach){if(k==="POKAL")continue;g.liga=k;await CTX.fs.collection("sc_berichte").doc(scDocId(g.nr||g.id)).set(MKFB.enc(g));SCD.ber=(SCD.ber||[]).filter(function(x){return String(x.nr||x.id)!==String(g.nr||g.id)}).concat([g])}
       else og.push(g);
-      nOk++;fbLog(true,({OL:"Oberliga",POKAL:"Pokal",RL:"Regionalliga",VL:"Verbandsliga"})[k]+" · "+dd(g.date)+" "+esc(g.home)+" – "+esc(g.away)+" "+g.score[0]+":"+g.score[1])}
+      nOk++;fbLog(true,({OL:"Oberliga",POKAL:"Pokal",RL:"Regionalliga",VL:"Verbandsliga","3L":"3. Liga"})[k]+" · "+dd(g.date)+" "+esc(g.home)+" – "+esc(g.away)+" "+g.score[0]+":"+g.score[1])}
     catch(e){fbLog(false,esc(f.name)+": "+esc(e&&e.code?fbErr(e):(e&&e.message)||"nicht lesbar"))}}
   if(og.length){try{await window.MKOpp.store(og);UPL=UPL||{games:[],del:{}};og.forEach(function(g){UPL.games=UPL.games.filter(function(x){return String(x.nr||x.id)!==String(g.nr||g.id)}).concat([g])});pubApply();pubRerender()}
     catch(e){nOk-=og.length;fbLog(false,"Oberliga/Pokal nicht gespeichert: "+esc(e&&e.message||e))}}
@@ -2734,9 +2736,9 @@ function scWatchExport(C){var L=C.all.filter(function(p){return scMeta(p.key).wa
 // Export: what = all (Gesamtbericht) | view (aktuelle Ansicht/Profil/Woche)
 async function scExport(kind,btn){var X=window.MKOpp&&MKOpp.x,old=btn.textContent,what=btn.dataset.scw||"view";btn.disabled=true;btn.textContent="Wird erstellt …";
   try{var C=scCompute(),S=[],head,name,note="Aus offiziellen Spielberichten berechnet · nur für den internen Gebrauch · Erklärung und Legende am Ende",stand=" · Stand "+((PUB&&PUB.updated)||""),cnt={};
-    C.games.forEach(function(g){cnt[g.liga]=(cnt[g.liga]||0)+1});var ligen=SC_LIGEN.map(function(l){return l.k+" ×"+scFmt(l.f,2)+" ("+(cnt[l.k]||0)+" Sp.)"}).join(" · ");
+    C.games.forEach(function(g){cnt[g.liga]=(cnt[g.liga]||0)+1});var ligen=scLigenSicht(cnt).map(function(l){return l.k+" ×"+scFmt(l.f,2)+" ("+(cnt[l.k]||0)+" Sp.)"}).join(" · ");
     var de=document.documentElement,th=de.getAttribute("data-theme");de.setAttribute("data-theme","light");
-    try{var tops=function(){return [["Top 50 über alle Ligen",scTable(C.top.slice(0,50))]]},ligas=function(){return SC_LIGEN.map(function(l){return ["Top 25 "+l.name,cnt[l.k]?scTable(C.top.filter(function(p){return p.liga===l.k}).slice(0,25)):'<p class="sub">Noch keine Spielberichte.</p>']})};
+    try{var tops=function(){return [["Top 50 über alle Ligen",scTable(C.top.slice(0,50))]]},ligas=function(){return scLigenSicht(cnt).map(function(l){return ["Top 25 "+l.name,cnt[l.k]?scTable(C.top.filter(function(p){return p.liga===l.k}).slice(0,25)):'<p class="sub">Noch keine Spielberichte.</p>']})};
       var week=function(w){var W=scWeekly(w),e=new Date(W.end+"T12:00:00");e.setDate(e.getDate()-1);return {secs:scSecs(scWeeklyHtml(W)).map(function(s){return ["Woche "+dd(W.week)+"–"+dd(e.toISOString().slice(0,10))+": "+s[0],s[1]]}),label:dd(W.week)+" – "+dd(e.toISOString().slice(0,10))+e.getFullYear(),w:W.week}};
       if(what==="all"){var ws=scWeeks(C),wk=ws.length?week(SCV.week&&ws.indexOf(SCV.week)>=0?SCV.week:ws[0]):null;
         S=tops().concat(ligas(),[["Beobachtungsliste",scWatchExport(C)],["Torhüterinnen",scGoalies(C)]],wk?wk.secs:[]);

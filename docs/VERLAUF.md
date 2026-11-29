@@ -625,3 +625,5 @@ alt/ + board.json          Nur für den einmaligen Umzug, danach löschen
 - 4.43: Montags-Ablauf. Hinweis auf der Startseite (Trainerstab), Adresse `#fehlend` öffnet den Kasten, Anleitung für eine iPhone-
   Automation (Montag 19:00 → URL öffnen). Gedächtnis (fremd/offen/nix/paket) jetzt in Firestore `sc_spieler/_fehlend` statt nur im
   Browser – sonst wüsste Safari (Automation) nichts von der installierten App. Pokal: auch Runden ohne Paarung/Termin listen.
+- 4.44: Scouting-Faktoren neu: Verbandsliga 0,5 · Oberliga 1 · Regionalliga 1,5 · 3. Liga 2 (neu, `opt` – nur sichtbar mit Spielen; Erkennung
+  „3. LIGA“ beim Hochladen im Scouting und bei „Fehlende Spielberichte“, Gegner-Upload weist sie wie RL/VL ab).

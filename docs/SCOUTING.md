@@ -33,7 +33,7 @@ Scout-Zugänge legt der Admin unter **Verwaltung → Neuer Zugang** mit der Roll
 
 ## Berechnung
 
-- **Liga-Faktor:** Regionalliga Südwest 1,25 · Oberliga Saar 1,0 · Verbandsliga Saar 0,75.
+- **Liga-Faktor:** 3. Liga 2,0 · Regionalliga Südwest 1,5 · Oberliga Saar 1,0 · Verbandsliga Saar 0,5 (Team-Board 4.44). Die 3. Liga erscheint, sobald Berichte von ihr hochgeladen sind (kein automatischer Abruf).
 - **Scout-Score** = gegnerbereinigte Tore je Spiel × Liga-Faktor × Rollenfaktor × Konstanzfaktor − Disziplin.
   - gegnerbereinigt: Tore gegen den Tabellenersten ×1,2, gegen den Letzten ×0,8 (linear dazwischen).
   - Rollenfaktor: 0,9 + Anteil an den Teamtoren (0,9 … 1,3).
