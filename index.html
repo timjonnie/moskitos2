@@ -188,7 +188,7 @@ details.acc[open] > summary{ margin-bottom:10px; }
 .fb[open] > summary{ margin-bottom:10px; }
 .fb-step{ display:flex; gap:12px; align-items:flex-start; margin:10px 0; } .fb-step > b{ flex:none; width:26px; height:26px; border-radius:50%; background:var(--band); color:#fff; display:grid; place-items:center; font-size:14px; }
 .fb-step .note{ margin-top:4px; } .fb-log li.neg span{ color:var(--accent); }
-.fb-how{ padding-left:20px; margin:8px 0; font-size:14px; line-height:1.5; } .fb-how li{ margin:6px 0; } .fb-how code{ font-size:12px; overflow-wrap:anywhere; }
+.fb-how ul{ padding-left:16px; margin:4px 0; } .fb-how{ padding-left:20px; margin:8px 0; font-size:14px; line-height:1.5; } .fb-how li{ margin:6px 0; } .fb-how code{ font-size:12px; overflow-wrap:anywhere; }
 .br-act{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:10px; }
 
 .banner{ background:var(--accent-soft); border:1px solid var(--accent); color:var(--ink); border-radius:10px; padding:10px 14px; margin-bottom:12px; font-size:14.5px; display:flex; justify-content:space-between; gap:10px; align-items:center; }
@@ -467,7 +467,7 @@ html{ -webkit-text-size-adjust:100%; text-size-adjust:100%; touch-action:manipul
     <div id="gegnerView" hidden><div id="gaRoot"></div></div>
   </div>
 </main>
-<footer class="wrap">Team-Board · Version 4.40 · letzte Aktualisierung 29.11.2026</footer>
+<footer class="wrap">Team-Board · Version 4.41 · letzte Aktualisierung 29.11.2026</footer>
 
 <script>
 window.MKFB=(function(){
@@ -2633,30 +2633,40 @@ function fbPanel(){var L=fbListe(),n=L.length,P=Math.ceil(n/FB_PAKET),pk=L.slice
     '<p class="sub" style="margin:0 0 8px">handball360 sperrt den automatischen Abruf. Darum lädt dein iPhone die fehlenden Berichte in Paketen herunter (über deinen Anschluss, wie von Hand), und du lädst sie hier hoch. Das Team-Board sortiert sie selbst ein: Oberliga und Pokal in Spiele/Liga/Gegner, Regional- und Verbandsliga ins Scouting.</p>'+
     (n?'<p class="sub" style="margin:0 0 8px"><b>'+n+' offen</b>: '+Object.keys(cnt).map(function(k){return nm[k]+" "+cnt[k]}).join(" · ")+(cnt.RL||cnt.VL?' <span class="note">(Regional-/Verbandsliga: beim ersten Mal sind auch Nummern anderer Ligen und künftige Spiele dabei – die merkt sich das Board und fragt sie nicht wieder an)</span>':'')+'</p>'+
       '<div class="fb-step"><b>1</b><div><button class="btn primary" type="button" data-fbgo>Paket 1 von '+P+' aufs iPhone laden ('+pk.length+')</button><div class="note">Kopiert die Liste und startet den Kurzbefehl „'+FB_KB+'“. Dauert etwa '+Math.max(1,Math.round(pk.length*3/60))+' Minuten.</div></div></div>'+
-      '<div class="fb-step"><b>2</b><div><label class="btn">PDFs hochladen<input type="file" accept="application/pdf,.pdf" multiple data-fbup hidden></label><div class="note">Im Ordner „Spielberichte“ (Dateien → iCloud Drive → Kurzbefehle) auf „Auswählen“ → „Alle auswählen“ → „Öffnen“.</div></div></div>'
+      '<div class="fb-step"><b>2</b><div><label class="btn">PDFs hochladen<input type="file" accept="application/pdf,.pdf" multiple data-fbup hidden></label><div class="note">Im Ordner „Spielberichte“ (iCloud Drive → Kurzbefehle) oben auf „Auswählen“ → „Alle auswählen“ → „Öffnen“.</div></div></div>'
       :'<p class="sub"><b>Alles da.</b> Neue Berichte erscheinen hier nach den nächsten Spielen.</p>')+
     '<ul class="list fb-log" id="fbLog">'+FB_LOG.map(function(l){return '<li class="'+(l[0]?"":"neg")+'"><span>'+l[1]+'</span></li>'}).join("")+'</ul>'+
-    '<details style="margin-top:10px"><summary style="cursor:pointer;font-weight:600">Kurzbefehl „'+FB_KB+'“ einrichten (einmalig)</summary>'+
-      '<ol class="fb-how"><li>App <b>Kurzbefehle</b> öffnen → <b>+</b> → oben den Namen <b>'+FB_KB+'</b> eintragen (genau so).</li>'+
-      '<li>Vorher in der App <b>Dateien</b> unter iCloud Drive → Kurzbefehle einen Ordner <b>Spielberichte</b> anlegen. Im Kurzbefehl als Erstes: <b>Ordnerinhalt abrufen</b> (Ordner „Spielberichte“) und <b>Datei löschen</b> („Löschen bestätigen“ aus) – so liegt im Ordner immer nur das aktuelle Paket.</li>'+
-      '<li><b>Zwischenablage abrufen</b>.</li>'+
-      '<li><b>Text teilen</b> → „Teilen bei: Neue Zeilen“.</li>'+
-      '<li><b>Wiederholen mit jedem Objekt</b>, darin:<br>· <b>Text</b>: <code>'+FB_URL+'</code> und dahinter die Variable <b>Wiederholungsobjekt</b><br>· <b>Inhalte von URL abrufen</b> (mit dem Text)<br>· <b>Namen festlegen</b>: Variable <b>Wiederholungsobjekt</b> und dahinter <code>.pdf</code><br>· <b>Datei sichern</b> → Ordner <b>Spielberichte</b>, „Fragen, wo gesichert werden soll“ aus, „Ersetzen“ an<br>· <b>Warten</b>: 2 Sekunden</li>'+
-      '<li>Nach „Wiederholen beenden“: <b>Mitteilung zeigen</b> „Fertig – jetzt im Team-Board hochladen“ und <b>URL öffnen</b> <code>'+esc(location.origin+location.pathname)+'#spiele</code>.</li></ol>'+
-      '<p class="note">Beim ersten Start fragt das iPhone, ob der Kurzbefehl handball360 aufrufen darf → „Immer erlauben“.</p></details>'+
+    '<details style="margin-top:10px"><summary style="cursor:pointer;font-weight:600">Kurzbefehl „'+FB_KB+'“ einrichten (einmalig, 7 Aktionen)</summary>'+
+      '<p class="note" style="margin:8px 0 4px">Vorher in der App <b>Dateien</b>: iCloud Drive → Ordner <b>Kurzbefehle</b> → neuen Ordner <b>Spielberichte</b> anlegen.</p>'+
+      '<p class="note" style="margin:0 0 4px">Dann App <b>Kurzbefehle</b> → <b>+</b> → oben auf den Namen tippen → <b>'+FB_KB+'</b> (genau so). Aktionen über das Suchfeld unten hinzufügen – in Klammern der englische Name, falls dein iPhone den deutschen nicht findet:</p>'+
+      '<ol class="fb-how">'+
+      '<li><b>Zwischenablage abrufen</b> <span class="note">(Get Clipboard)</span></li>'+
+      '<li><b>URLs aus Eingabe abrufen</b> <span class="note">(Get URLs from Input)</span> – nimmt automatisch die Zwischenablage</li>'+
+      '<li><b>Mit jedem wiederholen</b> <span class="note">(Repeat with Each)</span> – nimmt automatisch die URLs. Die nächsten Aktionen <u>in</u> den Wiederholen-Block ziehen:'+
+        '<ul><li><b>Inhalte von URL abrufen</b> <span class="note">(Get Contents of URL)</span> – als URL steht schon „Wiederholungsobjekt“</li>'+
+        '<li><b>Namen festlegen</b> <span class="note">(Set Name)</span> – ins Namensfeld tippen, über der Tastatur die Variable <b>Wiederholungsindex</b> wählen und direkt dahinter <b>.pdf</b> schreiben</li>'+
+        '<li><b>Datei sichern</b> <span class="note">(Save File)</span> – auf den Pfeil tippen: „Fragen, wo gesichert werden soll“ <b>aus</b>, Ordner <b>Spielberichte</b> wählen, „Ersetzen“ <b>an</b></li>'+
+        '<li><b>Warten</b> <span class="note">(Wait)</span> – 2 Sekunden (Pause, damit handball360 nicht sperrt)</li></ul></li>'+
+      '</ol>'+
+      '<p class="note">Fertig – oben rechts auf „Fertig“. Beim ersten Start fragt das iPhone, ob der Kurzbefehl handball360 aufrufen darf → „Immer erlauben“. Die Dateien heißen dann 1.pdf, 2.pdf …; welche Spielnummer dazugehört, merkt sich das Team-Board.</p></details>'+
     (n?'<details style="margin-top:8px"><summary style="cursor:pointer;font-weight:600">Ohne iPhone: Links dieses Pakets</summary><p class="note">Einzeln öffnen, als PDF sichern (Dateiname mit der Nummer, z. B. '+pk[0].id+'.pdf) und oben hochladen.</p><ul class="list">'+pk.map(function(x){return '<li><a href="'+FB_URL+x.id+'" target="_blank" rel="noopener">'+x.id+'</a><span class="sub">'+nm[x.k]+'</span></li>'}).join("")+'</ul></details>':'')+
     '<p class="note" style="margin-top:8px">Bitte höchstens 2–3 Pakete am Tag, damit handball360 nicht auch dich sperrt. Sobald der automatische Abruf wieder geht, holt GitHub den Rest selbst.</p></details>'}
 function fbRefresh(){[].forEach.call(document.querySelectorAll("#fbBox"),function(b){var w=document.createElement("div");w.innerHTML=fbPanel();var open=b.open;b.replaceWith(w.firstChild);if(open)document.getElementById("fbBox").open=true})}
 function fbLog(ok,t){FB_LOG.unshift([ok,t]);FB_LOG=FB_LOG.slice(0,40);var el=$("fbLog");if(el)el.innerHTML=FB_LOG.map(function(l){return '<li class="'+(l[0]?"":"neg")+'"><span>'+l[1]+'</span></li>'}).join("")}
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-fbgo]");if(!b)return;
-  var txt=fbListe().slice(0,FB_PAKET).map(function(x){return x.id}).join("\n"),go=function(){location.href="shortcuts://run-shortcut?name="+encodeURIComponent(FB_KB)};
+  var ids=fbListe().slice(0,FB_PAKET).map(function(x){return x.id}),S=fbStand();S.paket={ids:ids,t:Date.now()};fbSave(S);
+  var txt=ids.map(function(id){return FB_URL+id}).join("\n"),go=function(){location.href="shortcuts://run-shortcut?name="+encodeURIComponent(FB_KB)};
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(go,function(){prompt("Liste kopieren und dann den Kurzbefehl starten:",txt)});else prompt("Liste kopieren und dann den Kurzbefehl starten:",txt)});
 document.addEventListener("change",function(e){var t=e.target;if(t&&t.hasAttribute&&t.hasAttribute("data-fbup")){var fs=[].slice.call(t.files||[]);t.value="";if(fs.length)fbUpload(fs)}});
 // Hochladen: jede Datei lesen und einsortieren (Oberliga/Pokal → Gegner-Daten, RL/VL → Scouting); Unbrauchbares merken
 async function fbUpload(files){var S=fbStand(),h=fbHeute(),og=[],coach=isCoach(),nOk=0;
   try{await scEnsurePdf()}catch(e){fbLog(false,esc(e.message));return}
   fbLog(true,files.length+" Datei"+(files.length===1?"":"en")+" werden gelesen …");
-  for(var i=0;i<files.length;i++){var f=files[i],pid=+((f.name.match(/(\d{6,})/)||[])[1]||0);
+  var PK=S.paket||{ids:[],t:0};
+  for(var i=0;i<files.length;i++){var f=files[i],pid=+((f.name.match(/(\d{6,})/)||[])[1]||0),ix=(f.name.match(/^(\d{1,3})(?:\s*\d*)?(?:\.pdf)?$/i)||[])[1];
+    if(!pid&&ix){if(+ix>PK.ids.length)continue;   // Rest aus einem größeren früheren Paket
+      if(f.lastModified&&PK.t&&f.lastModified<PK.t-120000){fbLog(false,esc(f.name)+": ältere Datei aus einem früheren Paket – übersprungen");continue}
+      pid=PK.ids[+ix-1]}
     try{var buf=new Uint8Array(await f.arrayBuffer());
       if(String.fromCharCode.apply(null,buf.slice(0,4))!=="%PDF"){if(pid)S.nix[pid]=h;fbLog(false,esc(f.name)+": kein Spielbericht unter dieser Nummer");continue}
       var items=await gaPdfItems(buf),txt=gaLines(items).map(function(l){return l.t}).join("\n").toUpperCase();
