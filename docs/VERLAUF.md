@@ -492,3 +492,9 @@ alt/ + board.json          Nur für den einmaligen Umzug, danach löschen
   `updated` geändert. 10. Spieltag (28./29.11.) fehlt deshalb noch.
 - `spielberichte_abruf.js`: `holen(id)` mit 20-s-Zeitlimit und zweitem Versuch; zählt Antworten (`NETZ`). Ohne jede Antwort wird
   nichts gespeichert und der Lauf endet mit Fehler (Exit 1, rot, GitHub-Mail) statt mit falschem „Stand“.
+- Diagnose (Probelauf auf dem Arbeitszweig): `fetch failed (UND_ERR_CONNECT_TIMEOUT)` – GitHub-Server bekommen keine Verbindung
+  zu handball360, im Browser ist die Seite erreichbar (vermutlich Sperre für Rechenzentrums-/GitHub-Adressen). Nicht umgehen.
+- Abruf zeigt jetzt „Diagnose …“-Zeilen und „Abruf: x Antworten (y PDF)“; ohne ein einziges PDF → rot, nichts gespeichert.
+- Team-Board 4.30: selbst hochgeladene Berichte (Spielanalyse → Gegner → „Spielberichte hinzufügen“, Firestore `a_gegner`)
+  werden für den Trainerstab mit `gegner_daten.json` zusammengeführt (`subscribeUploads`/`pubApply`, auch Pokal über id/nr;
+  Lösch-Markierungen beachtet). Spielerinnen (kein Zugriff auf `a_*`) sehen sie erst nach dem nächsten erfolgreichen Abruf.
