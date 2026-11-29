@@ -14,14 +14,14 @@ Die Vorgeschichte aus Claude Chat und Cowork steht in `docs/VERLAUF.md` – vor 
 
 | Pfad | Inhalt |
 |---|---|
-| `index.html` | Team-Board 4.39: Firebase-Login, Leiste Start · `#spiele` · `#liga` (Oberliga/Pokal) · `#gegner` · `#team` · `#mehr`, dazu `#scouting`, `#auswertung` (Trainer: gewählte Spielerin), Ersteinrichtung/Umzug. Alte Adressen `#berichte`, `#pokal` leiten um |
+| `index.html` | Team-Board 4.40: Firebase-Login, Leiste Start · `#spiele` · `#liga` (Oberliga/Pokal) · `#gegner` · `#team` · `#mehr`, dazu `#scouting`, `#auswertung` (Trainer: gewählte Spielerin), Ersteinrichtung/Umzug. Alte Adressen `#berichte`, `#pokal` leiten um |
 | `analyse/index.html` | Spielanalyse 2.26 (Firebase-Modus, Präfix `a_`); **ohne Gegneranalyse** – der Reiter „Gegner“ führt zu `../#gegner` |
 | `training/index.html` | Trainertool 1.11 (Firebase-Modus, Präfix `t_`) |
 | `board.json`, `alt/` | Alte verschlüsselte Daten – **nur für den einmaligen Umzug**, danach löschen |
 | `gegner_daten.json` | Öffentliche Spielberichte (`games` = Oberliga), `ligen.RL`/`ligen.VL` (Regional-/Verbandsliga, nur Scouting), `cup`, Termine (`fixtures`); wird montags automatisch erneuert |
 | `spielberichte_abruf.js` | Node-Skript: zählt handball360-IDs ab `START_ID` hoch, lädt PDFs, schreibt `gegner_daten.json`. **Kleine Pakete:** höchstens `PAKET` (40) Anfragen je Lauf mit 1,5 s Pause; fertige Spiele, Spiele in der Zukunft, fremde Ligen (`data.scan.*.fremd`) und leere Nummern (eine Woche) werden nicht angefragt; Reihenfolge OL → Pokal → RL → VL → Neu-Einlesen (`g.ps` < `PARSER_STAND`). Fortschritt in `data.scan` |
 | `ga_parse.js` | PDF-Auslese (pdf.js) – **gleiche Logik wie im Team-Board** (`gaParse` vor `ga_module`); Änderungen an beiden Stellen synchron halten |
-| `.github/workflows/montag.yml` | Täglich 05:23 UTC (kleines Paket) und Montag 13:47 UTC Abruf, Commit durch „Gegneranalyse-Bot“. **handball360 sperrt GitHub seit Ende 11/2026** (Connect-Timeout) – dann nur `::warning::`, kein roter Lauf; fehlende Berichte per Upload im Team-Board (Gegner) |
+| `.github/workflows/montag.yml` | Täglich 05:23 UTC (kleines Paket) und Montag 13:47 UTC Abruf, Commit durch „Gegneranalyse-Bot“. **handball360 sperrt GitHub seit Ende 11/2026** (Connect-Timeout) – dann nur `::warning::`, kein roter Lauf; fehlende Berichte über „Fehlende Spielberichte“ (iPhone-Kurzbefehl + Upload, `fbPanel`) |
 | `.github/workflows/pages.yml` | Veröffentlicht die Website (Pages-Quelle „GitHub Actions“); läuft bei Push auf `main` und nach dem Montags-Abruf |
 | `manifest.webmanifest`, `sw.js`, `icons/` | PWA (installierbar, Service Worker cacht bewusst nichts) |
 | `moskitos2-update2.zip` | Älteres Update-Paket, überholt |
@@ -50,6 +50,10 @@ Die Vorgeschichte aus Claude Chat und Cowork steht in `docs/VERLAUF.md` – vor 
   (`VIEWS`). Liga und Pokal teilen eine Abschnittsliste `lgParts(comp)` (Ansicht und Export); Spiele zeigen erst den Kurzbericht
   (`brDetail(g)`), `brDetail(g,0)` = Rest, `brDetail(g,true)` = alles für den Export. **Ein Export-Menü** `xMenu(items,label,extra)`
   (top-level) für alle Bereiche – neue Exporte dort einhängen, keine eigenen Knopfreihen.
+- **Fehlende Spielberichte** (`fbPanel`/`fbListe`/`fbUpload`, seit 4.40, in Spiele für den Trainerstab und Scouting → Berichte hochladen):
+  Liste aus `league_fixtures`/`cup` (vergangen, noch kein Bericht) und Abtasten der RL/VL-Nummern (`FB_LIGEN`, Ende nach 15 fremden
+  Nummern); Paket (40) per Zwischenablage an den iOS-Kurzbefehl „Moskitos Spielberichte“ (`shortcuts://run-shortcut`). Upload sortiert:
+  OL/Pokal → `MKOpp.store` (a_gegner), RL/VL → `sc_berichte`. Gemerkt je Gerät in `localStorage mk2_fehlend` (fremd/offen/nix).
 - **Rollen:** Admin (alles + Verwaltung), Trainer (Board, Training, Analyse, Gegner, alle Profile, Scouting),
   Scout (sieht nach dem Login nur `#scouting`, Daten in `sc_spieler`/`sc_berichte`, siehe `docs/SCOUTING.md`),
   Spielerin (nur eigenes Profil, `team/summary`, Gegneranalyse – **keine fremden Daten, keine Rankings**,

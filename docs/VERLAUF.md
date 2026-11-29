@@ -607,3 +607,12 @@ alt/ + board.json          Nur für den einmaligen Umzug, danach löschen
   Verlauf bzw. Nummer ohne Bericht, eine Woche nicht erneut). Neu-Einlesen je Spiel über `g.ps` statt alles auf einmal. Termine aus
   `scan.OL.offen`, bei unvollständigem Lauf mit den bisherigen zusammengeführt. Workflow täglich 05:23 UTC + Montag 13:47 UTC.
   Simuliert (nachgebaute Saison, echte PDFs): nach ~10 Läufen alles da, danach ~14 Anfragen je Lauf; bei Sperre 5 Anfragen, nichts geändert.
+
+### 29.11.2026 – Fehlende Spielberichte per iPhone-Kurzbefehl (Team-Board 4.40)
+
+- Weil handball360 GitHub sperrt (und Browser-Abruf an CORS scheitert): Das Team-Board berechnet, welche Berichte fehlen, und gibt
+  sie in Paketen von 40 an einen iOS-Kurzbefehl (Zwischenablage + `shortcuts://run-shortcut?name=Moskitos%20Spielberichte`).
+  Der Kurzbefehl leert den Ordner „Spielberichte“, lädt jede Nummer (`<id>.pdf`, 2 s Pause) über den Handy-Anschluss, dann Upload
+  im Board (alle auswählen). Einsortieren nach Liga im Bericht; fremde/künftige/leere Nummern je Gerät gemerkt (`mk2_fehlend`).
+- RL/VL: noch keine Daten → Nummernfenster RL 428893+160, VL 399685+130; beim ersten Mal ~290 Nummern (≈ 8 Pakete), danach
+  nur noch neue. Hinweis: höchstens 2–3 Pakete am Tag.
