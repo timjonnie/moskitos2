@@ -14,7 +14,7 @@ Die Vorgeschichte aus Claude Chat und Cowork steht in `docs/VERLAUF.md` – vor 
 
 | Pfad | Inhalt |
 |---|---|
-| `index.html` | Team-Board 4.43: Firebase-Login, Leiste Start · `#spiele` · `#liga` (Oberliga/Pokal) · `#gegner` · `#team` · `#mehr`, dazu `#scouting`, `#auswertung` (Trainer: gewählte Spielerin), Ersteinrichtung/Umzug. Alte Adressen `#berichte`, `#pokal` leiten um |
+| `index.html` | Team-Board 4.44: Firebase-Login, Leiste Start · `#spiele` · `#liga` (Oberliga/Pokal) · `#gegner` · `#team` · `#mehr`, dazu `#scouting`, `#auswertung` (Trainer: gewählte Spielerin), Ersteinrichtung/Umzug. Alte Adressen `#berichte`, `#pokal` leiten um |
 | `analyse/index.html` | Spielanalyse 2.26 (Firebase-Modus, Präfix `a_`); **ohne Gegneranalyse** – der Reiter „Gegner“ führt zu `../#gegner` |
 | `training/index.html` | Trainertool 1.11 (Firebase-Modus, Präfix `t_`) |
 | `board.json`, `alt/` | Alte verschlüsselte Daten – **nur für den einmaligen Umzug**, danach löschen |
@@ -60,7 +60,8 @@ Die Vorgeschichte aus Claude Chat und Cowork steht in `docs/VERLAUF.md` – vor 
   Startseite (Trainerstab): Hinweis `#fbHint` „X Spielberichte fehlen → Jetzt holen“; `#fehlend` öffnet Spiele mit offenem Kasten
   (für die iPhone-Automation montags 19 Uhr).
 - **Rollen:** Admin (alles + Verwaltung), Trainer (Board, Training, Analyse, Gegner, alle Profile, Scouting),
-  Scout (sieht nach dem Login nur `#scouting`, Daten in `sc_spieler`/`sc_berichte`, siehe `docs/SCOUTING.md`),
+  Scout (sieht nach dem Login nur `#scouting`, Daten in `sc_spieler`/`sc_berichte`, siehe `docs/SCOUTING.md`; Liga-Faktoren in `SC_LIGEN`:
+  3. Liga 2 · RL 1,5 · OL 1 · VL 0,5),
   Spielerin (nur eigenes Profil, `team/summary`, Gegneranalyse – **keine fremden Daten, keine Rankings**,
   serverseitig über Regeln erzwungen).
 - **Datenschutz:** Repo ist **öffentlich**. Keine Zugangsdaten, Tokens oder personenbezogenen Daten committen

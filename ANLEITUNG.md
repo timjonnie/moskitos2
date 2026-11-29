@@ -194,7 +194,7 @@ Spielberichte genauso aus wie die der Gegner: Bilanz, Torphasen, Spielverläufe,
 
 **Team → Werkzeuge → „Scouting“** bzw. für Zugänge mit der Rolle **Scout** direkt nach dem Login (Scouts sehen nur das Scouting).
 Spielerinnen sehen es nicht. Reiter:
-- **Top 50 gesamt** und **Top 25 je Liga** nach Scout-Score (Liga-Faktor RL 1,25 · OL 1,0 · VL 0,75, gegnerbereinigt,
+- **Top 50 gesamt** und **Top 25 je Liga** nach Scout-Score (Liga-Faktor 3. Liga 2,0 · RL 1,5 · OL 1,0 · VL 0,5, gegnerbereinigt,
   Teamanteil, Konstanz, Disziplin; ab 4 Spielen). Moskitos 1/2/3 sind markiert. Tippen auf einen Namen öffnet das **Profil**
   (Leistung, Formkurve, Heim/Auswärts, gegen starke/schwache Gegner, alle Spiele) mit **Beobachten**, **Status**,
   **Torhüterin markieren** und **Notizen** – als PDF exportierbar.
