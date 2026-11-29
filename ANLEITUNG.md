@@ -197,7 +197,7 @@ Spielerinnen sehen es nicht. Reiter:
   (Scouts laden Spielberichte selbst hoch, Liga wird erkannt), **So wird gerechnet**.
 - **Export** (oben im Scouting): Gesamtbericht als PDF/Bild/Teilen, die aktuelle Ansicht als PDF und alle Spielerinnen als
   CSV für Excel – jeweils mit Erklärung der Berechnung und Legende der Spalten.
-- Scout-Zugang: Verwaltung → Neuer Zugang → Rolle **Scout**. Vorher die Firebase-Regeln ergänzen (`docs/SCOUTING.md`).
+- Scout-Zugang: Verwaltung → Neuer Zugang → Rolle **Scout**. Vorher die Regeln aus `firestore.rules` in der Firebase-Konsole einfügen (`docs/SCOUTING.md`).
 
 ## Als App aufs Handy
 

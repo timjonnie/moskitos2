@@ -26,8 +26,8 @@ Die Vorgeschichte aus Claude Chat und Cowork steht in `docs/VERLAUF.md` – vor 
 | `manifest.webmanifest`, `sw.js`, `icons/` | PWA (installierbar, Service Worker cacht bewusst nichts) |
 | `moskitos2-update2.zip` | Älteres Update-Paket, überholt |
 | `ANLEITUNG.md` | Anleitung für Menschen (Firebase-Ablauf, Stand 31.10.2026) |
-| `docs/SCOUTING.md` | Scouting-Tool: Rollen, Daten, Berechnung, nötige Ergänzung der Firestore-Regeln |
-| `firestore.rules` | **fehlt im Repo** (lag im Paket `datenbank-update`) |
+| `docs/SCOUTING.md` | Scouting-Tool: Rollen, Daten, Berechnung, Firestore-Regeln |
+| `firestore.rules` | Firestore-Regeln (Rollen admin/trainer/spielerin/scout); in der Firebase-Konsole einfügen. Bei neuen Sammlungen hier ergänzen und mit dem Emulator testen |
 
 ## Wichtige Eigenschaften
 

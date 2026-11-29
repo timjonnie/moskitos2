@@ -19,7 +19,7 @@ unten als neuen Abschnitt einfügen (oder in Claude Code einfügen: „Trag das 
 - Team-Board 4.1 und Spielanalyse 2.5 (29.10.2026) sind im Repo und laufen im Firebase-Modus
   (Projekt `moskitos2-fe016`). `fb.js`, `fbmod.js`, `mksite.js` und `ga_module.js` gibt es **nicht als eigene
   Dateien** – sie sind inline in `index.html`, `analyse/index.html` und `training/index.html` eingebettet.
-- **`firestore.rules` fehlt im Repo** (lag im Paket `datenbank-update`). Sollte als Referenz eingecheckt werden.
+- `firestore.rules` liegt seit 29.11.2026 im Repo (neu aus allen Zugriffen im Code abgeleitet, mit Emulator getestet).
 - `alt/`, `board.json` und `moskitos2-update2.zip` liegen noch im Repo (nach dem Umzug löschen).
 
 ## Zusammenfassungen
@@ -103,7 +103,7 @@ alt/ + board.json          Nur für den einmaligen Umzug, danach löschen
 | `team/summary` (inkl. `hash`), `profiles/{pid}` | berechnete Daten | `{j}` |
 | `users/{uid}` `{u, role, pid}`, `config/owner`, `tb_settings/map\|pending`, `rsvp/{k}_{id}__{pid}` | Verwaltung, Rückmeldungen | roh |
 
-- **`firestore.rules`:** Der Server erzwingt die Rollen (siehe Paket `datenbank-update`).
+- **`firestore.rules`:** Der Server erzwingt die Rollen (Datei im Repo, in der Firebase-Konsole einfügen).
 - **Firebase-Projekt:** `moskitos2-fe016`, Spark-Tarif, Firestore in `europe-west3`, Auth per E-Mail/Passwort,
   autorisierte Domain = GitHub-Pages-Domain.
 
@@ -543,10 +543,16 @@ alt/ + board.json          Nur für den einmaligen Umzug, danach löschen
   Top 25 je Liga, Beobachtungsliste inkl. Notizen, Torhüterinnen, Wochenbericht), aktueller Ansicht und CSV aller Spielerinnen
   (`scCsv`, BOM, Semikolon, Dezimalkomma, Erklärung am Ende). Jeder PDF-Export endet mit Erklärung (`scCalcHtml`) und Legende
   (`scLegendHtml`, als Absätze, damit nichts abgeschnitten wird).
-
 ### 29.11.2026 – Verwaltung am Handy
 
 - Screenshot: Zugangs-Karten in der Verwaltung unleserlich („Rolle“/„Spielerin“ buchstabenweise umgebrochen), weil `mkfit`
   Auswahllisten in die zweispaltige Karte quetschte. `mkfit` (alle drei Dateien gleich): Zellen mit `select`/`textarea` über die
   ganze Kartenbreite, Beschriftung ohne Umbruch (min. 5,5em), Auswahlliste max. 75 %. Verwaltung: Auswahl „Spielerin“ nur noch bei
   Zugängen mit Rolle Spielerin, sonst „–“. Team-Board 4.37.
+
+### 29.11.2026 – Firestore-Regeln
+
+- 29.11.2026: `firestore.rules` neu erstellt und eingecheckt. Abgeleitet aus allen Firestore-Zugriffen (Ersteinrichtung-Batch
+  users+config/owner, Verwaltung, publish, rsvp-Abfrage `where pid ==`, Module `a_*`/`t_*`, Scouting `sc_*`). Mit dem
+  Firestore-Emulator und `@firebase/rules-unit-testing` geprüft: 51 Fälle (Admin, Trainer, Spielerin, Scout, ohne Login) bestanden.
+  Rollen kommen aus `users/{uid}.role`; Spielerinnen sehen nur eigenes Profil/eigene Rückmeldungen und `team/summary`.

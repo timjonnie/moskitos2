@@ -52,20 +52,17 @@ Im Scouting oben unter **„Export“**:
 - **Alle Spielerinnen als CSV** (Excel: Semikolon, Dezimalkomma, UTF-8): Ränge, alle Kennzahlen, Beobachtung, Status,
   Torhüterin, Notizen; Erklärung unten in der Datei.
 
-## Firestore-Regeln (in der Firebase-Konsole ergänzen)
+## Firestore-Regeln
 
-Die Regeln liegen nicht im Repo. Für das Scouting müssen sie zwei neue Sammlungen für Admin, Trainer und Scout freigeben
-und die Rolle `scout` zulassen. Beispiel – an die vorhandene Hilfsfunktion für die Rolle anpassen:
+Die vollständigen Regeln liegen in `firestore.rules` im Repo-Root. Einfügen: Firebase-Konsole → Firestore Database →
+Regeln → alles ersetzen → Veröffentlichen. Scouting-Teil:
 
 ```
-function rolle() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role; }
-
-match /sc_spieler/{id}  { allow read, write: if request.auth != null && rolle() in ['admin', 'trainer', 'scout']; }
-match /sc_berichte/{id} { allow read, write: if request.auth != null && rolle() in ['admin', 'trainer', 'scout']; }
+match /sc_spieler/{id}  { allow read, write: if isCoach() || isScout(); }
+match /sc_berichte/{id} { allow read, write: if isCoach() || isScout(); }
 ```
 
-Falls die Regeln beim Anlegen von Zugängen die erlaubten Rollen prüfen (z. B. `role in ['admin','trainer','spielerin']`),
-dort `'scout'` ergänzen. Scouts brauchen sonst keinen Zugriff (kein `a_*`, `t_*`, `team/summary`, `profiles`, `rsvp`).
+Scouts haben sonst keinen Zugriff (kein `a_*`, `t_*`, `team/summary`, `profiles`, `rsvp`, keine fremden Zugänge).
 
 ## Datenschutz
 

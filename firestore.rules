@@ -1,0 +1,82 @@
+rules_version = '2';
+
+// Firestore-Regeln für Moskitos 2 (Team-Board, Spielanalyse, Trainertool, Scouting).
+// Rollen stehen in users/{uid}.role: admin, trainer, spielerin, scout.
+// Einfügen: Firebase-Konsole → Firestore Database → Regeln → alles ersetzen → Veröffentlichen.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------- Hilfsfunktionen ----------
+    function signedIn()   { return request.auth != null; }
+    function userPath()   { return /databases/$(database)/documents/users/$(request.auth.uid); }
+    function hasProfile() { return signedIn() && exists(userPath()); }
+    function myRole()     { return get(userPath()).data.role; }
+    function myPid()      { return get(userPath()).data.pid; }
+    function isAdmin()    { return hasProfile() && myRole() == 'admin'; }
+    function isCoach()    { return hasProfile() && myRole() in ['admin', 'trainer']; }
+    function isPlayer()   { return hasProfile() && myRole() == 'spielerin'; }
+    function isScout()    { return hasProfile() && myRole() == 'scout'; }
+    function ownerPath()  { return /databases/$(database)/documents/config/owner; }
+
+    // ---------- Zugänge ----------
+    // Eigenes Profil lesen (Login); Trainerstab liest alle (Namensabgleich, Teamwerte); nur Admin ändert.
+    // Ersteinrichtung: Der allererste Zugang legt sich selbst als Admin an – nur zusammen mit config/owner.
+    match /users/{uid} {
+      allow get:    if signedIn() && (request.auth.uid == uid || isCoach());
+      allow list:   if isCoach();
+      allow create: if isAdmin()
+                    || (signedIn() && request.auth.uid == uid
+                        && request.resource.data.role == 'admin'
+                        && !exists(ownerPath())
+                        && getAfter(ownerPath()).data.uid == request.auth.uid);
+      allow update, delete: if isAdmin();
+    }
+
+    match /config/owner {
+      allow read:   if signedIn();
+      allow create: if signedIn() && !exists(ownerPath()) && request.resource.data.uid == request.auth.uid;
+      allow update, delete: if false;
+    }
+
+    // Team-Board-Einstellungen (Namensabgleich, offene Zugänge aus dem Umzug)
+    match /tb_settings/{doc} {
+      allow read:  if isCoach();
+      allow write: if isAdmin();
+    }
+
+    // ---------- Daten für Spielerinnen ----------
+    // Teamwerte: alle Mitglieder lesen, der Trainerstab schreibt (publish im Team-Board).
+    match /team/summary {
+      allow read:  if isCoach() || isPlayer();
+      allow write: if isCoach();
+    }
+
+    // Profile: Trainerstab alle, Spielerin nur das eigene.
+    match /profiles/{pid} {
+      allow read:  if isCoach() || (isPlayer() && myPid() == pid);
+      allow write: if isCoach();
+    }
+
+    // Rückmeldungen (Zu-/Absage): Spielerin nur eigene, Trainerstab alle.
+    match /rsvp/{id} {
+      allow read:   if isCoach() || (isPlayer() && resource.data.pid == myPid());
+      allow create: if isCoach() || (isPlayer() && request.resource.data.pid == myPid());
+      allow update: if isCoach() || (isPlayer() && resource.data.pid == myPid() && request.resource.data.pid == myPid());
+      allow delete: if isCoach();
+    }
+
+    // ---------- Scouting (Admin, Trainer, Scout) ----------
+    match /sc_spieler/{id} {
+      allow read, write: if isCoach() || isScout();
+    }
+    match /sc_berichte/{id} {
+      allow read, write: if isCoach() || isScout();
+    }
+
+    // ---------- Spielanalyse (a_*) und Trainertool (t_*): nur Trainerstab ----------
+    // z. B. a_games, a_gegner, a_settings, t_games, t_players, t_sessions, t_srbelege, t_settings …
+    match /{col}/{doc=**} {
+      allow read, write: if col.matches('(a|t)_.+') && isCoach();
+    }
+  }
+}
