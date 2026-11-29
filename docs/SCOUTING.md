@@ -42,6 +42,16 @@ Scout-Zugänge legt der Admin unter **Verwaltung → Neuer Zugang** mit der Roll
 - **Wochenbericht** (Mo–So): Spielerin der Woche und Torschützinnen je Liga, Top-50-Bewegung (Aufsteigerinnen, neu,
   herausgefallen), Formstärkste; als PDF/PNG/Teilen.
 
+## Export
+
+Im Scouting oben unter **„Export“**:
+- **Gesamtbericht** (PDF, Bild, Teilen): Top 50 gesamt, Top 25 je Liga, Beobachtungsliste mit Status und Notizen,
+  Torhüterinnen, aktueller Wochenbericht – am Ende **Erklärung** (Berechnung) und **Legende** der Spalten.
+- **Diese Ansicht** als PDF (Top 50, Top 25 je Liga, Wochenbericht, Beobachtungsliste, Torhüterinnen), ebenfalls mit Erklärung
+  und Legende; im Profil „Profil als PDF“ (mit Erklärung), im Wochenbericht „Wochenbericht als PDF“.
+- **Alle Spielerinnen als CSV** (Excel: Semikolon, Dezimalkomma, UTF-8): Ränge, alle Kennzahlen, Beobachtung, Status,
+  Torhüterin, Notizen; Erklärung unten in der Datei.
+
 ## Firestore-Regeln (in der Firebase-Konsole ergänzen)
 
 Die Regeln liegen nicht im Repo. Für das Scouting müssen sie zwei neue Sammlungen für Admin, Trainer und Scout freigeben

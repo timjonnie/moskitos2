@@ -85,6 +85,8 @@ li.pk-own{ background:var(--accent-soft); margin:0 -8px; padding-left:8px; paddi
 .sc-search{ display:flex; flex-direction:column; gap:4px; margin-top:12px; font-size:13px; color:var(--muted); } .sc-search input{ font:inherit; font-size:15px; padding:9px 11px; border:1px solid var(--line); border-radius:9px; background:var(--panel); color:var(--ink); }
 .sc-lab{ display:inline-flex; flex-direction:column; gap:4px; font-size:13px; color:var(--muted); } .sc-lab select{ font:inherit; font-size:15px; padding:8px 10px; border:1px solid var(--line); border-radius:9px; background:var(--panel); color:var(--ink); }
 .sc-star{ display:flex; flex-direction:column; gap:4px; padding:12px 14px; border-radius:12px; background:var(--accent-soft,rgba(194,65,12,.08)); margin-bottom:10px; } .sc-big{ font-size:24px; }
+.sc-leg p{ margin:6px 0; font-size:14px; }
+.sc-exp{ margin-top:12px; border-top:1px solid var(--line); padding-top:10px; } .sc-exp summary{ cursor:pointer; font-weight:600; color:var(--accent); }
 .sc-acts{ display:flex; flex-wrap:wrap; gap:8px; align-items:flex-end; } .sc-note{ display:flex; flex-direction:column; gap:6px; margin-top:8px; } .sc-note textarea{ font:inherit; font-size:15px; padding:9px 11px; border:1px solid var(--line); border-radius:9px; background:var(--panel); color:var(--ink); min-height:64px; }
 .br-sc{ display:grid; grid-template-columns:1fr 1fr; gap:14px; } .br-sh{ font-weight:600; font-size:14px; } .br-sc .list li{ font-size:13.5px; }
 .br-g.pk-own{ margin:0 -8px; padding:0 8px; }
@@ -452,7 +454,7 @@ html{ -webkit-text-size-adjust:100%; text-size-adjust:100%; touch-action:manipul
     </div>
   </div>
 </main>
-<footer class="wrap">Team-Board · Version 4.35 · letzte Aktualisierung 29.11.2026</footer>
+<footer class="wrap">Team-Board · Version 4.36 · letzte Aktualisierung 29.11.2026</footer>
 
 <script>
 window.MKFB=(function(){
@@ -2466,7 +2468,11 @@ function scCompute(bis){var all=scGames().filter(function(g){return !bis||g.date
   var top=rk(L.filter(function(p){return p.ranked}));top.forEach(function(p){p.rG=p._r});
   SC_LIGEN.forEach(function(l){rk(top.filter(function(p){return p.liga===l.k})).forEach(function(p){p.rL=p._r})});
   return {all:L,top:top,games:all,rank:rank}}
-function scExpBtns(lbl){var sh=!!(navigator.canShare&&navigator.share);return '<div class="lg-exp" style="border:0;padding-top:0;margin-top:10px">'+(sh?'<button class="btn small primary" type="button" data-scx="share">Teilen …</button>':'')+'<button class="btn small'+(sh?'':' primary')+'" type="button" data-scx="pdf">'+lbl+'</button><button class="btn small" type="button" data-scx="png">Als Bild (PNG)</button></div>'}
+function scExpBtns(lbl,what){var sh=!!(navigator.canShare&&navigator.share),w=' data-scw="'+(what||"view")+'"';return '<div class="lg-exp" style="border:0;padding-top:0;margin-top:10px">'+(sh?'<button class="btn small primary" type="button" data-scx="share"'+w+'>Teilen …</button>':'')+'<button class="btn small'+(sh?'':' primary')+'" type="button" data-scx="pdf"'+w+'>'+lbl+'</button><button class="btn small" type="button" data-scx="png"'+w+'>Als Bild (PNG)</button></div>'}
+function scExportPanel(){var tabL={top:"Top 50",liga:"Top 25 je Liga",week:"Wochenbericht",watch:"Beobachtungsliste",tw:"Torhüterinnen",calc:"Erklärung",up:"Top 50"}[SCV.tab]||"Ansicht";
+  return '<details class="sc-exp"><summary>Export</summary><p class="sub" style="margin:6px 0 0"><b>Gesamtbericht</b>: Top 50, Top 25 je Liga, Beobachtungsliste mit Notizen, Torhüterinnen, Wochenbericht – mit Erklärung und Legende.</p>'+scExpBtns("Gesamtbericht als PDF","all")+
+    '<p class="sub" style="margin:10px 0 0"><b>Diese Ansicht</b> ('+tabL+') mit Erklärung und Legende:</p><div class="lg-exp" style="border:0;padding-top:0;margin-top:6px"><button class="btn small" type="button" data-scx="pdf" data-scw="view">'+tabL+' als PDF</button></div>'+
+    '<p class="sub" style="margin:10px 0 0"><b>Alle Spielerinnen</b> mit allen Kennzahlen, Status und Notizen als Tabelle für Excel:</p><div class="lg-exp" style="border:0;padding-top:0;margin-top:6px"><button class="btn small" type="button" data-sccsv>Als CSV (Excel)</button></div></details>'}
 function scMeta(k){return SCD.sp[scDocId(k)]||{}}
 function scFmt(x,d){return (Math.round(x*Math.pow(10,d==null?1:d))/Math.pow(10,d==null?1:d)).toFixed(d==null?1:d).replace(".",",")}
 function scTrend(p){var t=p.trend;return Math.abs(t)<0.3?'<span class="sc-tr">→</span>':t>0?'<span class="sc-tr up">▲</span>':'<span class="sc-tr dn">▼</span>'}
@@ -2541,7 +2547,7 @@ function renderScouting(){var root=$("scRoot");if(!root)return;if(!scCan()){root
   var TABS=[["top","Top 50 gesamt"],["liga","Top 25 je Liga"],["week","Wochenbericht"],["watch","Beobachtungsliste"],["tw","Torhüterinnen"],["up","Berichte hochladen"],["calc","So wird gerechnet"]];
   var h='<div class="panel"><h1 class="lg-h1">Scouting</h1><p class="sub">'+SC_LIGEN.map(function(l){var n=cnt[l.k]||0;return l.name+': '+n+' Spiel'+(n===1?'':'e')}).join(" · ")+' · Stand '+esc((PUB&&PUB.updated)||"–")+'</p>'+
     '<div class="lg-tabs" role="tablist">'+TABS.map(function(t){return '<button type="button" role="tab" data-sctab="'+t[0]+'" aria-selected="'+(SCV.tab===t[0])+'">'+t[1]+'</button>'}).join("")+'</div>'+
-    '<label class="sc-search">Suche <input type="search" data-scq value="'+esc(SCV.q)+'" placeholder="Name oder Verein"></label></div>';
+    '<label class="sc-search">Suche <input type="search" data-scq value="'+esc(SCV.q)+'" placeholder="Name oder Verein"></label>'+scExportPanel()+'</div>';
   var q=SCV.q.toLowerCase();function flt(L){return q?L.filter(function(p){return (p.name+" "+p.team).toLowerCase().indexOf(q)>=0}):L}
   if(q){var hits=flt(C.all).sort(function(a,b){return b.score-a.score}).slice(0,40);h+='<section class="panel lg-sec"><h2>Suchergebnis</h2>'+scTable(hits)+'</section>'}
   else if(SCV.tab==="top")h+='<section class="panel lg-sec"><h2>Top 50 über alle Ligen</h2>'+scTable(C.top.slice(0,50))+'</section>';
@@ -2553,15 +2559,7 @@ function renderScouting(){var root=$("scRoot");if(!root)return;if(!scCan()){root
   else if(SCV.tab==="up")h+='<section class="panel lg-sec"><h2>Berichte hochladen</h2><p class="sub">Spielberichte (PDF, auch „dhb_acta_completa_pdf.php“ von handball360) aus Regionalliga, Oberliga und Verbandsliga. Die Liga wird aus dem Bericht erkannt.</p>'+
     '<label class="btn primary" style="display:inline-flex;margin-top:8px">PDFs auswählen<input type="file" accept="application/pdf,.pdf,.php" multiple data-scup style="display:none"></label><ul class="note" id="scLog" style="margin:8px 0 0;padding-left:18px">'+(SCD.log||[]).map(function(l){return '<li class="'+(l[0]?"":"neg")+'">'+l[1]+'</li>'}).join("")+'</ul>'+
     '<p class="sub" style="margin-top:10px">Hochgeladen: '+SCD.ber.length+' Bericht'+(SCD.ber.length===1?'':'e')+'.</p></section>';
-  else h+='<section class="panel lg-sec"><h2>So wird gerechnet</h2><ul class="list" style="font-size:14px">'+
-    '<li><span><b>Scout-Score</b> = gegnerbereinigte Tore je Spiel × Liga-Faktor × Rollenfaktor × Konstanzfaktor − Disziplin</span></li>'+
-    '<li><span><b>Liga-Faktor:</b> '+SC_LIGEN.map(function(l){return l.name+" "+scFmt(l.f,2)}).join(", ")+'</span></li>'+
-    '<li><span><b>Gegnerbereinigt:</b> Tore gegen den Tabellenersten zählen ×1,2, gegen den Letzten ×0,8 (dazwischen gleichmäßig).</span></li>'+
-    '<li><span><b>Rollenfaktor:</b> 0,9 + Anteil an den Teamtoren (zwischen 0,9 und 1,3) – Leistungsträgerinnen zählen mehr.</span></li>'+
-    '<li><span><b>Konstanzfaktor:</b> 1,1 bei sehr gleichmäßigen Leistungen bis 0,9 bei starken Schwankungen.</span></li>'+
-    '<li><span><b>Disziplin:</b> −0,15 je Zeitstrafe pro Spiel, −0,5 je Disqualifikation pro Spiel.</span></li>'+
-    '<li><span><b>Form:</b> gegnerbereinigte Tore der letzten 3 Spiele; ▲/▼ gegenüber dem Saisonschnitt.</span></li>'+
-    '<li><span><b>Rangliste</b> ab '+SC_MIN+' Spielen und mindestens einem Tor. Grundlage sind nur offizielle Spielberichte (keine Würfe, Assists oder Paraden).</span></li></ul></section>';
+  else h+='<section class="panel lg-sec"><h2>So wird gerechnet</h2>'+scCalcHtml()+'</section><section class="panel lg-sec"><h2>Legende der Tabellen</h2>'+scLegendHtml()+'</section>';
   root.innerHTML=h}
 // Firestore: Scout-Daten und hochgeladene Berichte
 function scSubscribe(){if(SCD.sub||!CTX||!scCan())return;SCD.sub=true;var fs=CTX.fs;
@@ -2585,30 +2583,73 @@ async function scUpload(files){SCD.log=SCD.log||[];function log(ok,t){SCD.log.un
       g.liga=/REGIONALLIGA/.test(txt)?"RL":/VERBANDSLIGA/.test(txt)?"VL":"OL";var pid=(f.name.match(/(\d{6,})/)||[])[1];if(pid){g.id=+pid;g.pdf="https://handball360.isquad.de/dhb_acta_completa_pdf.php?id_partido="+pid}
       await CTX.fs.collection("sc_berichte").doc(scDocId(g.nr||g.id)).set(MKFB.enc(g));log(true,scLiga(g.liga).k+" · "+(g.st?"ST"+g.st+" ":"")+dd(g.date)+" "+esc(g.home)+" – "+esc(g.away)+" "+g.score[0]+":"+g.score[1])}
     catch(e){log(false,esc(f.name)+": "+esc(e&&e.code?fbErr(e):(e&&e.message)||"nicht lesbar"))}}}
-async function scExport(kind,btn){var X=window.MKOpp&&MKOpp.x,old=btn.textContent;btn.disabled=true;btn.textContent="Wird erstellt …";
-  try{var C=scCompute(),S,head,name;var de=document.documentElement,th=de.getAttribute("data-theme");de.setAttribute("data-theme","light");
-    try{if(SCV.profile){var p=C.all.filter(function(x){return x.key===SCV.profile})[0];var host=document.createElement("div");host.innerHTML=scProfileHtml(p,C);
-        S=[].slice.call(host.querySelectorAll("section.lg-sec")).filter(function(s){return !/Scouting/.test(s.querySelector("h2").textContent)}).map(function(s){var h2=s.querySelector("h2").textContent;s.querySelector("h2").remove();return [h2,s.innerHTML]});
-        var m=scMeta(p.key);if((m.notes||[]).length||m.status)S.push(["Scouting",'<ul class="list">'+(m.status?'<li><span>Status</span><b>'+esc(m.status)+'</b></li>':'')+(m.notes||[]).map(function(x){return '<li><span>'+esc(x.t)+' <span class="sub">('+esc(x.by||"")+', '+esc(x.d||"")+')</span></span></li>'}).join("")+'</ul>']);
-        head={eyebrow:"SCOUTING · SPIELERINNEN-PROFIL",title:p.name,sub:p.team+" · "+scLiga(p.liga).name+" · Score "+scFmt(p.score,2)+(p.rG?" · Rang "+p.rG+" gesamt":""),note:"Aus offiziellen Spielberichten berechnet · nur für den internen Gebrauch"};name="Scouting_"+MKOpp.x.slug(p.name)}
-      else{var W=scWeekly(SCV.week),host2=document.createElement("div");host2.innerHTML=scWeeklyHtml(W);
-        [].slice.call(host2.querySelectorAll(".sc-star")).forEach(function(st){var nm=st.querySelector(".sc-pl b"),tm=st.querySelector(".sc-pl .sub"),gl=st.querySelector(".sc-big"),gm=st.querySelector(":scope > .sub");
-          var u=document.createElement("ul");u.className="list";u.innerHTML='<li><span><b>Spielerin der Woche: '+esc(nm?nm.textContent:"")+'</b> · '+esc(tm?tm.textContent:"")+(gm?'<br>'+esc(gm.textContent):'')+'</span><span>'+esc(gl?gl.textContent:"")+'</span></li>';st.replaceWith(u)});
-        S=[].slice.call(host2.querySelectorAll("section.lg-sec")).map(function(s){var h2=s.querySelector("h2").textContent;s.querySelector("h2").remove();return [h2,s.innerHTML]});
-        S.push(["Top 50 gesamt",scTable(C.top.slice(0,50))]);var e=new Date(W.end+"T12:00:00");e.setDate(e.getDate()-1);
-        head={eyebrow:"SCOUTING · WOCHENBERICHT",title:"Woche "+dd(W.week)+" – "+dd(e.toISOString().slice(0,10)),sub:SC_LIGEN.map(function(l){return l.k+" ×"+scFmt(l.f,2)}).join(" · ")+" · Stand "+((PUB&&PUB.updated)||""),note:"Aus offiziellen Spielberichten berechnet · nur für den internen Gebrauch"};name="Scouting_Wochenbericht_"+W.week}}
+// Erklärung und Legende (Tool-Reiter „So wird gerechnet“ und jeder Export)
+function scCalcHtml(){return '<ul class="list" style="font-size:14px">'+
+    '<li><span><b>Scout-Score</b> = gegnerbereinigte Tore je Spiel × Liga-Faktor × Rollenfaktor × Konstanzfaktor − Disziplin</span></li>'+
+    '<li><span><b>Liga-Faktor:</b> '+SC_LIGEN.map(function(l){return l.name+" "+scFmt(l.f,2)}).join(", ")+'</span></li>'+
+    '<li><span><b>Gegnerbereinigt:</b> Tore gegen den Tabellenersten zählen ×1,2, gegen den Letzten ×0,8 (dazwischen gleichmäßig).</span></li>'+
+    '<li><span><b>Rollenfaktor:</b> 0,9 + Anteil an den Teamtoren (zwischen 0,9 und 1,3) – Leistungsträgerinnen zählen mehr.</span></li>'+
+    '<li><span><b>Konstanzfaktor:</b> 1,1 bei sehr gleichmäßigen Leistungen bis 0,9 bei starken Schwankungen.</span></li>'+
+    '<li><span><b>Disziplin:</b> −0,15 je Zeitstrafe pro Spiel, −0,5 je Disqualifikation pro Spiel.</span></li>'+
+    '<li><span><b>Form:</b> gegnerbereinigte Tore der letzten 3 Spiele; ▲/▼ gegenüber dem Saisonschnitt.</span></li>'+
+    '<li><span><b>Rangliste</b> ab '+SC_MIN+' Spielen und mindestens einem Tor. Grundlage sind nur offizielle Spielberichte (keine Würfe, Assists oder Paraden).</span></li></ul>'}
+function scLegendHtml(){return '<div class="sc-leg">'+
+    [["#","Rang in dieser Liste"],["Spielerin","Name, Verein und Liga (RL = Regionalliga Südwest, OL = Oberliga Saar, VL = Verbandsliga Saar); Moskitos 1/2/3 sind hervorgehoben"],
+     ["Sp","Spiele laut Spielbericht (im Kader)"],["Tore","alle Tore inkl. 7m"],["T/Sp","Tore je Spiel"],["7m","verwandelte / geworfene Siebenmeter"],
+     ["Anteil","Anteil an allen Toren ihres Teams in den Spielen, in denen sie dabei war"],["Form","gegnerbereinigte Tore der letzten 3 Spiele; ▲ besser, ▼ schlechter als ihr Saisonschnitt, → gleich"],
+     ["Score","Scout-Score (siehe Erklärung) – je höher, desto besser"]].map(function(r){return '<p><b>'+r[0]+'</b> – '+r[1]+'</p>'}).join("")+'</div>'}
+function scSecs(html){var host=document.createElement("div");host.innerHTML=html;
+  [].slice.call(host.querySelectorAll(".sc-star")).forEach(function(st){var nm=st.querySelector(".sc-pl b"),tm=st.querySelector(".sc-pl .sub"),gl=st.querySelector(".sc-big"),gm=st.querySelector(":scope > .sub");
+    var u=document.createElement("ul");u.className="list";u.innerHTML='<li><span><b>Spielerin der Woche: '+esc(nm?nm.textContent:"")+'</b> · '+esc(tm?tm.textContent:"")+(gm?'<br>'+esc(gm.textContent):'')+'</span><span>'+esc(gl?gl.textContent:"")+'</span></li>';st.replaceWith(u)});
+  return [].slice.call(host.querySelectorAll("section.lg-sec")).map(function(s){var h2=s.querySelector("h2"),t=h2?h2.textContent:"";if(h2)h2.remove();return [t,s.innerHTML]})}
+function scWatchExport(C){var L=C.all.filter(function(p){return scMeta(p.key).watch}).sort(function(a,b){return b.score-a.score});
+  if(!L.length)return '<p class="sub">Niemand auf der Beobachtungsliste.</p>';
+  return '<table class="lgt"><tr><th>Spielerin</th><th>Status</th><th class="n">Sp</th><th class="n">T/Sp</th><th class="n">Score</th><th class="n">Rang</th></tr>'+L.map(function(p){var m=scMeta(p.key);return '<tr class="'+(p.own?"own":"")+'"><td>'+scName(p)+'</td><td>'+esc(m.status||"–")+'</td><td class="n">'+p.sp+'</td><td class="n">'+scFmt(p.tpg)+'</td><td class="n">'+scFmt(p.score,2)+'</td><td class="n">'+(p.rG||"–")+'</td></tr>'}).join("")+'</table>'+
+    L.filter(function(p){return (scMeta(p.key).notes||[]).length}).map(function(p){var m=scMeta(p.key);return '<h3>'+esc(p.name)+' · '+esc(shortName(p.team))+'</h3><ul class="list">'+m.notes.slice().reverse().map(function(x){return '<li><span>'+esc(x.t)+' <span class="sub">('+esc(x.by||"")+', '+esc(x.d||"")+')</span></span></li>'}).join("")+'</ul>'}).join("")}
+// Export: what = all (Gesamtbericht) | view (aktuelle Ansicht/Profil/Woche)
+async function scExport(kind,btn){var X=window.MKOpp&&MKOpp.x,old=btn.textContent,what=btn.dataset.scw||"view";btn.disabled=true;btn.textContent="Wird erstellt …";
+  try{var C=scCompute(),S=[],head,name,note="Aus offiziellen Spielberichten berechnet · nur für den internen Gebrauch · Erklärung und Legende am Ende",stand=" · Stand "+((PUB&&PUB.updated)||""),cnt={};
+    C.games.forEach(function(g){cnt[g.liga]=(cnt[g.liga]||0)+1});var ligen=SC_LIGEN.map(function(l){return l.k+" ×"+scFmt(l.f,2)+" ("+(cnt[l.k]||0)+" Sp.)"}).join(" · ");
+    var de=document.documentElement,th=de.getAttribute("data-theme");de.setAttribute("data-theme","light");
+    try{var tops=function(){return [["Top 50 über alle Ligen",scTable(C.top.slice(0,50))]]},ligas=function(){return SC_LIGEN.map(function(l){return ["Top 25 "+l.name,cnt[l.k]?scTable(C.top.filter(function(p){return p.liga===l.k}).slice(0,25)):'<p class="sub">Noch keine Spielberichte.</p>']})};
+      var week=function(w){var W=scWeekly(w),e=new Date(W.end+"T12:00:00");e.setDate(e.getDate()-1);return {secs:scSecs(scWeeklyHtml(W)).map(function(s){return ["Woche "+dd(W.week)+"–"+dd(e.toISOString().slice(0,10))+": "+s[0],s[1]]}),label:dd(W.week)+" – "+dd(e.toISOString().slice(0,10))+e.getFullYear(),w:W.week}};
+      if(what==="all"){var ws=scWeeks(C),wk=ws.length?week(SCV.week&&ws.indexOf(SCV.week)>=0?SCV.week:ws[0]):null;
+        S=tops().concat(ligas(),[["Beobachtungsliste",scWatchExport(C)],["Torhüterinnen",scGoalies(C)]],wk?wk.secs:[]);
+        head={eyebrow:"SCOUTING · GESAMTBERICHT",title:"Scouting Frauen "+((PUB&&PUB.season)||""),sub:ligen+stand,note:note};name="Scouting_Gesamtbericht_"+TODAY_ISO()}
+      else if(SCV.profile){var p=C.all.filter(function(x){return x.key===SCV.profile})[0];
+        S=scSecs(scProfileHtml(p,C)).filter(function(s){return s[0]!=="Scouting"});var m=scMeta(p.key);
+        if((m.notes||[]).length||m.status||m.watch||m.tw)S.push(["Scouting",'<ul class="list">'+(m.watch?'<li><span>Auf der Beobachtungsliste</span><b>★</b></li>':'')+(m.status?'<li><span>Status</span><b>'+esc(m.status)+'</b></li>':'')+(m.tw?'<li><span>Position</span><b>Torhüterin</b></li>':'')+(m.notes||[]).map(function(x){return '<li><span>'+esc(x.t)+' <span class="sub">('+esc(x.by||"")+', '+esc(x.d||"")+')</span></span></li>'}).join("")+'</ul>']);
+        head={eyebrow:"SCOUTING · SPIELERINNEN-PROFIL",title:p.name,sub:p.team+" · "+scLiga(p.liga).name+" · Score "+scFmt(p.score,2)+(p.rG?" · Rang "+p.rG+" gesamt":"")+stand,note:note};name="Scouting_"+MKOpp.x.slug(p.name)}
+      else if(SCV.tab==="week"){var w2=week(SCV.week);S=w2.secs.concat([["Top 50 über alle Ligen",scTable(C.top.slice(0,50))]]);
+        head={eyebrow:"SCOUTING · WOCHENBERICHT",title:"Woche "+w2.label,sub:ligen+stand,note:note};name="Scouting_Wochenbericht_"+w2.w}
+      else{var T={top:["Top 50 gesamt",tops],liga:["Top 25 je Liga",ligas],watch:["Beobachtungsliste",function(){return [["Beobachtungsliste",scWatchExport(C)]]}],tw:["Torhüterinnen",function(){return [["Torhüterinnen",scGoalies(C)]]}],
+          calc:["So wird gerechnet",function(){return []}],up:["Top 50 gesamt",tops]}[SCV.tab]||["Top 50 gesamt",tops];
+        S=T[1]();head={eyebrow:"SCOUTING · "+T[0].toUpperCase(),title:T[0],sub:ligen+stand,note:note};name="Scouting_"+MKOpp.x.slug(T[0])+"_"+TODAY_ISO()}
+      S.push(["Erklärung: So wird gerechnet",scCalcHtml()]);if(!SCV.profile||what==="all")S.push(["Legende der Tabellen",scLegendHtml()])}
     finally{if(th==null)de.removeAttribute("data-theme");else de.setAttribute("data-theme",th)}
     var B=await lvBlocks(false,{sections:S,head:head});
     if(kind==="pdf")X.save(await X.pdf(X.pages(B,false)),name+".pdf");else if(kind==="png")X.save(await X.blob(X.long(B,false),"image/png"),name+".png");
     else{var f=new File([await X.pdf(X.pages(B,false))],name+".pdf",{type:"application/pdf"});if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:head.title});else X.save(f,f.name)}}
   catch(err){if(!err||err.name!=="AbortError")alert("Export nicht möglich: "+((err&&err.message)||err))}finally{btn.disabled=false;btn.textContent=old}}
+function TODAY_ISO(){return new Date().toISOString().slice(0,10)}
+// Alle Spielerinnen als CSV (Excel: Semikolon, Dezimalkomma, UTF-8 mit BOM)
+function scCsv(){var C=scCompute(),n=function(x,d){return (Math.round(x*Math.pow(10,d))/Math.pow(10,d)).toFixed(d).replace(".",",")},q=function(s){s=String(s==null?"":s);return /[;"\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
+  var H=["Rang gesamt","Rang Liga","Spielerin","Verein","Liga","Liga-Faktor","Rückennummer","Spiele","Tore","Feldtore","7m-Tore","7m-Versuche","Tore je Spiel","Gegnerbereinigt je Spiel","Anteil Teamtore %","Form (letzte 3)","Trend","Streuung","Zeitstrafen","Verwarnungen","Disqualifikationen","Scout-Score","In Rangliste","Moskitos","Beobachtung","Status","Torhüterin","Notizen"];
+  var rows=C.all.slice().sort(function(a,b){return (a.rG||9999)-(b.rG||9999)||b.score-a.score}).map(function(p){var m=scMeta(p.key);
+    return [p.rG||"",p.rL||"",p.name,p.team,scLiga(p.liga).name,n(scLiga(p.liga).f,2),p.nr,p.sp,p.t,p.t-p.pg,p.pg,p.pa,n(p.tpg,2),n(p.adj,2),Math.round(p.share*100),n(p.form,2),p.trend>=0.3?"besser":p.trend<=-0.3?"schlechter":"gleich",n(p.cv,2),p.two,p.warn,p.disq,n(p.score,2),p.ranked?"ja":"nein",p.own?scOwnLabel(p.team):"",m.watch?"ja":"",m.status||"",m.tw?"ja":"",(m.notes||[]).map(function(x){return x.t+" ("+(x.by||"")+", "+(x.d||"")+")"}).join(" | ")].map(q).join(";")});
+  var expl=["","Erklärung:","Scout-Score = gegnerbereinigte Tore je Spiel × Liga-Faktor × Rollenfaktor (0,9 + Teamanteil, max. 1,3) × Konstanzfaktor (1,1 … 0,9) − 0,15 je Zeitstrafe/Spiel − 0,5 je Disqualifikation/Spiel",
+    "Gegnerbereinigt: Tore gegen den Tabellenersten ×1,2, gegen den Letzten ×0,8; Form = gegnerbereinigte Tore der letzten 3 Spiele; Streuung = Schwankung der Tore (klein = konstant)",
+    "Liga-Faktor: "+SC_LIGEN.map(function(l){return l.name+" "+n(l.f,2)}).join(", ")+"; Rangliste ab "+SC_MIN+" Spielen. Quelle: offizielle Spielberichte, Stand "+((PUB&&PUB.updated)||"")+". Nur für den internen Gebrauch."].map(q);
+  var blob=new Blob(["﻿"+[H.map(q).join(";")].concat(rows,expl).join("\r\n")],{type:"text/csv;charset=utf-8"});
+  (window.MKOpp&&MKOpp.x&&MKOpp.x.save?MKOpp.x.save:function(b,nm){var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=nm;document.body.appendChild(a);a.click();a.remove()})(blob,"Scouting_Spielerinnen_"+TODAY_ISO()+".csv")}
 document.addEventListener("click",function(e){var t=e.target;if(!t.closest||!$("scRoot")||!$("scRoot").contains(t))return;
   var a=t.closest("[data-sctab]");if(a){SCV.tab=a.dataset.sctab;SCV.q="";renderScouting();return}
   a=t.closest("[data-scp]");if(a){SCV.profile=a.dataset.scp;renderScouting();window.scrollTo(0,0);return}
   a=t.closest("[data-scback]");if(a){e.preventDefault();SCV.profile=null;renderScouting();return}
   a=t.closest("[data-scset]");if(a&&SCV.profile){var k=a.dataset.scset,m=scMeta(SCV.profile),o={};o[k]=!m[k];scSetMeta(SCV.profile,o);return}
   a=t.closest("[data-scaddnote]");if(a&&SCV.profile){var ta=$("scRoot").querySelector("[data-scnote]"),v=(ta&&ta.value||"").trim();if(!v)return;var m2=scMeta(SCV.profile);scSetMeta(SCV.profile,{notes:(m2.notes||[]).concat([{t:v,by:SES.u,d:new Date().toLocaleDateString("de-DE")}])});return}
-  a=t.closest("[data-scx]");if(a){scExport(a.dataset.scx,a);return}});
+  a=t.closest("[data-scx]");if(a){scExport(a.dataset.scx,a);return}
+  a=t.closest("[data-sccsv]");if(a){scCsv();return}});
 document.addEventListener("change",function(e){var t=e.target;if(!t||!t.closest||!$("scRoot")||!$("scRoot").contains(t))return;
   if(t.hasAttribute("data-scweek")){SCV.week=t.value;renderScouting()}else if(t.hasAttribute("data-scstat")&&SCV.profile){scSetMeta(SCV.profile,{status:t.value})}else if(t.hasAttribute("data-scup")){var fs=[].slice.call(t.files||[]);t.value="";if(fs.length)scUpload(fs)}});
 document.addEventListener("input",function(e){var t=e.target;if(t&&t.hasAttribute&&t.hasAttribute("data-scq")){SCV.q=t.value;clearTimeout(SCV.qt);SCV.qt=setTimeout(function(){var pos=t.selectionStart;renderScouting();var n=$("scRoot").querySelector("[data-scq]");if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(x){}}},250)}});
