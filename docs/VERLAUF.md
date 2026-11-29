@@ -539,3 +539,7 @@ alt/ + board.json          Nur für den einmaligen Umzug, danach löschen
 - Zweiter RL-Bericht (428898, Wittlich – Budenheim 29:22) ist vollständig → RL grundsätzlich auswertbar, nur einzelne Berichte ohne
   Spielverlauf. Abruf: `LIGEN` um `{k:"RL",klasse:"REGIONALLIGA SW FRAUEN",start:428893}` erweitert → `ligen.RL.games`.
   `gaTeam` (ga_parse.js + beide Inline-Kopien): weitere Kürzel groß (SF, TSG, TSV, HSV, SSG, JSG, MTV, SSV, TG, FC, BSC, HV, RL, III), „VfL/VfR/VfB“.
+- Team-Board 4.36: Scouting-Export „für alles mit Erklärungen“: Kasten „Export“ (`scExportPanel`) mit Gesamtbericht (Top 50,
+  Top 25 je Liga, Beobachtungsliste inkl. Notizen, Torhüterinnen, Wochenbericht), aktueller Ansicht und CSV aller Spielerinnen
+  (`scCsv`, BOM, Semikolon, Dezimalkomma, Erklärung am Ende). Jeder PDF-Export endet mit Erklärung (`scCalcHtml`) und Legende
+  (`scLegendHtml`, als Absätze, damit nichts abgeschnitten wird).

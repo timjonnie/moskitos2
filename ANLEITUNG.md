@@ -195,6 +195,8 @@ Spielerinnen sehen es nicht. Reiter:
 - **Wochenbericht** (Spielerin der Woche, Torschützinnen, Auf-/Absteigerinnen der Top 50, Formstärkste) als PDF.
 - **Beobachtungsliste**, **Torhüterinnen** (nur markierte; die Berichte enthalten keine Paraden), **Berichte hochladen**
   (Scouts laden Spielberichte selbst hoch, Liga wird erkannt), **So wird gerechnet**.
+- **Export** (oben im Scouting): Gesamtbericht als PDF/Bild/Teilen, die aktuelle Ansicht als PDF und alle Spielerinnen als
+  CSV für Excel – jeweils mit Erklärung der Berechnung und Legende der Spalten.
 - Scout-Zugang: Verwaltung → Neuer Zugang → Rolle **Scout**. Vorher die Firebase-Regeln ergänzen (`docs/SCOUTING.md`).
 
 ## Als App aufs Handy
