@@ -485,3 +485,10 @@ alt/ + board.json          Nur für den einmaligen Umzug, danach löschen
   Runden (`pkRunden`), Phasen/Spannung/Disziplin/Auszeiten/Unter-Überzahl (Liga-Bausteine), Ranglisten nur `isCoach()`.
 - Einzelspiel: Einordnung bei Pokalspielen als „Einordnung (Liga)“ – nur Liga-Platz vorher und Oberliga-Schnitt, kein „Platz danach“.
 - Export: Pokalbericht je Spiel („POKAL · RUNDE“), Seiten-Export „Pokalanalyse“ mit allen Abschnitten. Link von `#pokal` (`data-brgo`).
+
+### 29.11.2026 – Abruf: Ausfall von handball360 erkennen
+
+- Lauf am 29.11. (manuell): handball360 antwortete auf keine Anfrage → „0 neu, Pokal 0 Einträge“, Lauf trotzdem grün, nur
+  `updated` geändert. 10. Spieltag (28./29.11.) fehlt deshalb noch.
+- `spielberichte_abruf.js`: `holen(id)` mit 20-s-Zeitlimit und zweitem Versuch; zählt Antworten (`NETZ`). Ohne jede Antwort wird
+  nichts gespeichert und der Lauf endet mit Fehler (Exit 1, rot, GitHub-Mail) statt mit falschem „Stand“.
