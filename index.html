@@ -160,6 +160,7 @@ body.tb main{ padding-top:14px; }
 .vh{ display:flex; align-items:flex-start; justify-content:space-between; gap:10px; }
 .vh .lg-h1{ margin:0 0 8px; }
 /* Saisonvorbereitung */
+.vb-tel{ color:var(--accent); font-weight:600; text-decoration:none; white-space:nowrap; } .vb-cols .list li{ align-items:center; }
 #vbRoot .vh .lg-h1{ min-width:0; font-size:clamp(22px,6.4vw,30px); overflow-wrap:anywhere; }
 .vb-acts{ display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
 .vb-pick{ display:block; margin-top:8px; } .vb-pick select{ font:inherit; font-size:16px; padding:6px 8px; border:1px solid var(--line); border-radius:8px; background:var(--panel); color:var(--ink); max-width:100%; }
@@ -194,9 +195,24 @@ body.tb main{ padding-top:14px; }
 .vb-f{ display:flex; flex-direction:column; gap:4px; margin-top:10px; font-size:13px; color:var(--muted); }
 .vb-f input,.vb-f select,.vb-f textarea{ font:inherit; font-size:16px; color:var(--ink); padding:8px 10px; border:1px solid var(--line); border-radius:8px; background:var(--panel); min-width:0; width:100%; box-sizing:border-box; }
 .vb-fc{ flex-direction:row; align-items:center; gap:8px; font-size:15px; color:var(--ink); } .vb-fc input{ width:20px; height:20px; }
-.vb-rows{ display:flex; flex-direction:column; gap:6px; } .vb-row{ display:grid; grid-template-columns:repeat(auto-fit,minmax(110px,1fr)) 36px; gap:6px; padding:6px; border:1px solid var(--line); border-radius:8px; }
-.vb-row input,.vb-row textarea{ font:inherit; font-size:16px; padding:6px 8px; border:1px solid var(--line); border-radius:6px; background:var(--panel); color:var(--ink); min-width:0; }
-@media (max-width:700px){ .vb-ev li{ flex-wrap:wrap; } .vb-rs{ width:100%; justify-content:flex-start; } .vb-row{ grid-template-columns:1fr 36px; } .vb-row textarea{ grid-column:1/2; } }
+.vb-rows{ display:flex; flex-direction:column; gap:8px; }
+.vb-row{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr) 40px; gap:6px 8px; padding:8px; border:1px solid var(--line); border-radius:10px; background:var(--panel-2); }
+.vb-rc{ display:flex; flex-direction:column; gap:2px; min-width:0; font-size:12px; color:var(--muted); }
+.vb-rc:first-child{ grid-column:1/3; } .vb-rc:nth-child(2):nth-last-child(2){ grid-column:1/3; } .vb-rc.wide{ grid-column:1/-1; }
+.vb-row>[data-rdel]{ grid-column:3; grid-row:1; align-self:end; height:40px; padding:0; }
+.vb-row input,.vb-row textarea{ font:inherit; font-size:16px; padding:7px 9px; border:1px solid var(--line); border-radius:7px; background:var(--panel); color:var(--ink); min-width:0; width:100%; box-sizing:border-box; }
+.vb-dialog input,.vb-dialog textarea{ -webkit-appearance:none; appearance:none; max-width:100%; } .vb-dialog select{ max-width:100%; } .vb-f[hidden]{ display:none; }
+.vb-dialog input[type=date],.vb-dialog input[type=time]{ display:block; min-height:40px; text-align:left; }
+.vb-dialog input[type=checkbox]{ -webkit-appearance:checkbox; appearance:auto; }
+.vb-dialog{ overflow-x:hidden; overscroll-behavior:contain; }
+.vb-dlg{ box-sizing:border-box; width:100%; } .vb-dlg .vh{ position:sticky; top:-16px; background:var(--panel); margin:-16px -16px 0; padding:16px 16px 8px; z-index:1; }
+.vb-wkh{ display:flex; justify-content:space-between; align-items:flex-end; gap:8px; margin-top:16px; } .vb-wkh .vb-wk{ margin:0; }
+.vb-cols{ display:block; }
+@media (max-width:700px){ .vb-ev li{ flex-wrap:wrap; } .vb-rs{ width:100%; justify-content:flex-start; }
+  .vb-tabs{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); } .vb-tabs button{ padding:8px 4px; font-size:13px; }
+  .vb-dialog{ width:100vw; max-width:100vw; max-height:92dvh; margin:auto auto 0; border-radius:16px 16px 0 0; } .vb-month{ padding:10px; } }
+@media (min-width:1100px){ #vbView{ width:min(1400px,calc(100vw - 48px)); position:relative; left:50%; transform:translateX(-50%); }
+  .vb-cols{ display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); gap:12px; align-items:start; } .vb-months{ grid-template-columns:repeat(4,minmax(0,1fr)); } }
 /* Umschalter (Oberliga | Pokal) */
 .seg{ display:inline-flex; background:var(--panel-2); border:1px solid var(--line); border-radius:999px; padding:3px; gap:2px; max-width:100%; }
 .seg button{ font:600 14px var(--font-body); border:0; background:transparent; color:var(--muted); padding:7px 16px; border-radius:999px; cursor:pointer; }
@@ -516,7 +532,7 @@ html{ -webkit-text-size-adjust:100%; text-size-adjust:100%; touch-action:manipul
     <div id="gegnerView" hidden><div id="gaRoot"></div></div>
   </div>
 </main>
-<footer class="wrap">Team-Board · Version 4.47 · letzte Aktualisierung 30.11.2026</footer>
+<footer class="wrap">Team-Board · Version 4.48 · letzte Aktualisierung 30.11.2026</footer>
 
 <script>
 window.MKFB=(function(){
@@ -2948,9 +2964,10 @@ var VB_TYP={halle:{l:"Halle",c:"#1D4ED8",bg:"#DCE7FB",x:"FFBDD7EE"},outdoor:{l:"
   spiel:{l:"Spiel",c:"#B91C1C",bg:"#FBDDDD",x:"FFF8CBAD"},event:{l:"Event",c:"#4B5563",bg:"#E7E9ED",x:"FFD9D9D9"}};
 var VB_MON=["Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"];
 var VB_WD=["So","Mo","Di","Mi","Do","Fr","Sa"],VB_WDL=["Sonntag","Montag","Dienstag","Mittwoch","Donnerstag","Freitag","Samstag"];
-var VB_PH=["#C2410C","#1B2A4A","#15803D","#7C3AED","#0E7490","#A16207"];
+var VB_PH=["#C2410C","#2563EB","#15803D","#7C3AED","#0E7490","#A16207"];
 var VB_CHECK=["Hallenzeiten für die Vorbereitung bestätigt","Laufplan und Treffpunkte an die Mannschaft","Vorbereitungsspiele beim Verband gemeldet","Schiedsrichter für alle Heimspiele angefragt",
   "Infoabend / Auftakt vorbereitet","Spielberechtigungen und Pässe geprüft","Trikots, Bälle und Material geprüft","Fototermin abgestimmt","Kader 26/27 festgelegt","Leistungstest zu Beginn und am Ende"];
+var VB_FERIEN={2026:["2026-06-29","2026-08-07"],2027:["2027-06-28","2027-08-06"]};   // Sommerferien Saarland
 var VB_EXCELJS="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js";
 function vbIso(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 function vbD(iso){return new Date(iso+"T12:00:00")}
@@ -2989,7 +3006,7 @@ function vbErr(e){alert("Speichern nicht möglich: "+fbErr(e))}
 function vbEvents(heute){var ev=[];Object.keys(VB.plans).forEach(function(pid){var P=VB.plans[pid];(P.ev||[]).forEach(function(e){if(e.rsvp&&e.date>=heute)
   ev.push({k:"v",id:pid+"~"+e.id,date:e.date,time:e.time||"",txt:e.title+(e.place?" ("+vbPlace(P,e.place)+")":""),kind:VB_TYP[e.type]?VB_TYP[e.type].l:"Termin"})})});return ev}
 function vbRs(P,e){var x={k:"v",id:P.id+"~"+e.id,date:e.date};
-  if(isCoach()&&COACH){var K=kaderStatus(x);return '<span class="vb-rs"><span class="status st-x">'+K.yes.length+'</span><span class="status st-o">'+K.no.length+'</span><span class="status st-q">'+K.open.length+'</span></span>'}
+  if(isCoach()&&COACH){var K=kaderStatus(x);return '<span class="vb-rs"><span class="status st-x">'+K.yes.length+' dabei</span><span class="status st-o">'+K.no.length+' Absage</span><span class="status st-q">'+K.open.length+' offen</span></span>'}
   if(!SES.pid)return "";var r=RSVP[rsvpId(x,SES.pid)],st=r&&r.status;
   return '<span class="vb-rs"><button class="btn small'+(st==="yes"?" primary":"")+'" type="button" data-vbrs="'+esc(e.id)+'" data-v="yes">Zusage</button><button class="btn small'+(st==="no"?" primary":"")+'" type="button" data-vbrs="'+esc(e.id)+'" data-v="no">Absage</button></span>'}
 
@@ -3002,7 +3019,7 @@ function renderVB(){var root=$("vbRoot");if(!root)return;
       ['data-vbx="xlsx"',"Kalender ausgefüllt (Excel)"],['data-vbx="pdf"',"Kalender ausgefüllt (PDF)"],['data-vbx="xlsx-blank"',"Blanko-Kalender (Excel)"],['data-vbx="pdf-blank"',"Blanko-Kalender (PDF)"]]):"")+'</div>'+
     (P?'<p class="sub">'+esc(P.title||"Vorbereitung")+' · '+dd(P.from)+P.from.slice(0,4)+' – '+dd(P.to)+P.to.slice(0,4)+'</p>':'')+
     (ids.length>1?'<label class="sub vb-pick">Plan <select data-vbplan>'+ids.map(function(id){return '<option value="'+esc(id)+'"'+(id===VB.id?" selected":"")+'>'+esc(VB.plans[id].title||id)+'</option>'}).join("")+'</select></label>':'')+
-    (co?'<div class="vb-acts"><button class="btn small" type="button" data-vba="import">Excel einlesen</button><button class="btn small" type="button" data-vba="new">Neue Vorbereitung</button>'+(P?'<button class="btn small" type="button" data-vba="plan">Plan bearbeiten</button>':'')+'</div>':'')+
+    (co?'<div class="vb-acts">'+(P?'<button class="btn small primary" type="button" data-vba="ev-new">+ Termin</button>':'')+xMenu([P?['data-vba="plan"',"Plan bearbeiten (Phasen, Ferien, Orte)"]:null,['data-vba="new"',"Neue Vorbereitung"],['data-vba="import"',"Excel einlesen"]],"Planen")+'</div>':'')+
     '<input type="file" id="vbFile" accept=".xlsx" hidden><datalist id="vbPlaces">'+(P&&P.places||[]).map(function(x){return '<option value="'+esc(x.k)+'">'+esc(x.name)+'</option>'}).join("")+'</datalist></div>';
   if(!P){root.innerHTML=head+'<div class="panel" style="margin-top:12px"><p class="sub">'+(co?'Noch keine Vorbereitung angelegt. Lies deine Excel-Datei ein (Blätter Kalender, VB-Gegner, Trainingstage, Laufplan & Spiele, Kader) oder lege eine leere Vorbereitung an.':'Für die Vorbereitung gibt es noch keinen Plan.')+'</p></div>';return}
   var tabs=VB_TABS.filter(function(t){return co||!t[2]});if(!tabs.some(function(t){return t[0]===VB.tab}))VB.tab="ueberblick";
@@ -3014,8 +3031,8 @@ function vbPhaseBar(P){var a=vbD(P.from),b=vbD(P.to),span=(b-a)/864e5+1,h=vbToda
   var seg=ph.map(function(p,i){var l=x(p.from),w=Math.max(1.5,x(vbAdd(p.to,1))-l);return '<div class="vb-seg" style="left:'+l+'%;width:'+w+'%;background:'+VB_PH[i%VB_PH.length]+'" title="'+esc(p.name)+'"></div>'}).join("");
   var now=h>=P.from&&h<=P.to?'<div class="vb-now" style="left:'+x(h)+'%"></div>':'';
   return '<div class="vb-bar">'+seg+now+'</div><ul class="vb-leg">'+ph.map(function(p,i){var w=Math.round(((vbD(p.to)-vbD(p.from))/864e5+1)/7*10)/10;
-    return '<li><i style="background:'+VB_PH[i%VB_PH.length]+'"></i><b>'+esc(p.name)+'</b> <span class="sub">'+dd(p.from)+' – '+dd(p.to)+' · '+String(w).replace(".",",")+' Wochen</span></li>'}).join("")+'</ul>'}
-function vbHints(P){var I=vbIn()||{},H=[],h=vbToday();if(!(P.ferien||[]).length)H.push("Schulferien noch nicht eingetragen (Plan bearbeiten)");
+    return '<li><i style="background:'+VB_PH[i%VB_PH.length]+'"></i><b>'+esc(p.name)+'</b> <span class="sub">'+dd(p.from)+' – '+dd(p.to)+' · '+String(w).replace(".",",")+(w===1?' Woche':' Wochen')+'</span></li>'}).join("")+'</ul>'}
+function vbHints(P){var I=vbIn()||{},H=[],h=vbToday();if(!(P.ferien||[]).length){var Fy=VB_FERIEN[P.from.slice(0,4)];H.push("Schulferien noch nicht eingetragen"+(Fy?' <button class="btn small primary" type="button" data-vba="ferien">Sommerferien '+dd(Fy[0])+' – '+dd(Fy[1])+Fy[1].slice(0,4)+' eintragen</button>':" (Plan bearbeiten)"))}
   (P.ev||[]).filter(function(e){return /gegner offen/i.test(e.title)}).forEach(function(e){H.push(dd(e.date)+": VB-Spiel ohne Gegner"+(e.note?" ("+esc(e.note)+")":""))});
   vbSorted(P).filter(function(e){return e.type==="spiel"}).forEach(function(e){
     if(!e.time)H.push(dd(e.date)+" "+esc(e.title)+": Anwurf fehlt");
@@ -3033,7 +3050,8 @@ function vbOverview(P){var co=isCoach(),h=vbToday(),E=vbSorted(P),C={};E.forEach
     '<div class="kpis" style="margin-top:12px">'+[["halle","Hallen- und Krafteinheiten"],["outdoor","Laufeinheiten"],["spiel","Vorbereitungsspiele"],["event","Events"]].map(function(k){
       return '<div class="kpi"><b style="color:'+VB_TYP[k[0]].c+'">'+(C[k[0]]||0)+'</b><span class="sub">'+k[1]+'</span></div>'}).join("")+
     (start?'<div class="kpi"><b>'+(tage!=null?tage:dd(start.date))+'</b><span class="sub">'+(tage!=null?'Tage bis zum 1. Spieltag':'1. Spieltag')+'</span></div>':'')+'</div>'+
-    '<section class="panel" style="margin-top:12px"><h2>Nächste Termine</h2>'+(next.length?vbList(P,next):'<p class="sub">Keine kommenden Termine – die Vorbereitung ist abgeschlossen.'+(co?' Für die nächste Saison: „Neue Vorbereitung“ → aus diesem Plan übernehmen.':'')+'</p>')+'</section>';
+    '<div class="vb-cols"><div><section class="panel" style="margin-top:12px"><h2>Nächste Termine</h2>'+(next.length?vbList(P,next):'<p class="sub">Keine kommenden Termine – die Vorbereitung ist abgeschlossen.'+(co?' Für die nächste Saison: Planen → Neue Vorbereitung.':'')+'</p>')+'</section></div><div>';
+  s+='';
   if((P.weekly||[]).length||(P.places||[]).length)s+='<section class="panel" style="margin-top:12px"><h2>Wöchentlich und Orte</h2><ul class="list">'+(P.weekly||[]).map(function(w){return '<li><span>'+esc(w)+'</span></li>'}).join("")+
     (P.places||[]).map(function(p){return '<li><span><b>'+esc(p.k)+'</b> = '+esc(p.name)+'</span></li>'}).join("")+'</ul></section>';
   if(co){var I=vbIn(),H=vbHints(P),ch=I.checks&&I.checks.length?I.checks:null;
@@ -3041,8 +3059,8 @@ function vbOverview(P){var co=isCoach(),h=vbToday(),E=vbSorted(P),C={};E.forEach
       '<section class="panel" style="margin-top:12px"><div class="vh"><h2>Checkliste</h2><button class="btn small" type="button" data-vba="check-add">+ Punkt</button></div>'+
       (ch?'<ul class="list vb-check">'+ch.map(function(c,i){return '<li><label><input type="checkbox" data-vbchk="'+i+'"'+(c.done?" checked":"")+'> <span'+(c.done?' class="sub" style="text-decoration:line-through"':'')+'>'+esc(c.txt)+'</span></label><button class="btn small" type="button" data-vbchkdel="'+i+'" aria-label="Löschen">×</button></li>'}).join("")+'</ul>'+
         '<p class="sub">'+ch.filter(function(c){return c.done}).length+' von '+ch.length+' erledigt</p>':'<p class="sub">Noch keine Checkliste.</p><button class="btn small primary" type="button" data-vba="check-std">Standard-Checkliste übernehmen</button>')+'</section>';
-    var K=(I.contacts||[]);if(K.length)s+='<section class="panel" style="margin-top:12px"><h2>Ansprechpartner</h2><ul class="list">'+K.map(function(k){return '<li><span>'+esc(k.name)+'</span><a class="more" href="tel:'+esc(String(k.phone||"").replace(/[^\d+]/g,""))+'">'+esc(k.phone||"")+'</a></li>'}).join("")+'</ul></section>'}
-  return s}
+    var K=(I.contacts||[]);if(K.length)s+='<section class="panel" style="margin-top:12px"><h2>Ansprechpartner</h2><ul class="list">'+K.map(function(k){return '<li><span>'+esc(k.name)+'</span><a class="vb-tel" href="tel:'+esc(String(k.phone||"").replace(/[^\d+]/g,""))+'">'+esc(k.phone||"")+'</a></li>'}).join("")+'</ul></section>'}
+  return s+'</div></div>'}
 function vbList(P,L){var co=isCoach();return '<ul class="list vb-ev">'+L.map(function(e){var T=VB_TYP[e.type]||VB_TYP.event,d=vbD(e.date);
   return '<li><span class="vb-ev-m"><b>'+VB_WD[d.getDay()]+' '+dd(e.date)+'</b>'+(e.time?' '+esc(e.time)+(e.end?'–'+esc(e.end):''):'')+' <i class="vb-tag" style="background:'+T.bg+';color:'+T.c+'">'+T.l+'</i><br>'+
     '<span'+(co?' class="vb-link" data-vbev="'+esc(e.id)+'"':'')+'>'+esc(e.title)+'</span>'+(e.place?' <span class="sub">· '+esc(vbPlace(P,e.place))+'</span>':'')+
@@ -3064,8 +3082,8 @@ function vbTermine(P){var co=isCoach(),E=vbSorted(P).filter(function(e){return V
   E.forEach(function(e){var d=vbD(e.date),mon=vbAdd(e.date,-((d.getDay()+6)%7));if(!W[mon]){W[mon]=[];ord.push(mon)}W[mon].push(e)});
   return '<section class="panel" style="margin-top:12px"><div class="vb-filt">'+[["alle","Alle"]].concat(Object.keys(VB_TYP).map(function(k){return [k,VB_TYP[k].l]})).map(function(f){
       return '<button type="button" class="btn small'+(VB.filt===f[0]?' primary':'')+'" data-vbfilt="'+f[0]+'">'+f[1]+'</button>'}).join("")+(co?'<button type="button" class="btn small" data-vba="ev-new">+ Termin</button>':'')+'</div>'+
-    (ord.length?ord.map(function(mon){var ph=vbPhase(P,mon)||vbPhase(P,vbAdd(mon,6));return '<h3 class="vb-wk">KW '+vbKW(mon)+' <span class="sub">'+dd(mon)+' – '+dd(vbAdd(mon,6))+(ph?' · '+esc(ph.name):'')+'</span></h3>'+vbList(P,W[mon])}).join(""):'<p class="sub">Keine Termine.</p>')+
-    (co?'<p class="sub">Zahlen rechts: Zusagen · Absagen · offen (Stammkader F2). Rückmeldungen gibt es bei Terminen mit „Zu-/Absage abfragen“.</p>':'')+'</section>'}
+    (ord.length?ord.map(function(mon){var ph=vbPhase(P,mon)||vbPhase(P,vbAdd(mon,6));return '<div class="vb-wkh"><h3 class="vb-wk">KW '+vbKW(mon)+' <span class="sub">'+dd(mon)+' – '+dd(vbAdd(mon,6))+(ph?' · '+esc(ph.name):'')+'</span></h3>'+(co&&VB.filt==="alle"?'<button class="btn small" type="button" data-vbwk="'+mon+'">Woche kopieren</button>':'')+'</div>'+vbList(P,W[mon])}).join(""):'<p class="sub">Keine Termine.</p>')+
+    (co?'<p class="sub">Gezählt wird der Stammkader F2. Rückmeldungen gibt es bei Terminen mit „Zu-/Absage abfragen“.</p>':'')+'</section>'}
 function vbDayCard(P,d,i){var co=isCoach(),wd=d.date?VB_WDL[vbD(d.date).getDay()]+", "+dd(d.date)+d.date.slice(0,4):"Vorlage";
   return '<section class="panel" style="margin-top:12px"><div class="vh"><h2>'+esc(d.title||"Trainingstag")+' <span class="sub">'+esc(wd)+'</span></h2>'+
     (co?'<span class="vb-acts"><button class="btn small" type="button" data-vbdaycp="'+i+'">Kopie</button><button class="btn small" type="button" data-vbdayed="'+i+'">Bearbeiten</button></span>':'')+'</div>'+
@@ -3094,9 +3112,10 @@ function vbKader(P){var I=vbIn(),R=(I.kader||[]).map(function(r,i){return [r,i]}
     '<p class="sub">Kürzel wie in der Excel: 1./2./3. = Mannschaft, A = A-Jugend, Backup, (2.) = verletzt/inaktiv, ? = offen. Gezählt wird „2.“ ohne Klammer.</p></section>'}
 
 /* --- Bearbeiten (ein Dialog für alles) --- */
-function vbForm(title,F,V,onSave,onDel){var dl=$("vbDlg");V=JSON.parse(JSON.stringify(V||{}));
-  function fld(f){var v=V[f.k];if(f.t==="rows"){var R=v||[];return '<div class="vb-f"><span>'+f.l+'</span><div class="vb-rows" data-rows="'+f.k+'">'+R.map(function(r,i){return '<div class="vb-row">'+f.c.map(function(c){
-      return c.t==="area"?'<textarea data-rk="'+c.k+'" data-ri="'+i+'" placeholder="'+c.l+'" rows="2">'+esc(r[c.k]||"")+'</textarea>':'<input type="'+(c.t||"text")+'" data-rk="'+c.k+'" data-ri="'+i+'" placeholder="'+c.l+'" value="'+esc(r[c.k]||"")+'">'}).join("")+
+function vbForm(title,F,V,onSave,onDel,extra){var dl=$("vbDlg");V=JSON.parse(JSON.stringify(V||{}));
+  function fld(f){var h=fld0(f);return f.w?h.replace(/^<(label|div) class="vb-f/,'<$1 data-when="'+f.w.join(" ")+'" class="vb-f'):h}
+  function fld0(f){var v=V[f.k];if(f.t==="rows"){var R=v||[];return '<div class="vb-f"><span>'+f.l+'</span><div class="vb-rows" data-rows="'+f.k+'">'+R.map(function(r,i){return '<div class="vb-row">'+f.c.map(function(c){
+      return '<label class="vb-rc'+(c.t==="area"?' wide':'')+'"><span>'+c.l+'</span>'+(c.t==="area"?'<textarea data-rk="'+c.k+'" data-ri="'+i+'" rows="2">'+esc(r[c.k]||"")+'</textarea>':'<input type="'+(c.t||"text")+'" data-rk="'+c.k+'" data-ri="'+i+'" value="'+esc(r[c.k]||"")+'">')+'</label>'}).join("")+
       '<button type="button" class="btn small" data-rdel="'+i+'" aria-label="Zeile löschen">×</button></div>'}).join("")+'</div><button type="button" class="btn small" data-radd="'+f.k+'">+ Zeile</button></div>'}
     if(f.t==="check")return '<label class="vb-f vb-fc"><input type="checkbox" data-k="'+f.k+'"'+(v?" checked":"")+'> '+f.l+'</label>';
     if(f.t==="select")return '<label class="vb-f"><span>'+f.l+'</span><select data-k="'+f.k+'">'+f.o.map(function(o){return '<option value="'+esc(o[0])+'"'+(o[0]===(v||"")?" selected":"")+'>'+esc(o[1])+'</option>'}).join("")+'</select></label>';
@@ -3105,8 +3124,11 @@ function vbForm(title,F,V,onSave,onDel){var dl=$("vbDlg");V=JSON.parse(JSON.stri
   function read(){dl.querySelectorAll("[data-k]").forEach(function(el){V[el.dataset.k]=el.type==="checkbox"?el.checked:el.value.trim()});
     dl.querySelectorAll("[data-rows]").forEach(function(box){var k=box.dataset.rows;V[k]=V[k]||[];box.querySelectorAll("[data-rk]").forEach(function(el){var r=V[k][+el.dataset.ri]||(V[k][+el.dataset.ri]={});r[el.dataset.rk]=el.value.trim()})})}
   function draw(){dl.innerHTML='<form method="dialog" class="vb-dlg"><div class="vh"><h2>'+esc(title)+'</h2><button class="btn small" type="button" data-x>Schließen</button></div>'+F.map(fld).join("")+
-    '<div class="vb-acts" style="margin-top:12px"><button class="btn primary" type="button" data-ok>Speichern</button>'+(onDel?'<button class="btn" type="button" data-del style="color:var(--bad)">Löschen</button>':'')+'</div></form>';
+    '<div class="vb-acts" style="margin-top:12px"><button class="btn primary" type="button" data-ok>Speichern</button>'+(extra||[]).map(function(x,i){return '<button class="btn" type="button" data-xb="'+i+'">'+x[0]+'</button>'}).join("")+(onDel?'<button class="btn" type="button" data-del style="color:var(--bad)">Löschen</button>':'')+'</div></form>';
+    dl.querySelectorAll("[data-xb]").forEach(function(b){b.onclick=function(){read();var x=extra[+b.dataset.xb];dl.close();x[1](V)}});
     dl.querySelector("[data-x]").onclick=function(){dl.close()};
+    var ty=dl.querySelector('[data-k="type"]');function when(){if(!ty)return;dl.querySelectorAll("[data-when]").forEach(function(el){el.hidden=el.dataset.when.split(" ").indexOf(ty.value)<0})}
+    if(ty){ty.onchange=when;when()}
     dl.querySelector("[data-ok]").onclick=async function(){read();var b=this;b.disabled=true;try{var r=await onSave(V);if(r!==false)dl.close()}catch(e){vbErr(e)}b.disabled=false};
     if(onDel)dl.querySelector("[data-del]").onclick=async function(){if(!confirm("Wirklich löschen?"))return;try{await onDel();dl.close()}catch(e){vbErr(e)}};
     dl.querySelectorAll("[data-radd]").forEach(function(b){b.onclick=function(){read();(V[b.dataset.radd]=V[b.dataset.radd]||[]).push({});draw()}});
@@ -3114,12 +3136,16 @@ function vbForm(title,F,V,onSave,onDel){var dl=$("vbDlg");V=JSON.parse(JSON.stri
   draw();if(!dl.open)dl.showModal()}
 var VB_EVF=function(P){return [{k:"date",l:"Datum",t:"date"},{k:"time",l:"Beginn",t:"time"},{k:"end",l:"Ende",t:"time"},{k:"title",l:"Titel"},
   {k:"type",l:"Art",t:"select",o:Object.keys(VB_TYP).map(function(k){return [k,VB_TYP[k].l]})},{k:"place",l:"Ort (Kürzel wie "+((P.places||[]).map(function(p){return p.k}).join(", ")||"Als")+" oder Text)",list:"vbPlaces"},
-  {k:"focus",l:"Inhalt / Schwerpunkt (z. B. Tempodauerlauf)"},{k:"dur",l:"Dauer (z. B. 60 – 70 min)"},{k:"note",l:"Hinweis",t:"area",r:2},
-  {k:"sr",l:"Schiedsrichter (nur Spiele, nur Trainerstab sichtbar)"},{k:"status",l:"Status (z. B. zugesagt / beim Verband gemeldet)"},{k:"rsvp",l:"Zu-/Absage der Spielerinnen abfragen",t:"check"}]};
-function vbEvEdit(id,preset){var P=vbPlan(),e=(P.ev||[]).filter(function(x){return x.id===id})[0],neu=!e;
-  vbForm(neu?"Neuer Termin":"Termin bearbeiten",VB_EVF(P),e||Object.assign({type:"halle",rsvp:true},preset||{}),async function(V){if(!V.date||!V.title){alert("Datum und Titel fehlen.");return false}
-    V.id=V.id||vbUid("e");P.ev=(P.ev||[]).filter(function(x){return x.id!==V.id}).concat([V]);await vbSave(P);renderVB()},
-    neu?null:async function(){P.ev=P.ev.filter(function(x){return x.id!==id});await vbSave(P);renderVB()})}
+  {k:"focus",l:"Inhalt / Schwerpunkt (z. B. Tempodauerlauf)",w:["halle","outdoor"]},{k:"dur",l:"Dauer (z. B. 60 – 70 min)",w:["halle","outdoor"]},{k:"note",l:"Hinweis",t:"area",r:2},
+  {k:"sr",l:"Schiedsrichter (nur Trainerstab sichtbar)",w:["spiel"]},{k:"status",l:"Status (z. B. zugesagt / beim Verband gemeldet)",w:["spiel"]},{k:"rsvp",l:"Zu-/Absage der Spielerinnen abfragen",t:"check"}]};
+function vbEvEdit(id,preset){var P=vbPlan(),e=(P.ev||[]).filter(function(x){return x.id===id})[0],neu=!e,F=VB_EVF(P);
+  if(neu)F=F.concat([{k:"rep",l:"Wöchentlich wiederholen bis (leer = einmalig)",t:"date"}]);
+  vbForm(neu?"Neuer Termin":"Termin bearbeiten",F,e||Object.assign({type:"halle",rsvp:true},preset||{}),async function(V){if(!V.date||!V.title){alert("Datum und Titel fehlen.");return false}
+    var rep=V.rep;delete V.rep;V.id=V.id||vbUid("e");var add=[V];
+    if(neu&&rep&&rep>V.date){for(var d=vbAdd(V.date,7);d<=rep&&add.length<60;d=vbAdd(d,7))add.push(Object.assign({},V,{id:vbUid("e"),date:d}))}
+    P.ev=(P.ev||[]).filter(function(x){return x.id!==V.id}).concat(add);await vbSave(P);renderVB()},
+    neu?null:async function(){P.ev=P.ev.filter(function(x){return x.id!==id});await vbSave(P);renderVB()},
+    neu?null:[["Kopie anlegen",function(V){var c=Object.assign({},V);delete c.id;vbEvEdit(null,c)}]])}
 function vbPlanEdit(P,neu){vbForm(neu?"Neue Vorbereitung":"Plan bearbeiten",[{k:"title",l:"Titel"},{k:"from",l:"Beginn",t:"date"},{k:"to",l:"Ende",t:"date"},
     {k:"weeklyTxt",l:"Wöchentlich (eine Zeile je Termin)",t:"area"},
     {k:"phases",l:"Phasen",t:"rows",c:[{k:"name",l:"Name"},{k:"from",l:"von",t:"date"},{k:"to",l:"bis",t:"date"}]},
@@ -3134,7 +3160,7 @@ function vbPlanEdit(P,neu){vbForm(neu?"Neue Vorbereitung":"Plan bearbeiten",[{k:
 function vbYears(t){return String(t||"").replace(/20(\d\d)\/(\d\d)/g,function(m,a,b){return "20"+String(+a+1).padStart(2,"0")+"/"+String(+b+1).padStart(2,"0")}).replace(/20(\d\d)(?!\/)/g,function(m,y){return "20"+String(+y+1).padStart(2,"0")})}
 function vbNext(P,I){function sh(x){return x?vbAdd(x,364):x}var n=JSON.parse(JSON.stringify(P));n.id=vbUid("vb");n.title=vbYears(P.title||"Saisonvorbereitung");
   n.from=(+P.from.slice(0,4)+1)+P.from.slice(4);n.to=(+P.to.slice(0,4)+1)+P.to.slice(4);   // Zeitraum: gleiche Kalendertage
-  n.phases=(n.phases||[]).map(function(p){return Object.assign(p,{from:sh(p.from),to:sh(p.to)})});n.ferien=[];
+  n.phases=(n.phases||[]).map(function(p){return Object.assign(p,{from:sh(p.from),to:sh(p.to)})});var Fn=VB_FERIEN[n.from.slice(0,4)];n.ferien=Fn?[{name:"Sommerferien",from:Fn[0],to:Fn[1]}]:[];
   n.ev=(n.ev||[]).filter(function(e){return !/spieltag/i.test(e.title)&&!(e.type==="event"&&!e.time)}).map(function(e){var x=Object.assign({},e,{id:vbUid("e"),date:sh(e.date),sr:"",status:""});
     if(e.type==="spiel"){x.title="VB-Spiel (Gegner offen)";x.note="Vorjahr: "+e.title}return x});
   n.days=(n.days||[]).map(function(d){return Object.assign(d,{id:vbUid("d"),date:sh(d.date)})});
@@ -3184,10 +3210,14 @@ document.addEventListener("click",function(ev){var t=ev.target,b;if(!t.closest||
   if((b=t.closest("[data-vbopp]"))){vbOppEdit(+b.dataset.vbopp);return}
   if((b=t.closest("[data-vboppev]"))){var o=vbIn().opps[+b.dataset.vboppev];vbEvEdit(null,{type:"spiel",title:"gg. "+o.name,status:o.status||"",sr:o.sr||"",rsvp:true});return}
   if((b=t.closest("[data-vbkad]"))){vbKadEdit(+b.dataset.vbkad);return}
+  if((b=t.closest("[data-vbwk]"))){var Pw=vbPlan(),m0=b.dataset.vbwk,L0=(Pw.ev||[]).filter(function(x){return x.date>=m0&&x.date<=vbAdd(m0,6)});
+    if(!confirm(L0.length+" Termine der KW "+vbKW(m0)+" in die Woche ab "+dd(vbAdd(m0,7))+" kopieren?"))return;
+    Pw.ev=Pw.ev.concat(L0.map(function(x){return Object.assign({},x,{id:vbUid("e"),date:vbAdd(x.date,7),sr:"",status:""})}));vbSave(Pw).then(renderVB,vbErr);return}
   if((b=t.closest("[data-vbchkdel]"))){var I=vbIn();I.checks.splice(+b.dataset.vbchkdel,1);vbSaveIn().then(renderVB,vbErr);return}
-  if((b=t.closest("[data-vba]"))){var a=b.dataset.vba,I2=vbIn();
+  if((b=t.closest("[data-vba]"))){var a=b.dataset.vba,I2=vbIn(),dm=b.closest("details");if(dm)dm.open=false;
     if(a==="import")$("vbFile").click();else if(a==="new")vbNew();else if(a==="plan")vbPlanEdit(vbPlan());else if(a==="ev-new")vbEvEdit(null,{date:vbToday()>vbPlan().from&&vbToday()<vbPlan().to?vbToday():vbPlan().from});
     else if(a==="day-new")vbDayEdit(null);else if(a==="opp-new")vbOppEdit(null);else if(a==="kad-new")vbKadEdit(null);
+    else if(a==="ferien"){var Pf=vbPlan(),Fy2=VB_FERIEN[Pf.from.slice(0,4)];if(Fy2){Pf.ferien=[{name:"Sommerferien",from:Fy2[0],to:Fy2[1]}];vbSave(Pf).then(renderVB,vbErr)}}
     else if(a==="check-std"){I2.checks=VB_CHECK.map(function(x){return {txt:x,done:false}});vbSaveIn().then(renderVB,vbErr)}
     else if(a==="check-add"){var x=prompt("Neuer Punkt für die Checkliste:");if(x){(I2.checks=I2.checks||[]).push({txt:x.trim(),done:false});vbSaveIn().then(renderVB,vbErr)}}}});
 document.addEventListener("change",function(ev){var t=ev.target;if(!t||!t.closest||!t.closest("#vbView"))return;
