@@ -3377,12 +3377,18 @@ async function vbXlsx(P,blank){await vbLib();var I=vbIn()||{},wb=new ExcelJS.Wor
 function vbWrap(x,t,w){var out=[],line="";String(t).split(/\s+/).forEach(function(wd){var tr=line?line+" "+wd:wd;if(x.measureText(tr).width>w&&line){out.push(line);line=wd}else line=tr});if(line)out.push(line);return out}
 function vbPdfPages(P,blank){var D=vbCalData(P,blank),W=2339,H=1654,pages=[],font='"Lexend",Arial,sans-serif';
   for(var pi=0;pi<D.M.length;pi+=4){var B=D.M.slice(pi,pi+4),c=document.createElement("canvas");c.width=W;c.height=H;var x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,W,H);
-    var m=70,top=250,cw=(W-2*m-3*24)/4,rh=(H-top-150)/31;
+    var m=70,top=262,cw=(W-2*m-3*24)/4,rh=(H-top-150)/31;
     x.fillStyle="#C2410C";x.font="700 24px "+font;x.fillText("MOSKITOS 2 · F2",m,m+10);x.fillStyle="#0E1B2C";x.font="700 52px "+font;x.fillText(blank?"Saisonvorbereitung":(P.title||"Saisonvorbereitung"),m,m+72);
-    x.font="400 22px "+font;x.fillStyle="#556677";
-    var info=blank?["Wöchentlich: ______________________________","Phasen: ______________________________"]:[(P.weekly||[]).join(" · "),(P.phases||[]).map(function(p){return p.name+" "+dd(p.from)+"–"+dd(p.to)}).join(" · ")];
-    info.forEach(function(t,i){var l=vbWrap(x,t,W-2*m-560);x.fillText(l[0]+(l.length>1?" …":""),m,m+104+i*30)});
-    if(!blank)x.fillText((P.places||[]).map(function(p){return p.k+" = "+p.name}).join(" · ").slice(0,120),W-m-540,m+104);
+    // Infozeile: eine Zeile, Abschnitte mit Überschrift und Trennstrich, Schrift wird kleiner statt umzubrechen
+    var seg=blank?[["Wöchentlich","____________________________"],["Phasen","____________________________"],["Orte","______________________"]]:
+      [["Wöchentlich",(P.weekly||[]).join("  ·  ")],["Phasen",(P.phases||[]).map(function(p){return p.name+" "+dd(p.from)+"–"+dd(p.to)}).join("  ·  ")],["Orte",(P.places||[]).map(function(p){return p.k+" = "+p.name}).join("  ·  ")]];
+    seg=seg.filter(function(z){return z[1]});var fs=22,gap=46;
+    function segW(){var w=0;seg.forEach(function(z,i){x.font="700 "+fs+"px "+font;w+=x.measureText(z[0]+"  ").width;x.font="400 "+fs+"px "+font;w+=x.measureText(z[1]).width+(i?gap:0)});return w}
+    while(fs>14&&segW()>W-2*m){fs--;gap=Math.round(fs*2)}
+    var sx=m,sy=m+112;seg.forEach(function(z,i){if(i){x.fillStyle="#C9CFD6";x.fillRect(sx+gap/2-1,sy-fs+2,2,fs+4);sx+=gap}
+      x.font="700 "+fs+"px "+font;x.fillStyle="#C2410C";x.fillText(z[0],sx,sy);sx+=x.measureText(z[0]+"  ").width;
+      x.font="400 "+fs+"px "+font;x.fillStyle="#334155";x.fillText(z[1],sx,sy);sx+=x.measureText(z[1]).width});
+    x.fillStyle="#E4DED4";x.fillRect(m,sy+16,W-2*m,2);
     B.forEach(function(mo,bi){var cx=m+bi*(cw+24),n=new Date(mo[0],mo[1]+1,0).getDate();x.fillStyle=bi%2?"#C2410C":"#1B2A4A";x.fillRect(cx,top-44,cw,40);x.fillStyle="#fff";x.font="700 24px "+font;x.fillText(VB_MON[mo[1]]+" "+mo[0],cx+12,top-16);
       for(var d=1;d<=n;d++){var iso=mo[0]+"-"+String(mo[1]+1).padStart(2,"0")+"-"+String(d).padStart(2,"0"),wd=vbD(iso).getDay(),hol=vbHol(iso),L=D.E[iso]||[],y=top+(d-1)*rh;
         x.fillStyle=(wd===0||wd===6||hol)?"#E2EFDA":"#fff";x.fillRect(cx,y,92,rh);
