@@ -249,3 +249,17 @@ GitHub → **Actions → Website veröffentlichen** → **Run workflow**. Nach e
 - **+ Phase** kopiert das aktuelle Bild als nächsten Schritt (z. B. vor und nach dem Pass).
 - **Speichern** legt die Tafel in der Liste ab, **PDF** erzeugt ein Blatt zum Ausdrucken.
 - In jeder Übung: **Skizze zeichnen** öffnet die Tafel; „Übernehmen“ hängt das Bild an die Übung und bleibt später bearbeitbar.
+
+## Saisonvorbereitung
+
+- **Team → Werkzeuge → Saisonvorbereitung.** Beim ersten Mal **„Excel einlesen“** und die Datei der Vorbereitung wählen
+  (Blätter Kalender, VB-Gegner, Trainingstage, Laufplan & Spiele, Kader). Ist die Vorbereitung darin schon vorbei, bietet die App an,
+  daraus gleich die **kommende** Vorbereitung anzulegen (alles 52 Wochen später, gleiche Wochentage). Danach Schulferien unter
+  „Plan bearbeiten“ eintragen und die VB-Spiele (stehen als „Gegner offen“) mit Gegnern füllen.
+- **Überblick:** Phasen, Zahlen, nächste Termine, Hinweise (fehlende Uhrzeit/SR, nicht gemeldete Spiele, offene Gegner) und Checkliste.
+- **Kalender:** Tag antippen = neuer Termin, Termin antippen = bearbeiten. **Termine:** nach Kalenderwoche, mit Filter.
+  **Trainingstage:** Ablauf mit Zeit, Einheit und Inhalt; Vorlagen mit „Kopie“ auf ein Datum legen.
+- **VB-Gegner** und **Kaderplanung** sieht nur der Trainerstab. Bei einem Gegner „Spiel eintragen“ legt den Termin an.
+- Spielerinnen sehen Überblick, Kalender, Termine und Trainingstage und sagen zu oder ab (auch auf der Startseite).
+- **Export:** Kalender ausgefüllt oder blanko (für andere Teams), jeweils als Excel oder PDF.
+- Einmalig: die Firestore-Regeln neu einfügen (neue Regel `vb`), sonst sehen Spielerinnen den Plan nicht.

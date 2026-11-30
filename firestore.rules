@@ -65,6 +65,13 @@ service cloud.firestore {
       allow delete: if isCoach();
     }
 
+    // Saisonvorbereitung: Termine, Phasen, Trainingstage für alle Mitglieder; nur der Trainerstab ändert.
+    // (VB-Gegner, Kaderplanung, Ansprechpartner liegen in t_vb – nur Trainerstab.)
+    match /vb/{id} {
+      allow read:  if isCoach() || isPlayer();
+      allow write: if isCoach();
+    }
+
     // ---------- Scouting (Admin, Trainer, Scout) ----------
     match /sc_spieler/{id} {
       allow read, write: if isCoach() || isScout();

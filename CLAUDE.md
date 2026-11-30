@@ -14,7 +14,7 @@ Die Vorgeschichte aus Claude Chat und Cowork steht in `docs/VERLAUF.md` – vor 
 
 | Pfad | Inhalt |
 |---|---|
-| `index.html` | Team-Board 4.46: Firebase-Login, Leiste Start · `#spiele` · `#liga` (Oberliga/Pokal) · `#gegner` · `#team` · `#mehr`, dazu `#scouting`, `#auswertung` (Trainer: gewählte Spielerin), Ersteinrichtung/Umzug. Alte Adressen `#berichte`, `#pokal` leiten um |
+| `index.html` | Team-Board 4.47: Firebase-Login, Leiste Start · `#spiele` · `#liga` (Oberliga/Pokal) · `#gegner` · `#team` · `#mehr`, dazu `#scouting`, `#vorbereitung`, `#auswertung` (Trainer: gewählte Spielerin), Ersteinrichtung/Umzug. Alte Adressen `#berichte`, `#pokal` leiten um |
 | `analyse/index.html` | Spielanalyse 2.26 (Firebase-Modus, Präfix `a_`); **ohne Gegneranalyse** – der Reiter „Gegner“ führt zu `../#gegner` |
 | `training/index.html` | Trainertool 1.13 (Firebase-Modus, Präfix `t_`). Aus dem Team-Board in zwei Bereichen geöffnet: `?bereich=orga` = **Spiel-Orga** (Kader, ZN/Sek, SR-Kosten), `?bereich=training` = **Training** (Übungen, Training, **Tafel**); ohne Parameter alle 5 Punkte (`BEREICHE`, `tabErlaubt`) |
 | `board.json`, `alt/` | Alte verschlüsselte Daten – **nur für den einmaligen Umzug**, danach löschen |
@@ -59,8 +59,19 @@ Die Vorgeschichte aus Claude Chat und Cowork steht in `docs/VERLAUF.md` – vor 
   Scouting-Logik liest `SCD.sp` nur per Schlüssel) und zusätzlich `localStorage mk2_fehlend` (fremd/offen/nix/paket).
   Banner `#fbHint` oben in allen Bereichen (Trainerstab und Scouts) „X Spielberichte fehlen → Jetzt holen“, ausgeblendet wenn alles da ist; `#fehlend` öffnet Spiele mit offenem Kasten
   (für die iPhone-Automation montags 19 Uhr).
-- **Team → Werkzeuge** (Kacheln): Spiel-Orga (oben links) · Spiel erfassen · Spielanalyse · Scouting · Spieltag-Mappe · Training
-  (immer unten rechts, `.tool.t-last`).
+- **Team → Werkzeuge** (Kacheln): Spiel-Orga (oben links) · Spiel erfassen · Spielanalyse · Scouting · Saisonvorbereitung (ganze Breite, `.t-wide`) ·
+  Spieltag-Mappe · Training (immer unten rechts, `.tool.t-last`).
+- **Saisonvorbereitung** (`#vorbereitung`, `renderVB`, alles mit Präfix `vb`): Plan `vb/{id}` als `{j}` (Termine `ev` mit Art halle/outdoor/spiel/event,
+  Phasen, Ferien, Orte, Wöchentlich, Trainingstage `days` – Vorlagen ohne Datum) – lesen Trainerstab + Spielerinnen; nur Trainerstab: `t_vb/{id}`
+  (VB-Gegner, Kaderplanung Ist/Planung/Soll, Ansprechpartner, Checkliste). Reiter Überblick (Phasenleiste, Zahlen, Hinweise, Checkliste) · Kalender ·
+  Termine (nach KW) · Trainingstage · VB-Gegner · Kaderplanung; Bearbeiten über einen Dialog `vbForm`. Zu-/Absage über `rsvp` (kind `v`,
+  ref `Plan~Termin`, erscheint auch in „Meine nächsten Termine“ und „Rückmeldungen“). **Excel einlesen** (`vbParseWb`, ExcelJS 4.4.0 von cdnjs,
+  erst bei Bedarf geladen) liest die Vorlage „Saisonvorbereitung“ (Blätter Kalender, VB-Gegner, Trainingstage, Laufplan & Spiele, Kader;
+  **Jugend wird bewusst nicht übernommen**); Farben: Theme 7 in der Tagesspalte = Schulferien, Markierung S/E = Spiel/Event. Vergangener Plan →
+  Angebot „kommende Vorbereitung anlegen“ (`vbNext`: +52 Wochen, einmalige Ganztags-Events und Spieltage weg, VB-Spiele „Gegner offen“).
+  Export im Menü: Kalender ausgefüllt/blanko als Excel (Monatsraster wie die Vorlage, plus Blätter Termine, Trainingstage, beim Trainerstab
+  VB-Gegner und Kader) und PDF (A4 quer, eigener PDF-Bau `vbPdf`). Feiertage Saarland automatisch (`vbHolidays`). Die Excel-Datei mit Namen,
+  Telefonnummern und Geburtsdaten **nie ins Repo**.
 - **Tafel** (Trainertool, `tafel.css`/`tafel.js` vor `/* ---------- Events ---------- */`, Sammlung `t_boards`): Zeichenbrett im Maßstab
   1 Einheit = 1 m. Halbfeld 20×20 (Tor oben bei y=0: nur 2 kurze Querstriche bei x=8,5/11,5; Torraum = Viertelkreise r 6 m um die Pfosten
   + 3 m Gerade; 9-m-Linie gestrichelt; 7-m-Strich 1 m; 4-m-Strich 15 cm), Ganzfeld 40×20 (Halbfeld per Matrix gespiegelt), quer/hochkant
