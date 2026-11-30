@@ -535,7 +535,7 @@ html{ -webkit-text-size-adjust:100%; text-size-adjust:100%; touch-action:manipul
     <div id="gegnerView" hidden><div id="gaRoot"></div></div>
   </div>
 </main>
-<footer class="wrap">Team-Board · Version 4.49 · letzte Aktualisierung 30.11.2026</footer>
+<footer class="wrap">Team-Board · Version 4.50 · letzte Aktualisierung 30.11.2026</footer>
 
 <script>
 window.MKFB=(function(){
@@ -3350,12 +3350,15 @@ async function vbXlsx(P,blank){await vbLib();var I=vbIn()||{},wb=new ExcelJS.Wor
         c4.value=wd===1?vbKW(iso):(L.length?vbCode(L):"");
         [c1,c2,c3,c4].forEach(function(x){x.border=bd;x.font={size:9};x.alignment={vertical:"top",wrapText:true}});c4.alignment={horizontal:"center",vertical:"top"};
         if(wd===0||wd===6||hol)[c1,c2].forEach(function(x){x.fill={type:"pattern",pattern:"solid",fgColor:{argb:"FFE2EFDA"}}});
-        else if(vbFerien(P,iso))[c1,c2].forEach(function(x){x.fill={type:"pattern",pattern:"solid",fgColor:{argb:"FFDDEBF7"}}});
+        if(vbFerien(P,iso))c4.border=Object.assign({},bd,{right:{style:"thick",color:{argb:"FFA6AEB8"}}});
+        var phx=!blank&&vbPhase(P,iso);if(phx)c1.border=Object.assign({},bd,{left:{style:"thick",color:{argb:"FF"+VB_PH[P.phases.indexOf(phx)%VB_PH.length].slice(1).toUpperCase()}}});
         if(L.length){var T=VB_TYP[L[L.length-1].type]||VB_TYP.event;c3.fill={type:"pattern",pattern:"solid",fgColor:{argb:T.x}};if(/S/.test(vbCode(L)))c4.font={size:9,bold:true,color:{argb:"FFC00000"}}}}});
     r0+=33});
   var lg=r0;[["Spiele (ROT)","spiel"],["Events / sonstige Termine (GRAU)","event"],["Halle (BLAU)","halle"],["Outdoor (GELB)","outdoor"]].forEach(function(x,i){var c=ws.getCell(lg+(i>>1),1+(i%2)*4);ws.mergeCells(lg+(i>>1),1+(i%2)*4,lg+(i>>1),4+(i%2)*4);
     c.value=x[0];c.fill={type:"pattern",pattern:"solid",fgColor:{argb:VB_TYP[x[1]].x}};c.font={size:10,bold:true};c.border=bd});
-  [["Wochenende / Feiertag","FFE2EFDA"],["Schulferien","FFDDEBF7"]].forEach(function(x,i){ws.mergeCells(lg+i,9,lg+i,12);var c=ws.getCell(lg+i,9);c.value=x[0];c.fill={type:"pattern",pattern:"solid",fgColor:{argb:x[1]}};c.font={size:10};c.border=bd});
+  [["Wochenende / Feiertag","FFE2EFDA"],["Schulferien = grauer Balken rechts",null]].forEach(function(x,i){ws.mergeCells(lg+i,9,lg+i,12);var c=ws.getCell(lg+i,9);c.value=x[0];if(x[1])c.fill={type:"pattern",pattern:"solid",fgColor:{argb:x[1]}};c.font={size:10};
+    c.border=x[1]?bd:Object.assign({},bd,{right:{style:"thick",color:{argb:"FFA6AEB8"}}})});
+  if(!blank&&(P.phases||[]).length){ws.getCell(lg+2,9).value="Phase = farbiger Rand links: "+P.phases.map(function(p,i){return p.name}).join(" · ");ws.getCell(lg+2,9).font={size:9,italic:true}}
   ws.getCell(lg,13).value="Zahl rechts = Kalenderwoche";ws.getCell(lg,13).font={size:9,italic:true};
   if(!blank&&isCoach()&&(I.contacts||[]).length){var rr=lg+3;ws.getCell(rr,1).value="Ansprechpartner";ws.getCell(rr,1).font={bold:true};
     I.contacts.forEach(function(k,i){var c=ws.getCell(rr+1+(i>>1),1+(i%2)*4);ws.mergeCells(rr+1+(i>>1),1+(i%2)*4,rr+1+(i>>1),4+(i%2)*4);c.value=k.name+" · "+k.phone;c.font={size:10}})}
@@ -3382,18 +3385,21 @@ function vbPdfPages(P,blank){var D=vbCalData(P,blank),W=2339,H=1654,pages=[],fon
     if(!blank)x.fillText((P.places||[]).map(function(p){return p.k+" = "+p.name}).join(" · ").slice(0,120),W-m-540,m+104);
     B.forEach(function(mo,bi){var cx=m+bi*(cw+24),n=new Date(mo[0],mo[1]+1,0).getDate();x.fillStyle=bi%2?"#C2410C":"#1B2A4A";x.fillRect(cx,top-44,cw,40);x.fillStyle="#fff";x.font="700 24px "+font;x.fillText(VB_MON[mo[1]]+" "+mo[0],cx+12,top-16);
       for(var d=1;d<=n;d++){var iso=mo[0]+"-"+String(mo[1]+1).padStart(2,"0")+"-"+String(d).padStart(2,"0"),wd=vbD(iso).getDay(),hol=vbHol(iso),L=D.E[iso]||[],y=top+(d-1)*rh;
-        x.fillStyle=(wd===0||wd===6||hol)?"#E2EFDA":vbFerien(P,iso)?"#DDEBF7":"#fff";x.fillRect(cx,y,92,rh);
+        x.fillStyle=(wd===0||wd===6||hol)?"#E2EFDA":"#fff";x.fillRect(cx,y,92,rh);
         if(L.length){x.fillStyle=(VB_TYP[L[L.length-1].type]||VB_TYP.event).bg;x.fillRect(cx+92,y,cw-92-44,rh)}
         if(!blank&&P.phases&&P.phases.length){var ph=vbPhase(P,iso);if(ph){x.fillStyle=VB_PH[P.phases.indexOf(ph)%VB_PH.length];x.fillRect(cx,y,5,rh)}}
         x.strokeStyle="#C9CFD6";x.lineWidth=1;x.strokeRect(cx,y,cw,rh);x.beginPath();x.moveTo(cx+92,y);x.lineTo(cx+92,y+rh);x.moveTo(cx+cw-44,y);x.lineTo(cx+cw-44,y+rh);x.stroke();
+        if(vbFerien(P,iso)){x.fillStyle="#B4BBC4";x.fillRect(cx+cw-8,y,7,rh+1)}
         x.fillStyle="#0E1B2C";x.font="600 19px "+font;x.fillText(d+". "+VB_WD[wd],cx+12,y+rh/2+7);
         var tx=[hol].concat(L.map(function(e){return vbEvTxt(e,P)})).filter(Boolean).join(" · ");x.font="400 16px "+font;
         var ls=vbWrap(x,tx,cw-92-44-14);if(ls.length>2){ls=ls.slice(0,2);ls[1]=ls[1].replace(/.{0,2}$/,"…")}
         ls.forEach(function(l,j){x.fillText(l,cx+100,y+(ls.length===1?rh/2+6:rh/2-4+j*19))});
         x.font="600 16px "+font;x.fillStyle=wd===1?"#556677":"#B91C1C";var k=wd===1?String(vbKW(iso)):(L.length?vbCode(L):"");x.fillText(k,cx+cw-36,y+rh/2+6)}});
     var ly=H-100;x.font="400 19px "+font;var lx=m;[["Spiel","spiel"],["Event","event"],["Halle","halle"],["Outdoor","outdoor"]].forEach(function(t){x.fillStyle=VB_TYP[t[1]].bg;x.fillRect(lx,ly,30,24);x.fillStyle="#0E1B2C";x.fillText(t[0],lx+38,ly+19);lx+=170});
-    [["Wochenende/Feiertag","#E2EFDA"],["Schulferien","#DDEBF7"]].forEach(function(t){x.fillStyle=t[1];x.fillRect(lx,ly,30,24);x.fillStyle="#0E1B2C";x.fillText(t[0],lx+38,ly+19);lx+=280});
-    x.fillStyle="#556677";x.fillText("Zahl rechts = Kalenderwoche · S = Spiel · E = Event"+(blank?"":" · Stand "+new Date().toLocaleDateString("de-DE")),lx,ly+19);
+    x.fillStyle="#E2EFDA";x.fillRect(lx,ly,30,24);x.fillStyle="#0E1B2C";x.fillText("Wochenende/Feiertag",lx+38,ly+19);lx+=270;
+    x.fillStyle="#B4BBC4";x.fillRect(lx+23,ly-2,7,28);x.fillStyle="#0E1B2C";x.fillText("Schulferien",lx+38,ly+19);lx+=170;
+    if(!blank)(P.phases||[]).forEach(function(p,i){x.fillStyle=VB_PH[i%VB_PH.length];x.fillRect(lx,ly-2,6,28);x.fillStyle="#0E1B2C";x.fillText(p.name,lx+14,ly+19);lx+=x.measureText(p.name).width+40});
+    x.fillStyle="#556677";x.fillText("Zahl rechts = KW · S = Spiel · E = Event"+(blank?"":" · Stand "+new Date().toLocaleDateString("de-DE")),lx,ly+19);
     pages.push(c)}
   return pages}
 async function vbPdf(pages){var te=new TextEncoder(),parts=[],len=0,offs=[],N=pages.length,pw=841.89,ph=595.28;
