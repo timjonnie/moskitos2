@@ -637,6 +637,9 @@ alt/ + board.json          Nur für den einmaligen Umzug, danach löschen
   Laufplan, VB-Spiele mit Status/SR, Trainingstag-Vorlagen, 40 VB-Gegner, Kaderplanung, Ansprechpartner; ohne Jugendlisten) und daraus
   gleich die Vorbereitung 2027 anlegen. Kalender/Termine/Trainingstage auch für Spielerinnen mit Zu-/Absage; Hinweise und Checkliste für
   den Trainerstab; Export Kalender ausgefüllt und blanko als Excel und PDF. Neue Firestore-Regel `vb/{id}`.
+- 4.48: Saisonvorbereitung für Handy und Desktop überarbeitet (Dialog passte auf dem iPhone nicht, Datumsfelder zu breit). Planen-Menü,
+  wöchentlich wiederholen, Kopie, Woche kopieren, Felder je Termin-Art, Sommerferien Saarland 2027 (28.06.–06.08.) per Klick,
+  Desktop breit mit 4 Monaten nebeneinander.
 - Trainertool 1.13: **Tafel** im Bereich Training (Wunsch Lucas/Tim). Halb- und Ganzfeld maßstabsgetreu nach IHF-Regeln (Torraum 6 m,
   Freiwurflinie 9 m gestrichelt, 7-m- und 4-m-Strich, Tor nur als zwei Querstriche), Ganzfeld quer oder hochkant. Elemente: Angriff,
   Abwehr, Torhüterin, Ball, Hütchen, Stange, Minitor, Kasten, Matte, Reifen, Dreieck/Kreis/Viereck, Laufweg, Passweg (gestrichelt),
