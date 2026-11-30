@@ -349,6 +349,41 @@ html{ -webkit-text-size-adjust:100%; text-size-adjust:100%; touch-action:manipul
   window.MKFit={run:fit};
 })();
 </script><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700&display=swap">
+<style id="tafel-css">
+/* Tafel (Zeichenbrett) – Vollbild, mobil zuerst, kein seitliches Wischen */
+#tafel{position:fixed;inset:0;z-index:60;background:var(--bg,#F7F5F1);display:flex;flex-direction:column;gap:6px;padding:8px 8px calc(8px + env(safe-area-inset-bottom));color:var(--ink,#0E1B2C)}
+#tafel[hidden]{display:none}
+#tafel .tf-top,#tafel .tf-bar,#tafel .tf-props,#tafel .tf-tools,#tafel .tf-pop{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+#tafel .tf-top{flex-wrap:nowrap}
+#tafel .tf-title{flex:1 1 auto;min-width:0;font:600 16px var(--f-body,Lexend,Arial,sans-serif);padding:8px 10px;border:1px solid var(--line,#E4DED4);border-radius:10px;background:var(--surface,#fff);color:inherit}
+#tafel .tf-b{font:600 14px var(--f-body,Lexend,Arial,sans-serif);min-height:40px;padding:6px 10px;border:1px solid var(--line,#E4DED4);border-radius:10px;background:var(--surface,#fff);color:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:6px;touch-action:manipulation}
+#tafel .tf-b:disabled{opacity:.4}
+#tafel .tf-b.on{border-color:#C2410C;background:#FBE6DA;color:#0E1B2C}
+#tafel .tf-b.pri{background:#C2410C;border-color:#C2410C;color:#fff}
+#tafel .tf-b.sm{min-height:36px;padding:4px 10px;font-size:13.5px}
+#tafel .tf-b.danger{color:#B91C1C;border-color:#F3B4B4}
+#tafel .tf-seg{display:inline-flex;border:1px solid var(--line,#E4DED4);border-radius:10px;overflow:hidden;background:var(--surface,#fff)}
+#tafel .tf-seg button{font:600 13.5px var(--f-body,Lexend,Arial,sans-serif);border:0;background:none;color:inherit;padding:8px 11px;min-height:36px;cursor:pointer}
+#tafel .tf-seg button.on{background:#1B2A4A;color:#fff}
+#tafel .tf-stage{flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
+#tafel .tf-svg{max-width:100%;max-height:100%;width:auto;height:100%;touch-action:none;user-select:none;-webkit-user-select:none;border-radius:8px;box-shadow:0 1px 6px rgba(14,27,44,.12)}
+#tafel .tf-props{background:var(--surface,#fff);border:1px solid var(--line,#E4DED4);border-radius:12px;padding:6px 8px;font-size:13.5px}
+#tafel .tf-props.tf-hint{color:var(--muted,#556677)}
+#tafel .tf-hint{color:var(--muted,#556677);font-size:13px}
+#tafel .tf-lab{width:7.5em;font:600 16px var(--f-body,Lexend,Arial,sans-serif);padding:6px 8px;border:1px solid var(--line,#E4DED4);border-radius:8px;background:var(--surface,#fff);color:inherit}
+#tafel .tf-cols{display:inline-flex;gap:4px}
+#tafel .tf-cols button{width:28px;height:28px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--line,#E4DED4);cursor:pointer}
+#tafel .tf-cols button.on{box-shadow:0 0 0 2px #0E1B2C}
+#tafel .tf-tools{justify-content:space-between;flex-wrap:nowrap}
+#tafel .tf-tools .tf-b{flex:1 1 0;min-width:0;flex-direction:column;gap:2px;padding:4px 2px;font-size:11.5px;min-height:54px}
+#tafel .tf-tools .tf-b span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+#tafel .tf-pop{background:var(--surface,#fff);border:1px solid var(--line,#E4DED4);border-radius:12px;padding:6px;box-shadow:0 6px 20px rgba(14,27,44,.15)}
+#tafel .tf-pop .tf-b{flex-direction:column;gap:2px;font-size:12px;min-width:68px}
+@media (min-width:900px){#tafel{padding:12px 16px}#tafel .tf-tools{max-width:760px;margin:0 auto;width:100%}}
+.tf-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:10px}
+.tf-card{display:flex;flex-direction:column;gap:4px;text-align:left;font:inherit;color:inherit;cursor:pointer;padding:8px}
+.tf-thumb svg{width:100%;height:auto;display:block;border-radius:6px}
+</style>
 <style id="kipper-ci">
 /* Kipper-CI: Farben und Schrift (überschreibt nur Variablen) */
 :root{--bg:#F7F5F1;--surface:#FFFFFF;--surface-2:#F0EBE2;--ink:#0E1B2C;--muted:#556677;--line:#E4DED4;
@@ -410,7 +445,7 @@ const ST={x:'Dabei','?':'Offen',o:'Absage','-':'Nicht nominiert'};
 const SLOTN=['Zeitnehmer','Sekretär','Helfer','Helfer'];
 
 /* ---------- Store ---------- */
-const COLS=['players','games','drills','sessions','templates','staff','refs','settings'];
+const COLS=['players','games','drills','sessions','templates','staff','refs','settings','boards'];
 const S={};COLS.forEach(c=>S[c]={});
 let db=null,mode='loading',readOnly=false;const loaded=new Set();const pend=new Map();
 const LOCKED=window.__MK2T_LOCKED__||null;
@@ -559,14 +594,15 @@ async function applySite(D){
 /* ---------- UI state ---------- */
 const ui={tab:'uebungen',q:'',cat:'Alle',showPast:false,gamesAll:false,znPast:false,game:null,players:false,sheet:null,draft:null,confirm:false,picker:false,pcat:'Alle',expandHelp:false,tview:'plan',pq:''};
 // Bereich aus dem Team-Board: ?bereich=orga (Spiel-Orga: Kader, ZN/Sek, SR-Kosten) oder ?bereich=training (Übungen, Training)
-const BEREICHE={orga:{name:'Spiel-Orga',tabs:['spiele','zn','sr']},training:{name:'Training',tabs:['uebungen','training']}};
+const BEREICHE={orga:{name:'Spiel-Orga',tabs:['spiele','zn','sr']},training:{name:'Training',tabs:['uebungen','training','tafel']}};
 const BEREICH=(()=>{try{return BEREICHE[new URLSearchParams(location.search).get('bereich')]||null}catch(e){return null}})();
 const TABKEY='m2-tab'+(BEREICH?'-'+BEREICH.name:'');
 const tabErlaubt=t=>!BEREICH||BEREICH.tabs.includes(t);
-try{const h=location.hash.slice(1);const t=localStorage.getItem(TABKEY);ui.tab=['uebungen','training','spiele','zn','sr'].includes(h)&&tabErlaubt(h)?h:(t&&tabErlaubt(t)?t:(BEREICH?BEREICH.tabs[0]:(t||ui.tab)))}catch(e){}
+try{const h=location.hash.slice(1);const t=localStorage.getItem(TABKEY);ui.tab=['uebungen','training','tafel','spiele','zn','sr'].includes(h)&&tabErlaubt(h)?h:(t&&tabErlaubt(t)?t:(BEREICH?BEREICH.tabs[0]:(t||ui.tab)))}catch(e){}
 const TABS=[
  ['uebungen','Übungen','<path d="M4 6h16M4 12h16M4 18h10"/>'],
  ['training','Training','<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>'],
+ ['tafel','Tafel','<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16M3 12h4M17 12h4"/><circle cx="12" cy="12" r="2.5"/>'],
  ['spiele','Kader','<circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="17" cy="9" r="2.4"/><path d="M15.5 14.2c2.4-.3 4.4 1.2 5 4.3"/>'],
  ['zn','ZN / Sek','<circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.5 2M10 2.5h4"/>'],
  ['sr','SR-Kosten','<path d="M17.5 6.5A7 7 0 1 0 17.5 17.5"/><path d="M4 10.5h9M4 13.5h9"/>']];
@@ -577,7 +613,7 @@ function render(){if(rq)return;rq=true;requestAnimationFrame(()=>{rq=false;draw(
 function keepFocus(root,fn){const ae=document.activeElement;const id=ae&&ae.id&&root.contains(ae)?ae.id:null;let sel=null;try{if(id&&ae.selectionStart!=null)sel=[ae.selectionStart,ae.selectionEnd]}catch(e){}
   fn();if(id){const el=document.getElementById(id);if(el){el.focus({preventScroll:true});if(sel)try{el.setSelectionRange(sel[0],sel[1])}catch(e){}}}}
 function draw(){renderTabs();const v=$('#view');
-  const titles={uebungen:'Übungen',training:'Saisonplanung',spiele:ui.players?'Spielerinnen':'Kaderplaner',zn:'ZN & Sekretäre',sr:'SR-Kosten'};
+  const titles={uebungen:'Übungen',training:'Saisonplanung',tafel:'Tafel',spiele:ui.players?'Spielerinnen':'Kaderplaner',zn:'ZN & Sekretäre',sr:'SR-Kosten'};
   $('#vtitle').textContent=titles[ui.tab];if(BEREICH){const sm=document.querySelector('.brand small');if(sm)sm.textContent='Moskitos 2 · '+BEREICH.name;document.title='Moskitos 2 '+BEREICH.name}
   keepFocus(v,()=>{v.innerHTML=(loaded.size<COLS.length&&mode!=='local')?`<div class="empty"><b>Daten werden geladen</b>Einen Moment …</div>`:(VIEWS[ui.tab]()+localNote())})}
 function localNote(){return mode==='local'?`<p class="note">Vorschau-Modus: Änderungen werden nur in diesem Browser gespeichert.</p>`:''}
@@ -1019,7 +1055,7 @@ const sel=(f,v,opts)=>`<select class="input" id="f-${f}" data-f="${f}">${opts.ma
 const SHEETS={
  drill:{title:()=>ui.draft.id?'Übung bearbeiten':'Neue Übung',canDelete:()=>!!ui.draft.id,
   body:()=>{const d=ui.draft;return (d.sketch?`<div class="sketchbox"><img src="${esc(imgSrc(d.sketch))}" alt="Skizze ${esc(d.title)}"></div>`:'')+
-   (assetsNS||mode==='static'?`<div class="row">${ui.uploading?'<span class="sub">Skizze wird hochgeladen …</span>':`<label class="btn sm fileb">${d.sketch?'Skizze ersetzen':'+ Skizze / Foto'}<input type="file" id="f-upload" accept="image/*" data-a="upload"></label>${d.sketch?'<button class="btn sm ghost" data-a="unsketch">Skizze entfernen</button>':''}`}</div>`:'')+
+   (assetsNS||mode==='static'||mode==='local'?`<div class="row">${ui.uploading?'<span class="sub">Skizze wird hochgeladen …</span>':`<button class="btn sm" data-a="tf-drill">${d.board?'Skizze bearbeiten':'Skizze zeichnen'}</button><label class="btn sm fileb">${d.sketch?'Foto statt Skizze':'+ Foto'}<input type="file" id="f-upload" accept="image/*" data-a="upload"></label>${d.sketch?'<button class="btn sm ghost" data-a="unsketch">Skizze entfernen</button>':''}`}</div>`:'')+
    (d.source?`<p class="src">Aus dem Training vom ${fmtDL(d.source.date)} · ${esc(d.source.theme||'')}</p>`:'')+
    (d.unsure?`<p class="note warn">Beim Digitalisieren unsicher gelesen: ${esc(d.unsure)}</p>`:'')+
    F('Titel',inp('title',d.title,'text','placeholder="z. B. 2:2 im Rückraum"'))+
@@ -1027,7 +1063,7 @@ const SHEETS={
    F('Beschreibung',`<textarea class="input" id="f-description" data-f="description" placeholder="Ablauf, Coaching-Punkte, Varianten">${esc(d.description||'')}</textarea>`)+
    F('Material',inp('material',d.material,'text','placeholder="Hütchen, Bälle, Leibchen …"'))},
   save:()=>{const d=ui.draft;if(!d.title||!d.title.trim())return 'Bitte einen Titel eingeben.';const id=d.id||uid('d');const o=Object.assign({},d.id?S.drills[d.id]:{},{title:d.title.trim(),category:d.category||'Sonstiges',minutes:+d.minutes||0,description:d.description||'',material:d.material||''});delete o.id;
-   if(d.sketch){o.sketch=d.sketch;o.sketchId=d.sketchId||null}else{delete o.sketch;delete o.sketchId}if(d.unsureCleared)delete o.unsure;put('drills',id,o);toast('Übung gespeichert')},
+   if(d.sketch){o.sketch=d.sketch;o.sketchId=d.sketchId||null}else{delete o.sketch;delete o.sketchId}if(d.board&&d.sketch)o.board=d.board;else delete o.board;if(d.unsureCleared)delete o.unsure;put('drills',id,o);toast('Übung gespeichert')},
   del:()=>{del('drills',ui.draft.id);toast('Übung gelöscht')}},
  session:{title:()=>ui.draft.id?fmtDL(ui.draft.date):'Neue Trainingseinheit',canDelete:()=>!!ui.draft.id,extra:()=>(downloadsNS||mode==='static')&&(ui.draft.drills||[]).length?'<button class="btn" data-a="export-sess">PDF</button>':'',
   body:()=>{const d=ui.draft;const m=(d.drills||[]).reduce((a,id)=>a+(+(S.drills[id]||{}).minutes||0),0);const tot=+d.minutes||90;
@@ -1273,12 +1309,210 @@ async function doImport(){const im=ui.imp;im.status='saving';drawSheet();let n=0
 async function inlineImage(file){const url=URL.createObjectURL(file);try{const im=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=url});
   const sc=Math.min(1,900/Math.max(im.naturalWidth,im.naturalHeight));const c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*sc);c.height=Math.round(im.naturalHeight*sc);
   const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);return c.toDataURL('image/jpeg',0.82)}finally{URL.revokeObjectURL(url)}}
-async function uploadSketch(file){if(mode==='static'&&ui.draft){try{const d=await inlineImage(file);const id=uid('img');BLOBS[id]=d;ui.draft.sketch='inline:'+id;ui.draft.sketchId=null;toast('Skizze übernommen – Speichern nicht vergessen')}catch(e){toast('Bild konnte nicht gelesen werden.')}drawSheet();return}
+async function uploadSketch(file){if(mode==='static'&&ui.draft){try{const d=await inlineImage(file);const id=uid('img');BLOBS[id]=d;ui.draft.sketch='inline:'+id;ui.draft.sketchId=null;ui.draft.board=null;toast('Skizze übernommen – Speichern nicht vergessen')}catch(e){toast('Bild konnte nicht gelesen werden.')}drawSheet();return}
   if(!assetsNS||!ui.draft)return;if(file.size>20*1024*1024){toast('Bild ist größer als 20 MB.');return}
   ui.uploading=true;drawSheet();const dr=ui.draft;
-  try{const r=await assetsNS.upload(file);dr.sketch=r.url;dr.sketchId=r.id;toast('Skizze hochgeladen – Speichern nicht vergessen')}
+  try{const r=await assetsNS.upload(file);dr.sketch=r.url;dr.sketchId=r.id;dr.board=null;toast('Skizze hochgeladen – Speichern nicht vergessen')}
   catch(e){toast('Hochladen fehlgeschlagen.')}
   ui.uploading=false;if(ui.draft===dr)drawSheet()}
+/* ---------- Tafel: Trainings-Zeichenbrett (Halbfeld 20×20 m, Ganzfeld 40×20 m, maßstabsgetreu nach IHF-Regelwerk) ----------
+   Koordinaten in Metern. Halbfeld: Tor oben (y = 0), Breite 20 m. Ganzfeld: x 0–40 (Tore links/rechts), y 0–20.
+   Tafel = {title, field:'half'|'full', phases:[{items:[…]}], updated}; gespeichert in boards (t_boards) oder in einer Übung (drill.board).
+   Element: {id, t, x, y, s (Größe), r (Drehung °), c (Farbe), l (Beschriftung/Text), x2, y2, cx, cy (Linien, cx/cy = Kurve)}. */
+const TF_COL=[['#C2410C','Orange'],['#1D4ED8','Blau'],['#0E1B2C','Schwarz'],['#DC2626','Rot'],['#15803D','Grün'],['#7C3AED','Lila']];
+const TF_GROUPS=[
+ ['player','Spielerin',[['att','Angriff'],['def','Abwehr'],['tw','Torhüterin']]],
+ ['mat','Material',[['ball','Ball'],['cone','Hütchen'],['pole','Stange'],['minigoal','Minitor'],['box','Kasten'],['mat','Matte'],['hoop','Reifen']]],
+ ['shape','Formen',[['tri','Dreieck'],['circ','Kreis'],['rect','Viereck']]],
+ ['line','Linien',[['run','Laufweg'],['pass','Passweg'],['drib','Prellen']]]];
+const TF_LINE={run:1,pass:1,drib:1};
+const TF_NAME={};TF_GROUPS.forEach(g=>g[2].forEach(([k,l])=>TF_NAME[k]=l));TF_NAME.text='Text';
+let TF=null;   // offener Editor
+window.MKTafel={get TF(){return TF},mid:it=>tfLineMid(it),svg:(b,ph,o)=>tfSVG(b,ph,o)};  // für Tests/Fehlersuche
+// ---- Spielfeld ----
+function tfHalfLines(){const ln='stroke="#1B2A4A" stroke-width="0.08" fill="none"';
+  return `<path d="M2.5 0 A6 6 0 0 0 8.5 6 L11.5 6 A6 6 0 0 0 17.5 0" ${ln}/>`+                                   // Torraumlinie 6 m: Viertelkreise um die Pfosten + 3 m Gerade
+   `<path d="M0 2.958 A9 9 0 0 0 8.5 9 L11.5 9 A9 9 0 0 0 20 2.958" ${ln} stroke-dasharray="0.15 0.15"/>`+    // Freiwurflinie 9 m, gestrichelt 15/15 cm
+   `<line x1="9.5" y1="7" x2="10.5" y2="7" ${ln}/>`+                                                              // 7-m-Linie (1 m)
+   `<line x1="9.925" y1="4" x2="10.075" y2="4" ${ln}/>`+                                                          // 4-m-Linie Torhüterin (15 cm)
+   `<line x1="8.5" y1="-0.45" x2="8.5" y2="0.45" stroke="#1B2A4A" stroke-width="0.14"/><line x1="11.5" y1="-0.45" x2="11.5" y2="0.45" stroke="#1B2A4A" stroke-width="0.14"/>`} // Tor: 2 Querstriche
+function tfField(field){const W=field==='full'?40:20,ln='stroke="#1B2A4A" stroke-width="0.08" fill="none"';
+  let h=`<rect x="0" y="0" width="${W}" height="20" fill="#F3E3C3" stroke="#1B2A4A" stroke-width="0.08"/>`;
+  if(field==='full')h+=`<line x1="20" y1="0" x2="20" y2="20" ${ln}/><g transform="matrix(0 1 1 0 0 0)">${tfHalfLines()}</g><g transform="matrix(0 1 -1 0 40 0)">${tfHalfLines()}</g>`;
+  else h+=tfHalfLines();
+  return h}
+function tfDims(field,vr){const W=field==='full'?40:20,m=1.2;return vr?{vb:`${-m} ${-m} ${20+2*m} ${W+2*m}`,w:20+2*m,h:W+2*m,g:`translate(20 0) rotate(90)`}:{vb:`${-m} ${-m} ${W+2*m} ${20+2*m}`,w:W+2*m,h:20+2*m,g:''}}
+// ---- Elemente ----
+function tfLinePts(it){const p1=[it.x,it.y],p2=[it.x2,it.y2],c=it.cx!=null?[it.cx,it.cy]:null,P=[],n=60;
+  for(let i=0;i<=n;i++){const t=i/n;if(c)P.push([(1-t)*(1-t)*p1[0]+2*(1-t)*t*c[0]+t*t*p2[0],(1-t)*(1-t)*p1[1]+2*(1-t)*t*c[1]+t*t*p2[1]]);else P.push([p1[0]+(p2[0]-p1[0])*t,p1[1]+(p2[1]-p1[1])*t])}return P}
+function tfLineMid(it){const P=tfLinePts(it);return P[30]}
+function tfItem(it,vr,sel){const c=it.c||'#0E1B2C',s=it.s||1,r=it.r||0,lab=esc(it.l||''),up=vr?-90:0,id=`data-tf-id="${it.id}"`;
+  const tx=(fs,col)=>lab?`<text x="0" y="0" transform="rotate(${up-r})" font-size="${fs}" font-weight="700" fill="${col}" text-anchor="middle" dominant-baseline="central" font-family="Lexend,Arial,sans-serif">${lab}</text>`:'';
+  const g=(inner)=>`<g ${id} transform="translate(${it.x} ${it.y}) rotate(${r}) scale(${s})" style="cursor:move">${inner}</g>`;
+  if(TF_LINE[it.t]){const P=tfLinePts(it),L=P.length;let d;
+    if(it.t==='drib'){let acc=0,pts=[];const tot=P.reduce((a,p,i)=>i?a+Math.hypot(p[0]-P[i-1][0],p[1]-P[i-1][1]):0,0);
+      for(let i=0;i<L;i++){if(i)acc+=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);const j=Math.min(i+1,L-1),k=Math.max(i-1,0),dx=P[j][0]-P[k][0],dy=P[j][1]-P[k][1],len=Math.hypot(dx,dy)||1;
+        const amp=acc>tot-0.7?0:0.2*Math.sin(acc/0.75*2*Math.PI);pts.push([P[i][0]-dy/len*amp,P[i][1]+dx/len*amp])}d='M'+pts.map(p=>p[0].toFixed(3)+' '+p[1].toFixed(3)).join(' L')}
+    else d='M'+P.map(p=>p[0].toFixed(3)+' '+p[1].toFixed(3)).join(' L');
+    const a=P[L-1],b=P[L-4],ang=Math.atan2(a[1]-b[1],a[0]-b[0]),hs=0.55*s,w=0.32*s;
+    const head=`${a[0]},${a[1]} ${a[0]-hs*Math.cos(ang)+w*Math.sin(ang)},${a[1]-hs*Math.sin(ang)-w*Math.cos(ang)} ${a[0]-hs*Math.cos(ang)-w*Math.sin(ang)},${a[1]-hs*Math.sin(ang)+w*Math.cos(ang)}`;
+    const m=tfLineMid(it);
+    return `<g ${id} style="cursor:move"><path d="${d}" stroke="transparent" stroke-width="1.1" fill="none"/><path d="${d}" stroke="${c}" stroke-width="${0.12*s}" fill="none" stroke-linecap="round" ${it.t==='pass'?'stroke-dasharray="0.45 0.3"':''}/><polygon points="${head}" fill="${c}"/>`+
+      (lab?`<text x="${m[0]}" y="${m[1]}" transform="rotate(${up} ${m[0]} ${m[1]}) translate(0 -0.55)" font-size="${0.7*s}" font-weight="700" fill="${c}" text-anchor="middle" dominant-baseline="central" font-family="Lexend,Arial,sans-serif" stroke="#F3E3C3" stroke-width="0.12" paint-order="stroke">${lab}</text>`:'')+'</g>'}
+  switch(it.t){
+   case 'att':return g(`<circle r="0.6" fill="${c}" stroke="#fff" stroke-width="0.07"/>`+tx(0.62,'#fff'));
+   case 'def':return g(`<polygon points="0,-0.72 0.68,0.5 -0.68,0.5" fill="${c}" stroke="#fff" stroke-width="0.07" stroke-linejoin="round"/>`+(lab?`<g transform="translate(0 0.08)">${tx(0.52,'#fff')}</g>`:''));
+   case 'tw':return g(`<rect x="-0.62" y="-0.62" width="1.24" height="1.24" rx="0.25" fill="${c}" stroke="#fff" stroke-width="0.07"/>`+tx(0.5,'#fff'));
+   case 'ball':return g(`<circle r="0.28" fill="#F6C98B" stroke="#1B2A4A" stroke-width="0.05"/><path d="M-0.28 0 Q0 -0.12 0.28 0 M0 -0.28 Q0.12 0 0 0.28" stroke="#1B2A4A" stroke-width="0.04" fill="none"/>`);
+   case 'cone':return g(`<polygon points="0,-0.38 0.32,0.26 -0.32,0.26" fill="${c}" stroke="#fff" stroke-width="0.05"/>`);
+   case 'pole':return g(`<circle r="0.32" fill="none" stroke="${c}" stroke-width="0.06"/><circle r="0.12" fill="${c}"/>`);
+   case 'minigoal':return g(`<path d="M-0.8 0.35 L-0.8 -0.35 L0.8 -0.35 L0.8 0.35" fill="rgba(255,255,255,.5)" stroke="${c}" stroke-width="0.12" stroke-linejoin="round"/><path d="M-0.5 -0.35 L-0.5 0.2 M0 -0.35 L0 0.2 M0.5 -0.35 L0.5 0.2" stroke="${c}" stroke-width="0.03"/>`);
+   case 'box':return g(`<rect x="-0.9" y="-0.38" width="1.8" height="0.76" rx="0.08" fill="#D9B98A" stroke="${c}" stroke-width="0.07"/><path d="M-0.9 -0.13 L0.9 -0.13 M-0.9 0.13 L0.9 0.13" stroke="${c}" stroke-width="0.03"/>`);
+   case 'mat':return g(`<rect x="-1" y="-0.5" width="2" height="1" rx="0.12" fill="${c}" fill-opacity="0.25" stroke="${c}" stroke-width="0.06"/>`);
+   case 'hoop':return g(`<circle r="0.45" fill="none" stroke="${c}" stroke-width="0.09"/>`);
+   case 'tri':return g(`<polygon points="0,-0.9 0.85,0.6 -0.85,0.6" fill="${c}" fill-opacity="0.12" stroke="${c}" stroke-width="0.1" stroke-linejoin="round"/>`);
+   case 'circ':return g(`<circle r="0.85" fill="${c}" fill-opacity="0.12" stroke="${c}" stroke-width="0.1"/>`);
+   case 'rect':return g(`<rect x="-0.9" y="-0.6" width="1.8" height="1.2" fill="${c}" fill-opacity="0.12" stroke="${c}" stroke-width="0.1"/>`);
+   case 'text':return `<g ${id} transform="translate(${it.x} ${it.y}) rotate(${up+r})" style="cursor:move"><text x="0" y="0" font-size="${0.9*s}" font-weight="600" fill="${c}" text-anchor="middle" dominant-baseline="central" font-family="Lexend,Arial,sans-serif" stroke="#F3E3C3" stroke-width="0.14" paint-order="stroke">${lab||'Text'}</text></g>`}
+  return ''}
+function tfHandles(it){const H=(x,y,k,col)=>`<g data-tf-h="${k}" style="cursor:grab"><circle cx="${x}" cy="${y}" r="0.95" fill="transparent"/><circle cx="${x}" cy="${y}" r="0.38" fill="#fff" stroke="${col||'#C2410C'}" stroke-width="0.1"/></g>`;
+  if(TF_LINE[it.t]){const m=tfLineMid(it);return H(it.x,it.y,'p1')+H(it.x2,it.y2,'p2')+H(m[0],m[1],'c','#1D4ED8')}
+  const rr=1.1*(it.s||1);return `<circle cx="${it.x}" cy="${it.y}" r="${rr}" fill="none" stroke="#C2410C" stroke-width="0.07" stroke-dasharray="0.25 0.18" pointer-events="none"/>`}
+// komplette Zeichnung als SVG (für Editor, Vorschaubilder und Export)
+function tfSVG(b,ph,o){o=o||{};const vr=o.vr?1:0,D=tfDims(b.field,vr),P=(b.phases[ph]||{items:[]}).items;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${D.vb}" ${o.w?`width="${o.w}" height="${Math.round(o.w*D.h/D.w)}"`:''} ${o.attr||''}><rect x="-50" y="-50" width="200" height="200" fill="#fff"/><g class="tf-root" transform="${D.g}">${tfField(b.field)}`+
+    P.filter(it=>TF_LINE[it.t]).concat(P.filter(it=>!TF_LINE[it.t])).map(it=>tfItem(it,vr,o.sel===it.id)).join('')+(o.sel?(P.filter(it=>it.id===o.sel).map(tfHandles).join('')):'')+`</g></svg>`}
+// ---- Editor ----
+function tfNewBoard(field){return {title:'',field:field||'half',phases:[{items:[]}]}}
+function tfIsPhone(){return window.innerWidth<700}
+function tfOpen(board,opt){opt=opt||{};document.body.style.overflow='hidden';
+  let vr=0;try{const p=localStorage.getItem('m2-tafel-hoch');vr=board.field==='full'?(p==null?(tfIsPhone()?1:0):+p):0}catch(e){}
+  TF={b:JSON.parse(JSON.stringify(board)),ph:0,sel:null,tool:'sel',color:'#C2410C',hist:[],fut:[],vr:vr,opt:opt,menu:null,dirty:false};
+  let el=document.getElementById('tafel');if(!el){el=document.createElement('div');el.id='tafel';document.body.appendChild(el)}
+  el.hidden=false;tfDraw()}
+function tfClose(force){if(TF&&TF.dirty&&!force&&!confirm('Änderungen verwerfen?'))return;TF=null;const el=document.getElementById('tafel');if(el){el.hidden=true;el.innerHTML=''}document.body.style.overflow=''}
+function tfPhase(){return TF.b.phases[TF.ph]}
+function tfSnap(){TF.hist.push(JSON.stringify({b:TF.b,ph:TF.ph}));if(TF.hist.length>100)TF.hist.shift();TF.fut=[];TF.dirty=true}
+function tfUndo(){if(!TF.hist.length)return;TF.fut.push(JSON.stringify({b:TF.b,ph:TF.ph}));const o=JSON.parse(TF.hist.pop());TF.b=o.b;TF.ph=Math.min(o.ph,TF.b.phases.length-1);TF.sel=null;tfDraw()}
+function tfRedo(){if(!TF.fut.length)return;TF.hist.push(JSON.stringify({b:TF.b,ph:TF.ph}));const o=JSON.parse(TF.fut.pop());TF.b=o.b;TF.ph=Math.min(o.ph,TF.b.phases.length-1);TF.sel=null;tfDraw()}
+function tfSelItem(){return TF.sel?tfPhase().items.find(i=>i.id===TF.sel):null}
+function tfToolBtn(k,label,ic){return `<button type="button" class="tf-b${TF.tool===k||(TF.menu===k)?' on':''}" data-tf="${k.startsWith('grp:')?'menu':'tool'}" data-v="${k}">${ic?`<span class="tf-ic">${ic}</span>`:''}${label}</button>`}
+function tfIcon(t){const b={b:{field:'half',phases:[{items:[]}]}};const it=TF_LINE[t]?{id:'i',t,x:-0.9,y:0.6,x2:0.9,y2:-0.6,c:'#0E1B2C',s:0.8}:{id:'i',t,x:0,y:0,c:t==='text'?'#0E1B2C':'#C2410C',s:t==='text'?1:1,l:t==='att'?'1':t==='tw'?'TW':t==='text'?'Aa':''};
+  return `<svg viewBox="-1.3 -1.3 2.6 2.6" width="26" height="26">${tfItem(it,0,false)}</svg>`}
+function tfDraw(){if(!TF)return;const el=document.getElementById('tafel'),b=TF.b,it=tfSelItem(),full=b.field==='full';
+  const grp=TF.menu?TF_GROUPS.find(g=>'grp:'+g[0]===TF.menu):null;
+  el.innerHTML=`<div class="tf-top"><button type="button" class="tf-b" data-tf="close" aria-label="Schließen">✕</button>
+      <input class="tf-title" data-tf-in="title" placeholder="Titel der Tafel" value="${esc(b.title||'')}">
+      <button type="button" class="tf-b" data-tf="undo" ${TF.hist.length?'':'disabled'} aria-label="Rückgängig">↶</button><button type="button" class="tf-b" data-tf="redo" ${TF.fut.length?'':'disabled'} aria-label="Wiederholen">↷</button>
+      <button type="button" class="tf-b pri" data-tf="save">${TF.opt.saveLabel||'Speichern'}</button></div>
+    <div class="tf-bar"><span class="tf-seg"><button type="button" data-tf="field" data-v="half" class="${full?'':'on'}">Halbfeld</button><button type="button" data-tf="field" data-v="full" class="${full?'on':''}">Ganzfeld</button></span>
+      ${full?`<span class="tf-seg"><button type="button" data-tf="orient" data-v="0" class="${TF.vr?'':'on'}">Quer</button><button type="button" data-tf="orient" data-v="1" class="${TF.vr?'on':''}">Hochkant</button></span>`:''}
+      <span class="tf-seg">${b.phases.map((p,i)=>`<button type="button" data-tf="phase" data-v="${i}" class="${i===TF.ph?'on':''}">${i+1}</button>`).join('')}<button type="button" data-tf="phase-add" title="Phase hinzufügen (kopiert die aktuelle)">+ Phase</button></span>
+      ${b.phases.length>1?'<button type="button" class="tf-b sm" data-tf="phase-del">Phase löschen</button>':''}
+      <button type="button" class="tf-b sm" data-tf="pdf">PDF</button></div>
+    <div class="tf-stage">${tfSVG(b,TF.ph,{vr:TF.vr,sel:TF.sel,attr:'class="tf-svg"'})}</div>
+    ${it?`<div class="tf-props"><b>${esc(TF_NAME[it.t]||'')}</b>
+      ${['att','def','tw','text'].includes(it.t)||TF_LINE[it.t]?`<input class="tf-lab" data-tf-in="label" placeholder="${it.t==='text'?'Text':TF_LINE[it.t]?'Nr. (z. B. 1)':'Nr./Position'}" value="${esc(it.l||'')}">`:''}
+      <span class="tf-cols">${TF_COL.map(([c,n])=>`<button type="button" data-tf="color" data-v="${c}" title="${n}" style="background:${c}" class="${it.c===c?'on':''}"></button>`).join('')}</span>
+      <button type="button" class="tf-b sm" data-tf="size" data-v="-1" aria-label="Kleiner">−</button><button type="button" class="tf-b sm" data-tf="size" data-v="1" aria-label="Größer">+</button>
+      ${TF_LINE[it.t]?(it.cx!=null?'<button type="button" class="tf-b sm" data-tf="straight">Gerade</button>':'<span class="tf-hint">Blauen Punkt ziehen = Kurve</span>'):'<button type="button" class="tf-b sm" data-tf="rot" data-v="-15" aria-label="Links drehen">⟲</button><button type="button" class="tf-b sm" data-tf="rot" data-v="15" aria-label="Rechts drehen">⟳</button>'}
+      <button type="button" class="tf-b sm" data-tf="dup">Kopie</button><button type="button" class="tf-b sm danger" data-tf="del">Löschen</button></div>`:
+      `<div class="tf-props tf-hint">${TF.tool==='sel'?'Element antippen zum Bearbeiten · ziehen zum Verschieben':TF_LINE[TF.tool]?TF_NAME[TF.tool]+': auf dem Feld ziehen (Start → Ziel)':TF_NAME[TF.tool]+': aufs Feld tippen zum Platzieren'}</div>`}
+    ${grp?`<div class="tf-pop">${grp[2].map(([k,l])=>`<button type="button" class="tf-b${TF.tool===k?' on':''}" data-tf="tool" data-v="${k}">${tfIcon(k)}<span>${l}</span></button>`).join('')}</div>`:''}
+    <div class="tf-tools">${tfToolBtn('sel','Auswahl','<svg viewBox="0 0 24 24" width="22" height="22"><path d="M5 3l14 8-6 1.5L10 19z" fill="currentColor"/></svg>')}
+      ${TF_GROUPS.map(g=>{const act=g[2].some(x=>x[0]===TF.tool);return `<button type="button" class="tf-b${act||TF.menu==='grp:'+g[0]?' on':''}" data-tf="menu" data-v="grp:${g[0]}">${tfIcon(act?TF.tool:g[2][0][0])}<span>${g[1]}</span></button>`}).join('')}
+      ${tfToolBtn('text','Text',tfIcon('text'))}</div>`;
+  tfBind()}
+function tfPt(e){const g=document.querySelector('#tafel .tf-root');const m=g.getScreenCTM().inverse();return [e.clientX*m.a+e.clientY*m.c+m.e,e.clientX*m.b+e.clientY*m.d+m.f]}
+function tfClamp(p){const W=TF.b.field==='full'?40:20;return [Math.max(-1,Math.min(W+1,p[0])),Math.max(-1,Math.min(21,p[1]))]}
+function tfBind(){const el=document.getElementById('tafel');tfBindSvg(el.querySelector('.tf-svg'));
+  el.querySelectorAll('[data-tf]').forEach(b=>b.addEventListener('click',()=>tfAct(b.dataset.tf,b.dataset.v)));
+  el.querySelectorAll('[data-tf-in]').forEach(inp=>{if(inp.dataset.tfIn==='label')inp.addEventListener('focus',()=>tfSnap());
+    inp.addEventListener('input',()=>{if(inp.dataset.tfIn==='title'){TF.b.title=inp.value;TF.dirty=true;return}
+      const it=tfSelItem();if(it){it.l=inp.value.slice(0,40);tfStage()}})})}
+// nur die Zeichenfläche neu zeichnen (z. B. beim Tippen einer Beschriftung, ohne das Eingabefeld zu verlieren)
+function tfStage(){const st=document.querySelector('#tafel .tf-stage');st.innerHTML=tfSVG(TF.b,TF.ph,{vr:TF.vr,sel:TF.sel,attr:'class="tf-svg"'});const svg=st.querySelector('.tf-svg');tfBindSvg(svg);return svg}
+function tfBindSvg(svg){svg.addEventListener('pointerdown',e=>{e.preventDefault();const p=tfClamp(tfPt(e)),h=e.target.closest('[data-tf-h]'),hit=e.target.closest('[data-tf-id]');let drag=null;
+    TF.menu=null;
+    if(h&&TF.sel){const it=tfSelItem();tfSnap();drag={k:h.dataset.tfH,it,moved:false}}
+    else if(TF.tool!=='sel'){tfSnap();const id='e'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+      const it={id,t:TF.tool,x:p[0],y:p[1],s:1,r:0,c:TF.tool==='ball'?'#0E1B2C':TF.color};
+      if(TF.tool==='tw')it.l='TW';if(TF.tool==='text')it.l='Text';
+      if(TF_LINE[TF.tool]){it.x2=p[0];it.y2=p[1];drag={k:'new',it,moved:false}}
+      tfPhase().items.push(it);TF.sel=id}
+    else if(hit){TF.sel=hit.dataset.tfId;const it=tfSelItem();tfSnap();drag={k:'move',it,start:p,o:{x:it.x,y:it.y,x2:it.x2,y2:it.y2,cx:it.cx,cy:it.cy},moved:false}}
+    else TF.sel=null;
+    if(!drag){tfDraw();return}
+    // Während des Ziehens nur das Feld neu zeichnen – sonst verschiebt sich die Fläche unter dem Finger
+    document.querySelector('#tafel .tf-stage').innerHTML=tfSVG(TF.b,TF.ph,{vr:TF.vr,sel:TF.sel,attr:'class="tf-svg"'});
+    const mv=ev=>{const q=tfClamp(tfPt(ev)),it=drag.it;drag.moved=true;
+      if(drag.k==='new'||drag.k==='p2'){it.x2=q[0];it.y2=q[1]}else if(drag.k==='p1'){it.x=q[0];it.y=q[1]}
+      else if(drag.k==='c'){it.cx=2*q[0]-0.5*(it.x+it.x2);it.cy=2*q[1]-0.5*(it.y+it.y2)}
+      else{const dx=q[0]-drag.start[0],dy=q[1]-drag.start[1],o=drag.o;it.x=o.x+dx;it.y=o.y+dy;if(TF_LINE[it.t]){it.x2=o.x2+dx;it.y2=o.y2+dy;if(o.cx!=null){it.cx=o.cx+dx;it.cy=o.cy+dy}}}
+      const st=document.querySelector('#tafel .tf-stage');st.innerHTML=tfSVG(TF.b,TF.ph,{vr:TF.vr,sel:TF.sel,attr:'class="tf-svg"'})};
+    const up=()=>{window.removeEventListener('pointermove',mv);window.removeEventListener('pointerup',up);window.removeEventListener('pointercancel',up);const it=drag.it;
+      if(drag.k==='new'&&Math.hypot(it.x2-it.x,it.y2-it.y)<0.6){const d=TF.vr?[0,4]:[4,0];it.x2=it.x+d[0];it.y2=it.y+d[1]}   // nur getippt: Standardlänge 4 m
+      if(!drag.moved&&drag.k!=='new')TF.hist.pop();drag=null;tfDraw()};
+    window.addEventListener('pointermove',mv);window.addEventListener('pointerup',up);window.addEventListener('pointercancel',up)})}
+function tfAct(a,v){const it=tfSelItem();
+  switch(a){
+   case 'close':return tfClose();
+   case 'undo':return tfUndo();
+   case 'redo':return tfRedo();
+   case 'tool':TF.tool=v;TF.menu=null;TF.sel=null;break;
+   case 'menu':TF.menu=TF.menu===v?null:v;break;
+   case 'field':if(TF.b.field!==v){tfSnap();TF.b.field=v;TF.vr=v==='full'?(tfIsPhone()?1:0):0}break;
+   case 'orient':TF.vr=+v;try{localStorage.setItem('m2-tafel-hoch',v)}catch(e){}break;
+   case 'phase':TF.ph=+v;TF.sel=null;break;
+   case 'phase-add':tfSnap();TF.b.phases.splice(TF.ph+1,0,{items:JSON.parse(JSON.stringify(tfPhase().items))});TF.ph++;TF.sel=null;break;
+   case 'phase-del':if(TF.b.phases.length>1&&confirm('Phase '+(TF.ph+1)+' löschen?')){tfSnap();TF.b.phases.splice(TF.ph,1);TF.ph=Math.max(0,TF.ph-1);TF.sel=null}break;
+   case 'color':TF.color=v;if(it){tfSnap();it.c=v}break;
+   case 'size':if(it){tfSnap();it.s=Math.max(0.5,Math.min(3,Math.round(((it.s||1)+0.2*v)*10)/10))}break;
+   case 'rot':if(it){tfSnap();it.r=((it.r||0)+(+v)+360)%360}break;
+   case 'straight':if(it){tfSnap();delete it.cx;delete it.cy}break;
+   case 'dup':if(it){tfSnap();const c=JSON.parse(JSON.stringify(it));c.id='e'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);c.x+=1;c.y+=1;if(TF_LINE[c.t]){c.x2+=1;c.y2+=1;if(c.cx!=null){c.cx+=1;c.cy+=1}}tfPhase().items.push(c);TF.sel=c.id}break;
+   case 'del':if(it){tfSnap();tfPhase().items=tfPhase().items.filter(x=>x!==it);TF.sel=null}break;
+   case 'pdf':return tfPdf(TF.b);
+   case 'save':{const b=TF.b;b.title=(b.title||'').trim()||(TF.opt.defaultTitle||'Tafel '+fmtDY(TODAY));b.updated=new Date().toISOString();
+     Promise.resolve(TF.opt.onSave&&TF.opt.onSave(JSON.parse(JSON.stringify(b)))).then(ok=>{if(ok!==false)tfClose(true)});return}}
+  tfDraw()}
+document.addEventListener('keydown',e=>{if(!TF||document.getElementById('tafel').hidden)return;const tag=(e.target.tagName||'').toLowerCase();if(tag==='input'||tag==='textarea')return;
+  if((e.key==='Delete'||e.key==='Backspace')&&TF.sel){e.preventDefault();tfAct('del')}else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?tfRedo():tfUndo()}else if(e.key==='Escape'){TF.sel=null;TF.menu=null;tfDraw()}});
+// ---- Bild und PDF ----
+function tfPng(b,ph,wpx){return new Promise((res,rej)=>{const svg=tfSVG(b,ph,{w:wpx});const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=img.width;c.height=img.height;
+  const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0);res(c)};img.onerror=()=>rej(new Error('Bild konnte nicht erzeugt werden'));img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)})}
+// alle Phasen in einem Bild (für die Skizze einer Übung): 1 = einzeln, 2 = nebeneinander, 3–4 = 2×2, sonst 3 Spalten
+async function tfSketchCanvas(b){const n=b.phases.length,cols=n===1?1:n<=4?2:3,rows=Math.ceil(n/cols),w=b.field==='full'?1000:700;const C=[];for(let i=0;i<n;i++)C.push(await tfPng(b,i,w));
+  const cw=C[0].width,ch=C[0].height,lab=n>1?40:0,o=document.createElement('canvas');o.width=cols*cw;o.height=rows*(ch+lab);const x=o.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,o.width,o.height);
+  C.forEach((c,i)=>{const cx=(i%cols)*cw,cy=Math.floor(i/cols)*(ch+lab);if(lab){x.fillStyle='#C2410C';x.font='bold 28px Arial';x.fillText('Phase '+(i+1),cx+16,cy+30)}x.drawImage(c,cx,cy+lab)});return o}
+async function tfPdf(b){toast('PDF wird erstellt …');try{await loadScript(CDN.jspdf);const {jsPDF}=window.jspdf,full=b.field==='full';
+    const doc=new jsPDF({unit:'mm',format:'a4',orientation:'landscape'}),W=297,H=210,M=12;let first=true;
+    const head=()=>{doc.setFont('helvetica','bold');doc.setFontSize(9);doc.setTextColor(194,65,12);doc.text('MOSKITOS 2 · TRAINING',M,M+2);doc.setFontSize(17);doc.setTextColor(14,27,44);doc.text(T(b.title||'Tafel'),M,M+10);
+      doc.setFont('helvetica','normal');doc.setFontSize(9.5);doc.setTextColor(90,104,120);doc.text(T((full?'Ganzfeld 40 × 20 m':'Halbfeld 20 × 20 m')+' · '+b.phases.length+' Phase'+(b.phases.length===1?'':'n')+' · Stand '+fmtDY(TODAY)),M,M+16)};
+    const per=full?1:2,iw=full?W-2*M:(W-2*M-10)/2;
+    for(let i=0;i<b.phases.length;i++){if(i%per===0){if(!first)doc.addPage();first=false;head()}
+      const c=await tfPng(b,i,full?1600:1000),ih=iw*c.height/c.width,maxh=H-M-24-8,s=Math.min(1,maxh/ih),w=iw*s,h=ih*s,x=M+(i%per)*(iw+10)+(iw-w)/2,y=M+24;
+      if(b.phases.length>1){doc.setFont('helvetica','bold');doc.setFontSize(10);doc.setTextColor(194,65,12);doc.text('Phase '+(i+1),x,y-1.5)}
+      doc.addImage(c.toDataURL('image/jpeg',0.9),'JPEG',x,y,w,h)}
+    const blob=doc.output('blob'),name='Tafel_'+String(b.title||'Training').replace(/[^\wäöüÄÖÜß-]+/g,'_')+'.pdf';
+    if(downloadsNS)await downloadsNS.save({filename:name,data:blob});else plainDownload(name,blob);toast('PDF gespeichert')}
+  catch(e){toast('PDF nicht möglich: '+(e&&e.message||e))}}
+// ---- Menüpunkt „Tafel“ (Bereich Training) ----
+VIEWS.tafel=()=>{const bs=all('boards').sort((a,b)=>(b.updated||'').localeCompare(a.updated||''));
+  return `<div class="row between"><span class="sub">${bs.length} Tafel${bs.length===1?'':'n'}</span><div class="row"><button class="btn" data-a="tf-new" data-v="half">+ Halbfeld</button><button class="btn primary" data-a="tf-new" data-v="full">+ Ganzfeld</button></div></div>
+  ${bs.length?`<div class="tf-list">${bs.map(b=>`<button class="card tf-card" data-a="tf-open" data-id="${b.id}"><div class="tf-thumb">${tfSVG(b,0,{})}</div><div class="t">${esc(b.title||'Tafel')}</div>
+    <div class="sub">${b.field==='full'?'Ganzfeld':'Halbfeld'} · ${(b.phases||[]).length} Phase${(b.phases||[]).length===1?'':'n'}${b.updated?' · '+fmtDY(b.updated.slice(0,10)):''}</div></button>`).join('')}</div>`
+  :`<div class="empty"><b>Noch keine Tafel</b>Zeichne Übungen frei auf dem Halb- oder Ganzfeld – mit Spielerinnen, Material, Lauf-, Pass- und Prellwegen, Text und mehreren Phasen. Übungen haben außerdem „Skizze zeichnen“.</div>`}`};
+function tfOpenSaved(id){const b=S.boards[id];if(!b)return;tfOpen(b,{onSave:nb=>{put('boards',id,nb);toast('Tafel gespeichert')},extra:id})}
+function tfCreate(field){if(!canEdit()){toast('Du hast hier nur Leserechte.');return}const id=uid('b');tfOpen(tfNewBoard(field),{onSave:nb=>{put('boards',id,nb);toast('Tafel gespeichert')}})}
+// ---- „Skizze zeichnen“ in einer Übung: Zeichnung bleibt bearbeitbar (drill.board), das Bild wird zur Skizze ----
+async function tfSketchToDraft(dr,b){const c=await tfSketchCanvas(b);const blob=await new Promise(r=>c.toBlob(r,'image/png'));
+  if(mode==='db'&&assetsNS){const r=await assetsNS.upload(new File([blob],'skizze.png',{type:'image/png'}));dr.sketch=r.url;dr.sketchId=r.id}
+  else{const url=c.toDataURL('image/png');if(mode==='static'){const id=uid('img');BLOBS[id]=url;dr.sketch='inline:'+id}else dr.sketch=url;dr.sketchId=null}
+  dr.board=b}
+function tfDrill(){const dr=ui.draft;if(!dr)return;const b=dr.board?JSON.parse(JSON.stringify(dr.board)):tfNewBoard('half');if(!b.title)b.title=dr.title||'';
+  tfOpen(b,{saveLabel:'Übernehmen',defaultTitle:dr.title||'Skizze',onSave:async nb=>{toast('Skizze wird erstellt …');try{await tfSketchToDraft(dr,nb);if(ui.draft===dr)drawSheet();toast('Skizze übernommen – Übung speichern nicht vergessen');return true}
+    catch(e){toast('Skizze konnte nicht gespeichert werden: '+(e&&e.message||e));return false}}})}
 /* ---------- Events ---------- */
 let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,2200)}
 function setTab(t){if(!tabErlaubt(t)){const b=Object.keys(BEREICHE).find(k=>BEREICHE[k].tabs.includes(t));location.href='?bereich='+b+'#'+t;return}   // gehört zum anderen Bereich
@@ -1293,8 +1527,11 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!
   case 'tview':ui.tview=v;render();break;
   case 'tpl-open':openSheet('tpl',{id,date:TODAY,time:'19:30'});break;
   case 'drill-from-tpl':if(S.drills[id])openSheet('drill',Object.assign({id},clone(S.drills[id])));break;
-  case 'unsketch':ui.draft.sketch=null;ui.draft.sketchId=null;drawSheet();break;
+  case 'unsketch':ui.draft.sketch=null;ui.draft.sketchId=null;ui.draft.board=null;drawSheet();break;
   case 'gfilter':ui.gamesAll=v==='1';render();break;
+  case 'tf-new':tfCreate(v);break;
+  case 'tf-open':tfOpenSaved(id);break;
+  case 'tf-drill':tfDrill();break;
   case 'drill-new':openSheet('drill',{title:'',category:ui.cat!=='Alle'?ui.cat:'Abwehr',minutes:15,description:'',material:''});break;
   case 'drill-edit':openSheet('drill',Object.assign({id},clone(S.drills[id])));break;
   case 'sess-new':{const n=new Date();openSheet('session',{date:TODAY,time:'19:30',minutes:90,focus:'',drills:[],note:''});break}

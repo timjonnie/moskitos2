@@ -633,3 +633,9 @@ alt/ + board.json          Nur für den einmaligen Umzug, danach löschen
 - 4.46: Kachel **Spieltag-Mappe** (unten links) mit Abschnitten Spiel & Anfahrt, Gegner kompakt, Kader (nur Dabei/Offen), Orga; Export
   Trainerstab/Mannschaft. Kader-Logik als `kaderStatus` gemeinsam mit „Rückmeldungen“ (keine Doppelung), „Das fällt auf“ über `MKOpp.facts`.
   Trainerdaten laden zusätzlich `t_staff` und `t_refs`. Banner „Spielberichte fehlen“ jetzt oben in allen Bereichen, auch für Scouts.
+- Trainertool 1.13: **Tafel** im Bereich Training (Wunsch Lucas/Tim). Halb- und Ganzfeld maßstabsgetreu nach IHF-Regeln (Torraum 6 m,
+  Freiwurflinie 9 m gestrichelt, 7-m- und 4-m-Strich, Tor nur als zwei Querstriche), Ganzfeld quer oder hochkant. Elemente: Angriff,
+  Abwehr, Torhüterin, Ball, Hütchen, Stange, Minitor, Kasten, Matte, Reifen, Dreieck/Kreis/Viereck, Laufweg, Passweg (gestrichelt),
+  Prellen (Wellenlinie), Text; frei platzieren, ziehen, Länge über Endpunkt, Kurve über Mittelpunkt, Farbe, Größe, Drehen, Kopie,
+  Löschen, Rückgängig/Wiederholen, Phasen. Speichern (`t_boards`), PDF, „Skizze zeichnen“ in jeder Übung. Vorbilder: Pocket Coach Board,
+  Taktikboard Handball, Coach Tactic Board.
