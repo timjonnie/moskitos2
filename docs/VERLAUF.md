@@ -640,6 +640,8 @@ alt/ + board.json          Nur für den einmaligen Umzug, danach löschen
 - 4.48: Saisonvorbereitung für Handy und Desktop überarbeitet (Dialog passte auf dem iPhone nicht, Datumsfelder zu breit). Planen-Menü,
   wöchentlich wiederholen, Kopie, Woche kopieren, Felder je Termin-Art, Sommerferien Saarland 2027 (28.06.–06.08.) per Klick,
   Desktop breit mit 4 Monaten nebeneinander.
+- 4.49: Kalender der Vorbereitung verständlicher: Ferien als dezenter Balken rechts statt blauer Tage, Phasenfarben ohne Verwechslung
+  mit Termin-Arten (Lila, Pink, Türkis …), Phasenbeginn beschriftet, Legende erklärt alle Markierungen.
 - Trainertool 1.13: **Tafel** im Bereich Training (Wunsch Lucas/Tim). Halb- und Ganzfeld maßstabsgetreu nach IHF-Regeln (Torraum 6 m,
   Freiwurflinie 9 m gestrichelt, 7-m- und 4-m-Strich, Tor nur als zwei Querstriche), Ganzfeld quer oder hochkant. Elemente: Angriff,
   Abwehr, Torhüterin, Ball, Hütchen, Stange, Minitor, Kasten, Matte, Reifen, Dreieck/Kreis/Viereck, Laufweg, Passweg (gestrichelt),

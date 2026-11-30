@@ -173,16 +173,19 @@ body.tb main{ padding-top:14px; }
 .vb-ev li{ align-items:flex-start; } .vb-ev-m{ min-width:0; overflow-wrap:anywhere; }
 .vb-rs{ display:flex; gap:4px; flex:none; flex-wrap:wrap; justify-content:flex-end; align-items:flex-start; }
 .vb-tag{ display:inline-block; font-style:normal; font-size:11.5px; font-weight:600; padding:1px 7px; border-radius:999px; vertical-align:1px; }
-.vb-t-we{ background:#E2EFDA; color:#3F6212; } .vb-t-fe{ background:#DDEBF7; color:#1E40AF; }
+.vb-t-we{ background:#E2EFDA; color:#3F6212; } .vb-t-fe{ background:transparent; color:var(--muted); border-right:5px solid rgba(127,140,155,.38); border-radius:0; } .vb-t-ph{ background:transparent; color:var(--muted); border-left:3px solid var(--accent); border-radius:0; }
 .vb-link{ cursor:pointer; text-decoration:underline; text-decoration-color:var(--line); text-underline-offset:3px; }
 .vb-months{ display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:12px; margin-top:12px; }
 .vb-month{ padding:12px; } .vb-month h2{ margin:0 0 6px; }
 .vb-day{ display:grid; grid-template-columns:52px 1fr 24px; gap:6px; align-items:start; border-bottom:1px solid var(--line); padding:3px 0; min-height:28px; cursor:default; }
 .vb-day[data-vbday]{ cursor:pointer; } .vb-day.out{ opacity:.5; }
-.vb-dn{ font-size:13px; font-weight:600; padding:2px 4px; border-radius:4px; } .vb-day.we .vb-dn{ background:#E2EFDA; color:#1F3A0F; } .vb-day.fe:not(.we) .vb-dn{ background:#DDEBF7; color:#1E3A6E; }
+.vb-dn{ font-size:13px; font-weight:600; padding:2px 4px; border-radius:4px; } .vb-day.we .vb-dn{ background:#E2EFDA; color:#1F3A0F; }
+.vb-day{ position:relative; } .vb-day .vb-kw{ padding-right:10px; }
+.vb-day.fe::after{ content:""; position:absolute; right:0; top:-1px; bottom:-1px; width:5px; background:rgba(127,140,155,.38); }
+.vb-day.fe-a::after{ top:4px; border-radius:3px 3px 0 0; } .vb-day.fe-z::after{ bottom:4px; border-radius:0 0 3px 3px; }
 .vb-day.td .vb-dn{ outline:2px solid var(--accent); }
 .vb-de{ display:flex; flex-direction:column; gap:3px; min-width:0; } .vb-kw{ font-size:11px; color:var(--muted); text-align:right; padding-top:3px; }
-.vb-hol{ font-size:12px; color:var(--muted); font-style:italic; }
+.vb-hol{ font-size:12px; color:var(--muted); font-style:italic; } .vb-phl{ font-size:12px; font-weight:700; font-style:normal; }
 .vb-chip{ font:500 12.5px var(--font-body); text-align:left; border:1px solid; border-left-width:4px; border-radius:6px; padding:3px 6px; cursor:pointer; overflow-wrap:anywhere; }
 .vb-legend{ margin-top:10px; line-height:1.9; }
 .vb-filt{ display:flex; flex-wrap:wrap; gap:6px; } .vb-wk{ margin:16px 0 0; font-size:15px; }
@@ -532,7 +535,7 @@ html{ -webkit-text-size-adjust:100%; text-size-adjust:100%; touch-action:manipul
     <div id="gegnerView" hidden><div id="gaRoot"></div></div>
   </div>
 </main>
-<footer class="wrap">Team-Board · Version 4.48 · letzte Aktualisierung 30.11.2026</footer>
+<footer class="wrap">Team-Board · Version 4.49 · letzte Aktualisierung 30.11.2026</footer>
 
 <script>
 window.MKFB=(function(){
@@ -2964,7 +2967,7 @@ var VB_TYP={halle:{l:"Halle",c:"#1D4ED8",bg:"#DCE7FB",x:"FFBDD7EE"},outdoor:{l:"
   spiel:{l:"Spiel",c:"#B91C1C",bg:"#FBDDDD",x:"FFF8CBAD"},event:{l:"Event",c:"#4B5563",bg:"#E7E9ED",x:"FFD9D9D9"}};
 var VB_MON=["Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"];
 var VB_WD=["So","Mo","Di","Mi","Do","Fr","Sa"],VB_WDL=["Sonntag","Montag","Dienstag","Mittwoch","Donnerstag","Freitag","Samstag"];
-var VB_PH=["#C2410C","#2563EB","#15803D","#7C3AED","#0E7490","#A16207"];
+var VB_PH=["#EA580C","#9333EA","#DB2777","#0D9488","#4F46E5","#65A30D"];
 var VB_CHECK=["Hallenzeiten für die Vorbereitung bestätigt","Laufplan und Treffpunkte an die Mannschaft","Vorbereitungsspiele beim Verband gemeldet","Schiedsrichter für alle Heimspiele angefragt",
   "Infoabend / Auftakt vorbereitet","Spielberechtigungen und Pässe geprüft","Trikots, Bälle und Material geprüft","Fototermin abgestimmt","Kader 26/27 festgelegt","Leistungstest zu Beginn und am Ende"];
 var VB_FERIEN={2026:["2026-06-29","2026-08-07"],2027:["2027-06-28","2027-08-06"]};   // Sommerferien Saarland
@@ -3070,14 +3073,14 @@ function vbList(P,L){var co=isCoach();return '<ul class="list vb-ev">'+L.map(fun
 function vbCalendar(P){var co=isCoach(),h=vbToday(),E=vbSorted(P),by={};E.forEach(function(e){(by[e.date]=by[e.date]||[]).push(e)});
   return '<div class="vb-months">'+vbMonths(P).map(function(m){var y=m[0],mo=m[1],n=new Date(y,mo+1,0).getDate(),rows="";
     for(var i=1;i<=n;i++){var iso=y+"-"+String(mo+1).padStart(2,"0")+"-"+String(i).padStart(2,"0"),d=vbD(iso),wd=d.getDay(),hol=vbHol(iso),ph=vbPhase(P,iso),pi=ph?(P.phases||[]).indexOf(ph):-1;
-      var cls=(wd===0||wd===6||hol?" we":"")+(vbFerien(P,iso)?" fe":"")+(iso===h?" td":"")+(iso<P.from||iso>P.to?" out":"");
-      rows+='<div class="vb-day'+cls+'"'+(co?' data-vbday="'+iso+'"':'')+'><span class="vb-dn" style="'+(pi>=0?'box-shadow:inset 3px 0 0 '+VB_PH[pi%VB_PH.length]:'')+'">'+i+'. '+VB_WD[wd]+'</span><span class="vb-de">'+
-        (hol?'<i class="vb-hol">'+esc(hol)+'</i>':'')+(by[iso]||[]).map(function(e){var T=VB_TYP[e.type]||VB_TYP.event;
+      var fe=vbFerien(P,iso),cls=(wd===0||wd===6||hol?" we":"")+(fe?" fe"+(vbFerien(P,vbAdd(iso,-1))?"":" fe-a")+(vbFerien(P,vbAdd(iso,1))?"":" fe-z"):"")+(iso===h?" td":"")+(iso<P.from||iso>P.to?" out":"");
+      rows+='<div class="vb-day'+cls+'"'+(fe?' title="Schulferien"':'')+(co?' data-vbday="'+iso+'"':'')+'><span class="vb-dn" style="'+(pi>=0?'box-shadow:inset 4px 0 0 '+VB_PH[pi%VB_PH.length]:'')+'">'+i+'. '+VB_WD[wd]+'</span><span class="vb-de">'+
+        (ph&&ph.from===iso?'<i class="vb-phl" style="color:'+VB_PH[pi%VB_PH.length]+'">Phase '+(pi+1)+': '+esc(ph.name)+'</i>':'')+(hol?'<i class="vb-hol">'+esc(hol)+'</i>':'')+(by[iso]||[]).map(function(e){var T=VB_TYP[e.type]||VB_TYP.event;
           return '<button type="button" class="vb-chip" data-vbev="'+esc(e.id)+'" style="background:'+T.bg+';border-color:'+T.c+';color:#0E1B2C">'+esc(vbEvTxt(e,P))+'</button>'}).join("")+
         '</span><span class="vb-kw">'+(wd===1?vbKW(iso):'')+'</span></div>'}
     return '<section class="panel vb-month"><h2>'+VB_MON[mo]+' '+y+'</h2>'+rows+'</section>'}).join("")+'</div>'+
     '<p class="sub vb-legend">'+Object.keys(VB_TYP).map(function(k){return '<i class="vb-tag" style="background:'+VB_TYP[k].bg+';color:'+VB_TYP[k].c+'">'+VB_TYP[k].l+'</i>'}).join(" ")+
-    ' <i class="vb-tag vb-t-we">Wochenende/Feiertag</i> <i class="vb-tag vb-t-fe">Ferien</i>'+(co?' · Tag antippen = neuer Termin, Termin antippen = bearbeiten':'')+'</p>'}
+    ' <i class="vb-tag vb-t-we">Wochenende/Feiertag</i> <i class="vb-tag vb-t-fe">Schulferien (Balken rechts)</i> <i class="vb-tag vb-t-ph">Phase (Strich links, Farbe wie oben im Überblick)</i>'+(co?' · Tag antippen = neuer Termin, Termin antippen = bearbeiten':'')+'</p>'}
 function vbTermine(P){var co=isCoach(),E=vbSorted(P).filter(function(e){return VB.filt==="alle"||e.type===VB.filt}),W={},ord=[];
   E.forEach(function(e){var d=vbD(e.date),mon=vbAdd(e.date,-((d.getDay()+6)%7));if(!W[mon]){W[mon]=[];ord.push(mon)}W[mon].push(e)});
   return '<section class="panel" style="margin-top:12px"><div class="vb-filt">'+[["alle","Alle"]].concat(Object.keys(VB_TYP).map(function(k){return [k,VB_TYP[k].l]})).map(function(f){
