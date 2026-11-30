@@ -10,7 +10,7 @@ Eine Adresse für alles: `https://timjonnie.github.io/moskitos2/`
 | `/moskitos2/#gegner` | Gegneranalyse (einzige Stelle, auch Hochladen von Spielberichten) | alle |
 | `/moskitos2/#team` | Team (Trainerstab: Saison, Werkzeuge, Termine) bzw. Ich (Spielerin: eigene Auswertung) | alle |
 | `/moskitos2/#mehr` | Verwaltung, Profilansicht prüfen, Einstellungen, Abmelden | alle |
-| `/moskitos2/training/` | Trainertool – über **Team → Werkzeuge** (Kader, ZN, SR, Übungen, Training) | Trainer, Admin |
+| `/moskitos2/training/` | Trainertool – über **Team → Werkzeuge** (Kader, ZN, SR, Übungen, Training, Tafel) | Trainer, Admin |
 | `/moskitos2/analyse/` | Spielanalyse mit Erfassung – über **Team → Werkzeuge** | Trainer, Admin |
 
 Alle Daten liegen in einer Online-Datenbank (Firebase, Server in Frankfurt).
@@ -28,7 +28,7 @@ Unten auf dem Handy (am Desktop oben) steht immer die Leiste **Start · Spiele �
 - **Liga:** oben **Oberliga | Pokal**, darunter die Reiter **Tabelle** (beim Pokal **Runden**) · **Statistik** · **Ranglisten**
   (nur Trainerstab). In der Statistik ist immer nur ein Abschnitt aufgeklappt.
 - **Gegner:** die Gegneranalyse. Trainer und Admin laden hier auch fehlende Spielberichte hoch.
-- **Team / Ich:** Trainerstab: Werkzeuge (**Spiel-Orga** = Kader, ZN/Sek, SR-Kosten · Spiel erfassen · Spielanalyse · Scouting · **Spieltag-Mappe** · **Training** = Übungen, Training), Saison, Saisonverlauf, Termine.
+- **Team / Ich:** Trainerstab: Werkzeuge (**Spiel-Orga** = Kader, ZN/Sek, SR-Kosten · Spiel erfassen · Spielanalyse · Scouting · **Spieltag-Mappe** · **Training** = Übungen, Training, Tafel), Saison, Saisonverlauf, Termine.
   Spielerin: deine komplette Auswertung.
 - **Mehr:** Verwaltung (Admin), Profilansicht prüfen (Trainerstab), Hell/Dunkel, App aufs Handy, Anleitung, Abmelden, Passwort.
 
@@ -239,3 +239,13 @@ GitHub → **Actions → Website veröffentlichen** → **Run workflow**. Nach e
 - Alle Mannschaftsdaten (Kader, Training, Analyse, Profile, Rückmeldungen) liegen geschützt in der Datenbank.
 - Keine Passwörter in Chats, Mails oder Dateien weitergeben. Startpasswörter beim ersten Anmelden ändern lassen.
 - Vor dem Start: Einwilligung der Spielerinnen zur Verarbeitung ihrer Leistungsdaten einholen (Text noch offen).
+
+## Tafel (Training planen)
+
+- **Team → Werkzeuge → Training → Tafel:** „+ Halbfeld“ (20 × 20 m) oder „+ Ganzfeld“ (40 × 20 m, oben quer/hochkant umschaltbar).
+- Unten ein Werkzeug wählen (Spielerin, Material, Formen, Linien, Text) und aufs Feld tippen. Linien: auf dem Feld vom Start zum Ziel ziehen.
+- **Auswahl:** Element antippen → Nummer/Text, Farbe, Größe, Drehen, Kopie, Löschen. Bei Linien den Endpunkt ziehen (Länge) oder den
+  blauen Punkt ziehen (Kurve). ↶/↷ = Rückgängig/Wiederholen.
+- **+ Phase** kopiert das aktuelle Bild als nächsten Schritt (z. B. vor und nach dem Pass).
+- **Speichern** legt die Tafel in der Liste ab, **PDF** erzeugt ein Blatt zum Ausdrucken.
+- In jeder Übung: **Skizze zeichnen** öffnet die Tafel; „Übernehmen“ hängt das Bild an die Übung und bleibt später bearbeitbar.
