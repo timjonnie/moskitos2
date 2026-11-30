@@ -14,7 +14,7 @@ Die Vorgeschichte aus Claude Chat und Cowork steht in `docs/VERLAUF.md` – vor 
 
 | Pfad | Inhalt |
 |---|---|
-| `index.html` | Team-Board 4.48: Firebase-Login, Leiste Start · `#spiele` · `#liga` (Oberliga/Pokal) · `#gegner` · `#team` · `#mehr`, dazu `#scouting`, `#vorbereitung`, `#auswertung` (Trainer: gewählte Spielerin), Ersteinrichtung/Umzug. Alte Adressen `#berichte`, `#pokal` leiten um |
+| `index.html` | Team-Board 4.50: Firebase-Login, Leiste Start · `#spiele` · `#liga` (Oberliga/Pokal) · `#gegner` · `#team` · `#mehr`, dazu `#scouting`, `#vorbereitung`, `#auswertung` (Trainer: gewählte Spielerin), Ersteinrichtung/Umzug. Alte Adressen `#berichte`, `#pokal` leiten um |
 | `analyse/index.html` | Spielanalyse 2.26 (Firebase-Modus, Präfix `a_`); **ohne Gegneranalyse** – der Reiter „Gegner“ führt zu `../#gegner` |
 | `training/index.html` | Trainertool 1.13 (Firebase-Modus, Präfix `t_`). Aus dem Team-Board in zwei Bereichen geöffnet: `?bereich=orga` = **Spiel-Orga** (Kader, ZN/Sek, SR-Kosten), `?bereich=training` = **Training** (Übungen, Training, **Tafel**); ohne Parameter alle 5 Punkte (`BEREICHE`, `tabErlaubt`) |
 | `board.json`, `alt/` | Alte verschlüsselte Daten – **nur für den einmaligen Umzug**, danach löschen |
@@ -75,6 +75,9 @@ Die Vorgeschichte aus Claude Chat und Cowork steht in `docs/VERLAUF.md` – vor 
   Planen: Termin „wöchentlich wiederholen bis“, „Kopie anlegen“, „Woche kopieren“ (Termine nach KW); Felder im Termin-Dialog je Art (`w`).
   Sommerferien Saarland in `VB_FERIEN` (2026, 2027 – neue Jahre ergänzen), Hinweis mit Ein-Klick-Eintrag. Am Desktop ≥ 1100 px breiter
   (4 Monate nebeneinander, Überblick zweispaltig), am Handy Dialog als Blatt von unten; Datumsfelder in Zeilen ohne feste Breite (iOS).
+  Kalender: Wochenende/Feiertag = grünes Tagesfeld, Schulferien = dezenter grauer Balken rechts (neben der KW), Phase = Farbstrich links
+  plus Beschriftung am ersten Tag; Phasenfarben `VB_PH` bewusst ohne Blau/Gelb/Rot/Grau/Grün (das sind Termin-Arten und Wochenende).
+  Exporte genauso: PDF grauer Balken rechts + Phasenstrich links; Excel dicker grauer Rand rechts (KW-Spalte) + Phasenfarbe als Rand links.
 - **Tafel** (Trainertool, `tafel.css`/`tafel.js` vor `/* ---------- Events ---------- */`, Sammlung `t_boards`): Zeichenbrett im Maßstab
   1 Einheit = 1 m. Halbfeld 20×20 (Tor oben bei y=0: nur 2 kurze Querstriche bei x=8,5/11,5; Torraum = Viertelkreise r 6 m um die Pfosten
   + 3 m Gerade; 9-m-Linie gestrichelt; 7-m-Strich 1 m; 4-m-Strich 15 cm), Ganzfeld 40×20 (Halbfeld per Matrix gespiegelt), quer/hochkant
