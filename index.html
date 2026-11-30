@@ -154,10 +154,49 @@ body.tb main{ padding-top:14px; }
 .tool b{ font-size:15.5px; } .tool b::after{ content:" →"; color:var(--accent); }
 .tool span{ font-size:12.5px; color:var(--muted); }
 .tool.t-last{ grid-column:-2; }   /* Training immer unten rechts */
+.tool.t-wide{ grid-column:1/-1; }
 .list.set li{ align-items:center; gap:10px; } .list.set li .sub{ text-align:right; font-size:12.5px; }
 /* Kopfzeile eines Bereichs: Titel links, Export rechts */
 .vh{ display:flex; align-items:flex-start; justify-content:space-between; gap:10px; }
 .vh .lg-h1{ margin:0 0 8px; }
+/* Saisonvorbereitung */
+#vbRoot .vh .lg-h1{ min-width:0; font-size:clamp(22px,6.4vw,30px); overflow-wrap:anywhere; }
+.vb-acts{ display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+.vb-pick{ display:block; margin-top:8px; } .vb-pick select{ font:inherit; font-size:16px; padding:6px 8px; border:1px solid var(--line); border-radius:8px; background:var(--panel); color:var(--ink); max-width:100%; }
+.vb-tabs{ display:flex; flex-wrap:wrap; gap:6px; margin-top:12px; }
+.vb-tabs button{ font:600 13.5px var(--font-body); border:1px solid var(--line); background:var(--panel); color:var(--ink); padding:7px 12px; border-radius:999px; cursor:pointer; }
+.vb-tabs button[aria-selected="true"]{ background:var(--band); border-color:var(--band); color:#fff; }
+.vb-bar{ position:relative; height:16px; border-radius:8px; background:var(--panel-2); margin-top:10px; overflow:hidden; }
+.vb-seg{ position:absolute; top:0; bottom:0; border-radius:6px; opacity:.9; } .vb-now{ position:absolute; top:-2px; bottom:-2px; width:3px; background:var(--ink); }
+.vb-leg{ list-style:none; padding:0; margin:10px 0 0; font-size:14px; } .vb-leg li{ padding:3px 0; } .vb-leg i{ display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:6px; }
+.vb-ev li{ align-items:flex-start; } .vb-ev-m{ min-width:0; overflow-wrap:anywhere; }
+.vb-rs{ display:flex; gap:4px; flex:none; flex-wrap:wrap; justify-content:flex-end; align-items:flex-start; }
+.vb-tag{ display:inline-block; font-style:normal; font-size:11.5px; font-weight:600; padding:1px 7px; border-radius:999px; vertical-align:1px; }
+.vb-t-we{ background:#E2EFDA; color:#3F6212; } .vb-t-fe{ background:#DDEBF7; color:#1E40AF; }
+.vb-link{ cursor:pointer; text-decoration:underline; text-decoration-color:var(--line); text-underline-offset:3px; }
+.vb-months{ display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:12px; margin-top:12px; }
+.vb-month{ padding:12px; } .vb-month h2{ margin:0 0 6px; }
+.vb-day{ display:grid; grid-template-columns:52px 1fr 24px; gap:6px; align-items:start; border-bottom:1px solid var(--line); padding:3px 0; min-height:28px; cursor:default; }
+.vb-day[data-vbday]{ cursor:pointer; } .vb-day.out{ opacity:.5; }
+.vb-dn{ font-size:13px; font-weight:600; padding:2px 4px; border-radius:4px; } .vb-day.we .vb-dn{ background:#E2EFDA; color:#1F3A0F; } .vb-day.fe:not(.we) .vb-dn{ background:#DDEBF7; color:#1E3A6E; }
+.vb-day.td .vb-dn{ outline:2px solid var(--accent); }
+.vb-de{ display:flex; flex-direction:column; gap:3px; min-width:0; } .vb-kw{ font-size:11px; color:var(--muted); text-align:right; padding-top:3px; }
+.vb-hol{ font-size:12px; color:var(--muted); font-style:italic; }
+.vb-chip{ font:500 12.5px var(--font-body); text-align:left; border:1px solid; border-left-width:4px; border-radius:6px; padding:3px 6px; cursor:pointer; overflow-wrap:anywhere; }
+.vb-legend{ margin-top:10px; line-height:1.9; }
+.vb-filt{ display:flex; flex-wrap:wrap; gap:6px; } .vb-wk{ margin:16px 0 0; font-size:15px; }
+.vb-tbl{ width:100%; border-collapse:collapse; font-size:14px; margin-top:8px; } .vb-tbl th,.vb-tbl td{ text-align:left; vertical-align:top; padding:5px 6px; border-bottom:1px solid var(--line); }
+.vb-tbl th{ font-size:12.5px; color:var(--muted); } .vb-kad tr[data-vbkad]{ cursor:pointer; } .vb-sum td{ font-weight:700; }
+.vb-check li{ align-items:center; } .vb-check label{ display:flex; gap:8px; align-items:center; cursor:pointer; } .vb-check input{ width:20px; height:20px; flex:none; }
+.vb-dialog{ border:0; border-radius:14px; padding:0; width:min(560px,calc(100vw - 24px)); max-height:calc(100dvh - 40px); background:var(--panel); color:var(--ink); box-shadow:0 12px 40px rgba(14,27,44,.3); }
+.vb-dialog::backdrop{ background:rgba(14,27,44,.45); }
+.vb-dlg{ padding:16px; } .vb-dlg h2{ margin:0; }
+.vb-f{ display:flex; flex-direction:column; gap:4px; margin-top:10px; font-size:13px; color:var(--muted); }
+.vb-f input,.vb-f select,.vb-f textarea{ font:inherit; font-size:16px; color:var(--ink); padding:8px 10px; border:1px solid var(--line); border-radius:8px; background:var(--panel); min-width:0; width:100%; box-sizing:border-box; }
+.vb-fc{ flex-direction:row; align-items:center; gap:8px; font-size:15px; color:var(--ink); } .vb-fc input{ width:20px; height:20px; }
+.vb-rows{ display:flex; flex-direction:column; gap:6px; } .vb-row{ display:grid; grid-template-columns:repeat(auto-fit,minmax(110px,1fr)) 36px; gap:6px; padding:6px; border:1px solid var(--line); border-radius:8px; }
+.vb-row input,.vb-row textarea{ font:inherit; font-size:16px; padding:6px 8px; border:1px solid var(--line); border-radius:6px; background:var(--panel); color:var(--ink); min-width:0; }
+@media (max-width:700px){ .vb-ev li{ flex-wrap:wrap; } .vb-rs{ width:100%; justify-content:flex-start; } .vb-row{ grid-template-columns:1fr 36px; } .vb-row textarea{ grid-column:1/2; } }
 /* Umschalter (Oberliga | Pokal) */
 .seg{ display:inline-flex; background:var(--panel-2); border:1px solid var(--line); border-radius:999px; padding:3px; gap:2px; max-width:100%; }
 .seg button{ font:600 14px var(--font-body); border:0; background:transparent; color:var(--muted); padding:7px 16px; border-radius:999px; cursor:pointer; }
@@ -373,6 +412,7 @@ html{ -webkit-text-size-adjust:100%; text-size-adjust:100%; touch-action:manipul
       <a class="more" href="#team">Meine komplette Auswertung →</a>
       <h2 style="margin-top:14px">Meine nächsten Termine · Zu- und Absage</h2>
       <ul class="list" id="meNext"></ul>
+      <a class="more" href="#vorbereitung" id="meVb" hidden>Saisonvorbereitung: Kalender und Termine →</a>
     </section>
 
     <div class="row">
@@ -420,6 +460,7 @@ html{ -webkit-text-size-adjust:100%; text-size-adjust:100%; touch-action:manipul
           <a class="tool" href="analyse/#erfassung"><b>Spiel erfassen</b><span>Live-Erfassung in der Spielanalyse</span></a>
           <a class="tool" href="analyse/"><b>Spielanalyse</b><span>Eigene Spiele und Spielerinnen</span></a>
           <a class="tool" href="#scouting"><b>Scouting</b><span>Ranglisten RL · OL · VL, Wochenbericht</span></a>
+          <a class="tool t-wide" href="#vorbereitung"><b>Saisonvorbereitung</b><span>Kalender, Phasen, Laufplan, VB-Spiele, Gegner, Kaderplanung, Export</span></a>
           <a class="tool" href="#mappe"><b>Spieltag-Mappe</b><span>Nächstes Spiel: Gegner, Kader, Orga, Export</span></a>
           <a class="tool t-last" href="training/?bereich=training"><b>Training</b><span>Übungen, Einheiten, Saisonplanung</span></a>
         </nav>
@@ -468,12 +509,14 @@ html{ -webkit-text-size-adjust:100%; text-size-adjust:100%; touch-action:manipul
     </div>
     <div id="berichteView" hidden><div id="brRoot"></div></div>
     <div id="mappeView" hidden><div id="mpRoot"></div></div>
+    <div id="vbView" hidden><div id="vbRoot"></div></div>
+    <dialog id="vbDlg" class="vb-dialog"></dialog>
     <div id="ligaView" hidden><div id="lvRoot"></div></div>
     <div id="scoutView" hidden><div id="scRoot"></div></div>
     <div id="gegnerView" hidden><div id="gaRoot"></div></div>
   </div>
 </main>
-<footer class="wrap">Team-Board · Version 4.46 · letzte Aktualisierung 29.11.2026</footer>
+<footer class="wrap">Team-Board · Version 4.47 · letzte Aktualisierung 30.11.2026</footer>
 
 <script>
 window.MKFB=(function(){
@@ -1315,13 +1358,14 @@ async function loadRsvp(){var fs=CTX.fs,q=isCoach()?fs.collection("rsvp"):fs.col
 function events(){var heute=new Date().toISOString().slice(0,10),ev=[];
   ((TEAM&&TEAM.upcoming)||[]).forEach(function(g){if(g.date>=heute&&g.id)ev.push({k:"g",id:g.id,date:g.date,time:g.time,txt:(g.home===false?"bei ":"gegen ")+g.opponent+(g.comp&&g.comp!=="Liga"?" ("+g.comp+")":""),kind:"Spiel"})});
   ((TEAM&&TEAM.sessions)||[]).forEach(function(s){if(s.date>=heute&&s.id)ev.push({k:"s",id:s.id,date:s.date,time:s.time,txt:"Training"+(s.focus?" · "+s.focus:""),kind:"Training"})});
+  try{ev=ev.concat(vbEvents(heute))}catch(e){}
   return ev.sort(function(a,b){return (a.date+(a.time||"")).localeCompare(b.date+(b.time||""))})}
 function rsvpId(e,pid){return e.k+"_"+e.id+"__"+pid}
 async function setRsvp(e,status){var id=rsvpId(e,SES.pid);
   try{await CTX.fs.collection("rsvp").doc(id).set({kind:e.k,ref:e.id,date:e.date,pid:SES.pid,status:status,at:new Date().toISOString(),name:(MY_P&&MY_P.name)||SES.u});
     RSVP[id]={pid:SES.pid,status:status};renderMyEvents()}catch(err){alert(fbErr(err))}}
 function renderMyEvents(){
-  var ev=events().slice(0,6),P=MY_P;if(!ev.length){$("meNext").innerHTML='<li><span class="sub">Keine geplanten Termine.</span></li>';return}
+  var ev=events().slice(0,6),P=MY_P;if($("meVb"))$("meVb").hidden=!Object.keys(VB.plans).length;if(!ev.length){$("meNext").innerHTML='<li><span class="sub">Keine geplanten Termine.</span></li>';return}
   $("meNext").innerHTML=ev.map(function(e,i){var r=RSVP[rsvpId(e,SES.pid)],st=r&&r.status;
     var tr="";if(e.k==="g"&&P&&P.next){var n=P.next.filter(function(x){return x.date===e.date})[0];if(n&&n.status&&STATUS[n.status])tr=' <span class="status '+STATUS[n.status][1]+'" title="Planung des Trainers">'+STATUS[n.status][0]+'</span>'}
     return '<li style="flex-wrap:wrap"><span>'+dd(e.date)+(e.time?" "+esc(e.time):"")+' · '+esc(e.txt)+tr+'</span><span style="display:flex;gap:6px">'+
@@ -1427,6 +1471,7 @@ async function showDash(){
       if(TEAM&&PUB&&((TEAM.upl&&TEAM.upl.length)||(TEAM.uplDel&&TEAM.uplDel.length))){var dl={};(TEAM.uplDel||[]).forEach(function(k){dl[k]=1});UPL={games:TEAM.upl||[],del:dl};pubApply();pubRerender()}}
   }catch(e){$("stand").textContent="Teamdaten konnten nicht geladen werden: "+fbErr(e)}
   try{await loadRsvp()}catch(e){FEHL.push("Rückmeldungen laden");console.error(e)}
+  VB.loaded=false;try{await vbLoad()}catch(e){console.error(e)}
   if(PUB)safe("Spielberichte",function(){renderPublic(PUB)});
   safe("Teamwerte",renderTeam);
   try{await renderMe()}catch(e){FEHL.push("Mein Bereich");console.error(e)}
@@ -2893,6 +2938,449 @@ function mountGegner(){
   ensureGaSeed();
   window.MKOpp.mount($("gaRoot"));
 }
+/* ---------- Saisonvorbereitung (#vorbereitung) ----------
+   Plan für alle (Termine, Phasen, Trainingstage): Firestore vb/{id} als {j}, lesen Trainerstab + Spielerinnen, schreiben Trainerstab.
+   Nur Trainerstab (VB-Gegner, Kaderplanung, Ansprechpartner, Checkliste): t_vb/{id}.
+   Zu-/Absagen wie bei Spielen über rsvp (kind "v", ref = Plan~Termin). Excel einlesen (Vorlage „Saisonvorbereitung“) und
+   Export als Monatskalender (Excel und PDF, ausgefüllt oder blanko) – ExcelJS wird erst bei Bedarf geladen. */
+var VB={plans:{},intern:{},id:null,tab:"ueberblick",filt:"alle",loaded:false};
+var VB_TYP={halle:{l:"Halle",c:"#1D4ED8",bg:"#DCE7FB",x:"FFBDD7EE"},outdoor:{l:"Outdoor",c:"#A16207",bg:"#FDF1C7",x:"FFFFF2CC"},
+  spiel:{l:"Spiel",c:"#B91C1C",bg:"#FBDDDD",x:"FFF8CBAD"},event:{l:"Event",c:"#4B5563",bg:"#E7E9ED",x:"FFD9D9D9"}};
+var VB_MON=["Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"];
+var VB_WD=["So","Mo","Di","Mi","Do","Fr","Sa"],VB_WDL=["Sonntag","Montag","Dienstag","Mittwoch","Donnerstag","Freitag","Samstag"];
+var VB_PH=["#C2410C","#1B2A4A","#15803D","#7C3AED","#0E7490","#A16207"];
+var VB_CHECK=["Hallenzeiten für die Vorbereitung bestätigt","Laufplan und Treffpunkte an die Mannschaft","Vorbereitungsspiele beim Verband gemeldet","Schiedsrichter für alle Heimspiele angefragt",
+  "Infoabend / Auftakt vorbereitet","Spielberechtigungen und Pässe geprüft","Trikots, Bälle und Material geprüft","Fototermin abgestimmt","Kader 26/27 festgelegt","Leistungstest zu Beginn und am Ende"];
+var VB_EXCELJS="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js";
+function vbIso(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function vbD(iso){return new Date(iso+"T12:00:00")}
+function vbAdd(iso,n){var d=vbD(iso);d.setDate(d.getDate()+n);return vbIso(d)}
+function vbKW(iso){var d=vbD(iso),t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())),day=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-day);
+  var y=new Date(Date.UTC(t.getUTCFullYear(),0,1));return Math.ceil(((t-y)/864e5+1)/7)}
+function vbUid(p){return (p||"e")+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+function vbToday(){return vbIso(new Date())}
+// Feiertage im Saarland
+function vbHolidays(y){var a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,
+  i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=((h+l-7*m+114)%31)+1,
+  os=vbIso(new Date(y,mo-1,da,12)),H={};
+  [[-2,"Karfreitag"],[1,"Ostermontag"],[39,"Christi Himmelfahrt"],[50,"Pfingstmontag"],[60,"Fronleichnam"]].forEach(function(x){H[vbAdd(os,x[0])]=x[1]});
+  [["01-01","Neujahr"],["05-01","Tag der Arbeit"],["08-15","Mariä Himmelfahrt"],["10-03","Tag der Deutschen Einheit"],["11-01","Allerheiligen"],["12-25","1. Weihnachtstag"],["12-26","2. Weihnachtstag"]].forEach(function(x){H[y+"-"+x[0]]=x[1]});
+  return H}
+function vbHol(iso){return vbHolidays(+iso.slice(0,4))[iso]||""}
+function vbPlan(){return VB.id&&VB.plans[VB.id]||null}
+function vbIn(){return (VB.id&&VB.intern[VB.id])||(VB.id?(VB.intern[VB.id]={opps:[],kader:[],contacts:[],checks:[],notes:""}):null)}
+function vbPhase(P,iso){return (P.phases||[]).filter(function(p){return p.from<=iso&&iso<=p.to})[0]||null}
+function vbFerien(P,iso){return (P.ferien||[]).some(function(f){return f.from<=iso&&iso<=f.to})}
+function vbPlace(P,k){var x=(P.places||[]).filter(function(p){return p.k===k})[0];return x?x.name:k}
+function vbEvTxt(e,P){return e.title+(e.time||e.place?" ("+[e.time?e.time.replace(":",".")+(e.end?"–"+e.end.replace(":","."):""):"",e.place?(P?vbPlace(P,e.place):e.place):""].filter(Boolean).join(" · ")+")":"")}
+function vbSorted(P){return (P.ev||[]).slice().sort(function(a,b){return (a.date+(a.time||"00:00")).localeCompare(b.date+(b.time||"00:00"))})}
+function vbMonths(P){var out=[],d=vbD(P.from.slice(0,8)+"01"),end=P.to;while(vbIso(d)<=end&&out.length<12){out.push([d.getFullYear(),d.getMonth()]);d.setMonth(d.getMonth()+1)}return out}
+
+async function vbLoad(){VB.plans={};VB.intern={};
+  try{var r=await CTX.fs.collection("vb").get();r.docs.forEach(function(d){var p=MKFB.dec(d);if(p&&p.from)VB.plans[d.id]=Object.assign({id:d.id},p)})}catch(e){console.error("vb",e)}
+  if(isCoach())try{var t=await MKFB.ns(CTX.fs,"t_").collection("vb").get();t.docs.forEach(function(d){VB.intern[d.id]=d.data()})}catch(e){console.error("t_vb",e)}
+  var ids=Object.keys(VB.plans).sort(function(a,b){return VB.plans[b].from.localeCompare(VB.plans[a].from)});
+  if(!VB.plans[VB.id]){var h=vbToday();VB.id=ids.filter(function(id){return VB.plans[id].to>=h}).pop()||ids[0]||null}
+  VB.loaded=true}
+async function vbSave(P){P=P||vbPlan();P.upd=new Date().toISOString();await CTX.fs.doc("vb/"+P.id).set(MKFB.enc(P));VB.plans[P.id]=P}
+async function vbSaveIn(){var I=vbIn();if(!I)return;I.upd=new Date().toISOString();await MKFB.ns(CTX.fs,"t_").doc("vb/"+VB.id).set(I)}
+function vbErr(e){alert("Speichern nicht möglich: "+fbErr(e))}
+// Termine der Vorbereitung für „Nächste Termine“ / Rückmeldungen
+function vbEvents(heute){var ev=[];Object.keys(VB.plans).forEach(function(pid){var P=VB.plans[pid];(P.ev||[]).forEach(function(e){if(e.rsvp&&e.date>=heute)
+  ev.push({k:"v",id:pid+"~"+e.id,date:e.date,time:e.time||"",txt:e.title+(e.place?" ("+vbPlace(P,e.place)+")":""),kind:VB_TYP[e.type]?VB_TYP[e.type].l:"Termin"})})});return ev}
+function vbRs(P,e){var x={k:"v",id:P.id+"~"+e.id,date:e.date};
+  if(isCoach()&&COACH){var K=kaderStatus(x);return '<span class="vb-rs"><span class="status st-x">'+K.yes.length+'</span><span class="status st-o">'+K.no.length+'</span><span class="status st-q">'+K.open.length+'</span></span>'}
+  if(!SES.pid)return "";var r=RSVP[rsvpId(x,SES.pid)],st=r&&r.status;
+  return '<span class="vb-rs"><button class="btn small'+(st==="yes"?" primary":"")+'" type="button" data-vbrs="'+esc(e.id)+'" data-v="yes">Zusage</button><button class="btn small'+(st==="no"?" primary":"")+'" type="button" data-vbrs="'+esc(e.id)+'" data-v="no">Absage</button></span>'}
+
+/* --- Ansicht --- */
+var VB_TABS=[["ueberblick","Überblick"],["kalender","Kalender"],["termine","Termine"],["tage","Trainingstage"],["gegner","VB-Gegner",1],["kader","Kaderplanung",1]];
+function renderVB(){var root=$("vbRoot");if(!root)return;
+  if(!VB.loaded){root.innerHTML='<div class="panel"><p class="sub">Wird geladen …</p></div>';vbLoad().then(renderVB);return}
+  var P=vbPlan(),co=isCoach(),ids=Object.keys(VB.plans).sort(function(a,b){return VB.plans[b].from.localeCompare(VB.plans[a].from)});
+  var head='<div class="panel"><div class="vh"><h1 class="lg-h1">Saisonvorbereitung</h1>'+(P?xMenu([
+      ['data-vbx="xlsx"',"Kalender ausgefüllt (Excel)"],['data-vbx="pdf"',"Kalender ausgefüllt (PDF)"],['data-vbx="xlsx-blank"',"Blanko-Kalender (Excel)"],['data-vbx="pdf-blank"',"Blanko-Kalender (PDF)"]]):"")+'</div>'+
+    (P?'<p class="sub">'+esc(P.title||"Vorbereitung")+' · '+dd(P.from)+P.from.slice(0,4)+' – '+dd(P.to)+P.to.slice(0,4)+'</p>':'')+
+    (ids.length>1?'<label class="sub vb-pick">Plan <select data-vbplan>'+ids.map(function(id){return '<option value="'+esc(id)+'"'+(id===VB.id?" selected":"")+'>'+esc(VB.plans[id].title||id)+'</option>'}).join("")+'</select></label>':'')+
+    (co?'<div class="vb-acts"><button class="btn small" type="button" data-vba="import">Excel einlesen</button><button class="btn small" type="button" data-vba="new">Neue Vorbereitung</button>'+(P?'<button class="btn small" type="button" data-vba="plan">Plan bearbeiten</button>':'')+'</div>':'')+
+    '<input type="file" id="vbFile" accept=".xlsx" hidden><datalist id="vbPlaces">'+(P&&P.places||[]).map(function(x){return '<option value="'+esc(x.k)+'">'+esc(x.name)+'</option>'}).join("")+'</datalist></div>';
+  if(!P){root.innerHTML=head+'<div class="panel" style="margin-top:12px"><p class="sub">'+(co?'Noch keine Vorbereitung angelegt. Lies deine Excel-Datei ein (Blätter Kalender, VB-Gegner, Trainingstage, Laufplan & Spiele, Kader) oder lege eine leere Vorbereitung an.':'Für die Vorbereitung gibt es noch keinen Plan.')+'</p></div>';return}
+  var tabs=VB_TABS.filter(function(t){return co||!t[2]});if(!tabs.some(function(t){return t[0]===VB.tab}))VB.tab="ueberblick";
+  var body={ueberblick:vbOverview,kalender:vbCalendar,termine:vbTermine,tage:vbTage,gegner:vbGegner,kader:vbKader}[VB.tab](P);
+  root.innerHTML=head+'<div class="vb-tabs" role="tablist">'+tabs.map(function(t){return '<button type="button" role="tab" data-vbtab="'+t[0]+'" aria-selected="'+(t[0]===VB.tab)+'">'+t[1]+'</button>'}).join("")+'</div>'+body}
+
+function vbPhaseBar(P){var a=vbD(P.from),b=vbD(P.to),span=(b-a)/864e5+1,h=vbToday(),ph=P.phases||[];
+  function x(iso){return Math.max(0,Math.min(100,((vbD(iso)-a)/864e5)/span*100))}
+  var seg=ph.map(function(p,i){var l=x(p.from),w=Math.max(1.5,x(vbAdd(p.to,1))-l);return '<div class="vb-seg" style="left:'+l+'%;width:'+w+'%;background:'+VB_PH[i%VB_PH.length]+'" title="'+esc(p.name)+'"></div>'}).join("");
+  var now=h>=P.from&&h<=P.to?'<div class="vb-now" style="left:'+x(h)+'%"></div>':'';
+  return '<div class="vb-bar">'+seg+now+'</div><ul class="vb-leg">'+ph.map(function(p,i){var w=Math.round(((vbD(p.to)-vbD(p.from))/864e5+1)/7*10)/10;
+    return '<li><i style="background:'+VB_PH[i%VB_PH.length]+'"></i><b>'+esc(p.name)+'</b> <span class="sub">'+dd(p.from)+' – '+dd(p.to)+' · '+String(w).replace(".",",")+' Wochen</span></li>'}).join("")+'</ul>'}
+function vbHints(P){var I=vbIn()||{},H=[],h=vbToday();if(!(P.ferien||[]).length)H.push("Schulferien noch nicht eingetragen (Plan bearbeiten)");
+  (P.ev||[]).filter(function(e){return /gegner offen/i.test(e.title)}).forEach(function(e){H.push(dd(e.date)+": VB-Spiel ohne Gegner"+(e.note?" ("+esc(e.note)+")":""))});
+  vbSorted(P).filter(function(e){return e.type==="spiel"}).forEach(function(e){
+    if(!e.time)H.push(dd(e.date)+" "+esc(e.title)+": Anwurf fehlt");
+    if(/nicht.*gemeldet|ungemeldet/i.test(e.status||""))H.push(dd(e.date)+" "+esc(e.title)+": noch nicht beim Verband gemeldet");
+    if(!/gegner offen/i.test(e.title)&&e.place!=="A"&&!/auswärts/i.test(e.place||"")&&!e.sr)H.push(dd(e.date)+" "+esc(e.title)+": Schiedsrichter offen")});
+  var seen={};(P.ev||[]).forEach(function(e){if(!e.time)return;var k=e.date+e.time;if(seen[k])H.push(dd(e.date)+": zwei Termine um "+e.time+" ("+esc(seen[k])+", "+esc(e.title)+")");seen[k]=e.title});
+  (P.ev||[]).forEach(function(e){if(e.type!=="event"&&e.type!=="spiel"&&!e.time)H.push(dd(e.date)+" "+esc(e.title)+": Uhrzeit fehlt")});
+  var open=(I.opps||[]).filter(function(o){return /anfragen|angefragt/i.test(o.status||"")}).length;if(open)H.push(open+" VB-Gegner noch nicht zugesagt (Status „anfragen?“ oder „angefragt“)");
+  (P.days||[]).filter(function(d){return d.date&&!(d.blocks||[]).length}).forEach(function(d){H.push(dd(d.date)+" "+esc(d.title)+": Ablauf fehlt")});
+  return H}
+function vbOverview(P){var co=isCoach(),h=vbToday(),E=vbSorted(P),C={};E.forEach(function(e){C[e.type]=(C[e.type]||0)+1});
+  var start=E.filter(function(e){return /spieltag|saisonstart/i.test(e.title)})[0],tage=start&&start.date>=h?Math.round((vbD(start.date)-vbD(h))/864e5):null;
+  var next=E.filter(function(e){return e.date>=h}).slice(0,6);
+  var s='<section class="panel" style="margin-top:12px"><h2>Phasen</h2>'+((P.phases||[]).length?vbPhaseBar(P):'<p class="sub">Noch keine Phasen eingetragen'+(co?' (Plan bearbeiten).':'.')+'</p>')+'</section>'+
+    '<div class="kpis" style="margin-top:12px">'+[["halle","Hallen- und Krafteinheiten"],["outdoor","Laufeinheiten"],["spiel","Vorbereitungsspiele"],["event","Events"]].map(function(k){
+      return '<div class="kpi"><b style="color:'+VB_TYP[k[0]].c+'">'+(C[k[0]]||0)+'</b><span class="sub">'+k[1]+'</span></div>'}).join("")+
+    (start?'<div class="kpi"><b>'+(tage!=null?tage:dd(start.date))+'</b><span class="sub">'+(tage!=null?'Tage bis zum 1. Spieltag':'1. Spieltag')+'</span></div>':'')+'</div>'+
+    '<section class="panel" style="margin-top:12px"><h2>Nächste Termine</h2>'+(next.length?vbList(P,next):'<p class="sub">Keine kommenden Termine – die Vorbereitung ist abgeschlossen.'+(co?' Für die nächste Saison: „Neue Vorbereitung“ → aus diesem Plan übernehmen.':'')+'</p>')+'</section>';
+  if((P.weekly||[]).length||(P.places||[]).length)s+='<section class="panel" style="margin-top:12px"><h2>Wöchentlich und Orte</h2><ul class="list">'+(P.weekly||[]).map(function(w){return '<li><span>'+esc(w)+'</span></li>'}).join("")+
+    (P.places||[]).map(function(p){return '<li><span><b>'+esc(p.k)+'</b> = '+esc(p.name)+'</span></li>'}).join("")+'</ul></section>';
+  if(co){var I=vbIn(),H=vbHints(P),ch=I.checks&&I.checks.length?I.checks:null;
+    s+='<section class="panel" style="margin-top:12px"><h2>Hinweise</h2>'+(H.length?'<ul class="list">'+H.map(function(x){return '<li><span>'+x+'</span></li>'}).join("")+'</ul>':'<p class="sub">Alles eingetragen – keine offenen Punkte.</p>')+'</section>'+
+      '<section class="panel" style="margin-top:12px"><div class="vh"><h2>Checkliste</h2><button class="btn small" type="button" data-vba="check-add">+ Punkt</button></div>'+
+      (ch?'<ul class="list vb-check">'+ch.map(function(c,i){return '<li><label><input type="checkbox" data-vbchk="'+i+'"'+(c.done?" checked":"")+'> <span'+(c.done?' class="sub" style="text-decoration:line-through"':'')+'>'+esc(c.txt)+'</span></label><button class="btn small" type="button" data-vbchkdel="'+i+'" aria-label="Löschen">×</button></li>'}).join("")+'</ul>'+
+        '<p class="sub">'+ch.filter(function(c){return c.done}).length+' von '+ch.length+' erledigt</p>':'<p class="sub">Noch keine Checkliste.</p><button class="btn small primary" type="button" data-vba="check-std">Standard-Checkliste übernehmen</button>')+'</section>';
+    var K=(I.contacts||[]);if(K.length)s+='<section class="panel" style="margin-top:12px"><h2>Ansprechpartner</h2><ul class="list">'+K.map(function(k){return '<li><span>'+esc(k.name)+'</span><a class="more" href="tel:'+esc(String(k.phone||"").replace(/[^\d+]/g,""))+'">'+esc(k.phone||"")+'</a></li>'}).join("")+'</ul></section>'}
+  return s}
+function vbList(P,L){var co=isCoach();return '<ul class="list vb-ev">'+L.map(function(e){var T=VB_TYP[e.type]||VB_TYP.event,d=vbD(e.date);
+  return '<li><span class="vb-ev-m"><b>'+VB_WD[d.getDay()]+' '+dd(e.date)+'</b>'+(e.time?' '+esc(e.time)+(e.end?'–'+esc(e.end):''):'')+' <i class="vb-tag" style="background:'+T.bg+';color:'+T.c+'">'+T.l+'</i><br>'+
+    '<span'+(co?' class="vb-link" data-vbev="'+esc(e.id)+'"':'')+'>'+esc(e.title)+'</span>'+(e.place?' <span class="sub">· '+esc(vbPlace(P,e.place))+'</span>':'')+
+    ((e.dur||e.focus)?'<br><span class="sub">'+esc([e.focus,e.dur].filter(Boolean).join(" · "))+'</span>':'')+(e.note?'<br><span class="sub">'+esc(e.note)+'</span>':'')+
+    (co&&(e.sr||e.status)?'<br><span class="sub">'+esc([e.sr?"SR: "+e.sr:"",e.status].filter(Boolean).join(" · "))+'</span>':'')+
+    ((P.days||[]).some(function(x){return x.date===e.date})?'<br><a class="more" href="#vorbereitung" data-vbtab="tage">Ablauf des Tages →</a>':'')+'</span>'+(e.rsvp?vbRs(P,e):'')+'</li>'}).join("")+'</ul>'}
+function vbCalendar(P){var co=isCoach(),h=vbToday(),E=vbSorted(P),by={};E.forEach(function(e){(by[e.date]=by[e.date]||[]).push(e)});
+  return '<div class="vb-months">'+vbMonths(P).map(function(m){var y=m[0],mo=m[1],n=new Date(y,mo+1,0).getDate(),rows="";
+    for(var i=1;i<=n;i++){var iso=y+"-"+String(mo+1).padStart(2,"0")+"-"+String(i).padStart(2,"0"),d=vbD(iso),wd=d.getDay(),hol=vbHol(iso),ph=vbPhase(P,iso),pi=ph?(P.phases||[]).indexOf(ph):-1;
+      var cls=(wd===0||wd===6||hol?" we":"")+(vbFerien(P,iso)?" fe":"")+(iso===h?" td":"")+(iso<P.from||iso>P.to?" out":"");
+      rows+='<div class="vb-day'+cls+'"'+(co?' data-vbday="'+iso+'"':'')+'><span class="vb-dn" style="'+(pi>=0?'box-shadow:inset 3px 0 0 '+VB_PH[pi%VB_PH.length]:'')+'">'+i+'. '+VB_WD[wd]+'</span><span class="vb-de">'+
+        (hol?'<i class="vb-hol">'+esc(hol)+'</i>':'')+(by[iso]||[]).map(function(e){var T=VB_TYP[e.type]||VB_TYP.event;
+          return '<button type="button" class="vb-chip" data-vbev="'+esc(e.id)+'" style="background:'+T.bg+';border-color:'+T.c+';color:#0E1B2C">'+esc(vbEvTxt(e,P))+'</button>'}).join("")+
+        '</span><span class="vb-kw">'+(wd===1?vbKW(iso):'')+'</span></div>'}
+    return '<section class="panel vb-month"><h2>'+VB_MON[mo]+' '+y+'</h2>'+rows+'</section>'}).join("")+'</div>'+
+    '<p class="sub vb-legend">'+Object.keys(VB_TYP).map(function(k){return '<i class="vb-tag" style="background:'+VB_TYP[k].bg+';color:'+VB_TYP[k].c+'">'+VB_TYP[k].l+'</i>'}).join(" ")+
+    ' <i class="vb-tag vb-t-we">Wochenende/Feiertag</i> <i class="vb-tag vb-t-fe">Ferien</i>'+(co?' · Tag antippen = neuer Termin, Termin antippen = bearbeiten':'')+'</p>'}
+function vbTermine(P){var co=isCoach(),E=vbSorted(P).filter(function(e){return VB.filt==="alle"||e.type===VB.filt}),W={},ord=[];
+  E.forEach(function(e){var d=vbD(e.date),mon=vbAdd(e.date,-((d.getDay()+6)%7));if(!W[mon]){W[mon]=[];ord.push(mon)}W[mon].push(e)});
+  return '<section class="panel" style="margin-top:12px"><div class="vb-filt">'+[["alle","Alle"]].concat(Object.keys(VB_TYP).map(function(k){return [k,VB_TYP[k].l]})).map(function(f){
+      return '<button type="button" class="btn small'+(VB.filt===f[0]?' primary':'')+'" data-vbfilt="'+f[0]+'">'+f[1]+'</button>'}).join("")+(co?'<button type="button" class="btn small" data-vba="ev-new">+ Termin</button>':'')+'</div>'+
+    (ord.length?ord.map(function(mon){var ph=vbPhase(P,mon)||vbPhase(P,vbAdd(mon,6));return '<h3 class="vb-wk">KW '+vbKW(mon)+' <span class="sub">'+dd(mon)+' – '+dd(vbAdd(mon,6))+(ph?' · '+esc(ph.name):'')+'</span></h3>'+vbList(P,W[mon])}).join(""):'<p class="sub">Keine Termine.</p>')+
+    (co?'<p class="sub">Zahlen rechts: Zusagen · Absagen · offen (Stammkader F2). Rückmeldungen gibt es bei Terminen mit „Zu-/Absage abfragen“.</p>':'')+'</section>'}
+function vbDayCard(P,d,i){var co=isCoach(),wd=d.date?VB_WDL[vbD(d.date).getDay()]+", "+dd(d.date)+d.date.slice(0,4):"Vorlage";
+  return '<section class="panel" style="margin-top:12px"><div class="vh"><h2>'+esc(d.title||"Trainingstag")+' <span class="sub">'+esc(wd)+'</span></h2>'+
+    (co?'<span class="vb-acts"><button class="btn small" type="button" data-vbdaycp="'+i+'">Kopie</button><button class="btn small" type="button" data-vbdayed="'+i+'">Bearbeiten</button></span>':'')+'</div>'+
+    ((d.blocks||[]).length?'<table class="vb-tbl"><thead><tr><th>Zeit</th><th>Einheit</th><th>Inhalt</th></tr></thead><tbody>'+d.blocks.map(function(b){return '<tr><td>'+esc(b.time)+'</td><td><b>'+esc(b.unit)+'</b></td><td>'+esc(b.text).replace(/\n/g,"<br>")+'</td></tr>'}).join("")+'</tbody></table>':'<p class="sub">Noch kein Ablauf.</p>')+
+    (d.note?'<p class="sub">'+esc(d.note).replace(/\n/g,"<br>")+'</p>':'')+'</section>'}
+function vbTage(P){var co=isCoach(),D=(P.days||[]).map(function(d,i){return [d,i]}),dated=D.filter(function(x){return x[0].date}).sort(function(a,b){return a[0].date.localeCompare(b[0].date)}),tpl=D.filter(function(x){return !x[0].date});
+  return (co?'<div class="vb-acts" style="margin-top:12px"><button class="btn small primary" type="button" data-vba="day-new">+ Trainingstag</button></div>':'')+
+    (dated.length?dated.map(function(x){return vbDayCard(P,x[0],x[1])}).join(""):'<div class="panel" style="margin-top:12px"><p class="sub">Noch keine Trainingstage mit Datum.'+(tpl.length&&co?' Mit „Kopie“ bei einer Vorlage legst du einen Tag mit Datum an.':'')+'</p></div>')+
+    (co&&tpl.length?'<h2 style="margin-top:16px">Vorlagen</h2>'+tpl.map(function(x){return vbDayCard(P,x[0],x[1])}).join(""):'')}
+function vbOppSt(s){s=s||"";return /zugesagt/i.test(s)?"st-x":/kein/i.test(s)?"st-o":/angefragt/i.test(s)?"st-q":"st-n"}
+function vbGegner(){var I=vbIn(),L=(I.opps||[]).map(function(o,i){return [o,i]});
+  return '<section class="panel" style="margin-top:12px"><div class="vh"><h2>VB-Gegner</h2><button class="btn small" type="button" data-vba="opp-new">+ Gegner</button></div>'+
+    '<p class="sub">'+L.filter(function(x){return /zugesagt/i.test(x[0].status||"")}).length+' zugesagt · '+L.filter(function(x){return /angefragt/i.test(x[0].status||"")}).length+' angefragt · '+L.filter(function(x){return /anfragen/i.test(x[0].status||"")}).length+' anfragen? · sortiert nach Fahrzeit ab Marpingen</p>'+
+    '<ul class="list vb-ev">'+L.map(function(x){var o=x[0];return '<li><span class="vb-ev-m"><span class="vb-link" data-vbopp="'+x[1]+'"><b>'+esc(o.name)+'</b></span> <span class="sub">'+esc([o.time,o.liga,o.verband].filter(Boolean).join(" · "))+'</span>'+
+      (o.contact?'<br><span class="sub">'+esc(o.contact)+'</span>':'')+(o.sr||o.note?'<br><span class="sub">'+esc([o.sr?"SR: "+o.sr:"",o.note].filter(Boolean).join(" · "))+'</span>':'')+'</span>'+
+      '<span class="vb-rs">'+(o.status?'<span class="status '+vbOppSt(o.status)+'">'+esc(o.status)+'</span>':'')+'<button class="btn small" type="button" data-vboppev="'+x[1]+'">Spiel eintragen</button></span></li>'}).join("")+'</ul></section>'}
+function vbCnt(L,k){return L.filter(function(r){var v=String(r[k]||"");return /2\./.test(v)&&v.charAt(0)!=="("}).length}
+function vbSz(P,o){var y=+P.from.slice(2,4)+(o||0);return String(y-1).padStart(2,"0")+"/"+String(y).padStart(2,"0")}
+function vbKader(P){var I=vbIn(),R=(I.kader||[]).map(function(r,i){return [r,i]}),G=[];R.forEach(function(x){if(G.indexOf(x[0].grp)<0)G.push(x[0].grp)});
+  var all=R.map(function(x){return x[0]}),inj=all.filter(function(r){return /^\(/.test(r.soll||r.plan||"")}).length;
+  return '<section class="panel" style="margin-top:12px"><div class="vh"><h2>Kaderplanung</h2><button class="btn small" type="button" data-vba="kad-new">+ Spielerin</button></div>'+
+    '<div class="kpis" style="margin-top:8px"><div class="kpi"><b>'+vbCnt(all,"ist")+'</b><span class="sub">Ist '+vbSz(P)+' (2.)</span></div><div class="kpi"><b>'+vbCnt(all,"plan")+'</b><span class="sub">Planung '+vbSz(P,1)+'</span></div><div class="kpi"><b>'+vbCnt(all,"soll")+'</b><span class="sub">Soll '+vbSz(P,1)+'</span></div>'+(inj?'<div class="kpi"><b>'+inj+'</b><span class="sub">verletzt/inaktiv „(2.)“</span></div>':'')+'</div>'+
+    G.map(function(g){var L=R.filter(function(x){return x[0].grp===g});return '<h3>'+esc(g)+'</h3><table class="vb-tbl vb-kad"><thead><tr><th>Name</th><th>Ist '+vbSz(P)+'</th><th>Planung</th><th>Soll</th></tr></thead><tbody>'+
+      L.map(function(x){var r=x[0];return '<tr data-vbkad="'+x[1]+'"><td class="vb-link">'+esc(r.name)+'</td><td>'+esc(r.ist||"–")+'</td><td>'+esc(r.plan||"–")+'</td><td>'+esc(r.soll||"–")+'</td></tr>'}).join("")+
+      '<tr class="vb-sum"><td>„2.“</td><td>'+vbCnt(L.map(function(x){return x[0]}),"ist")+'</td><td>'+vbCnt(L.map(function(x){return x[0]}),"plan")+'</td><td>'+vbCnt(L.map(function(x){return x[0]}),"soll")+'</td></tr></tbody></table>'}).join("")+
+    '<p class="sub">Kürzel wie in der Excel: 1./2./3. = Mannschaft, A = A-Jugend, Backup, (2.) = verletzt/inaktiv, ? = offen. Gezählt wird „2.“ ohne Klammer.</p></section>'}
+
+/* --- Bearbeiten (ein Dialog für alles) --- */
+function vbForm(title,F,V,onSave,onDel){var dl=$("vbDlg");V=JSON.parse(JSON.stringify(V||{}));
+  function fld(f){var v=V[f.k];if(f.t==="rows"){var R=v||[];return '<div class="vb-f"><span>'+f.l+'</span><div class="vb-rows" data-rows="'+f.k+'">'+R.map(function(r,i){return '<div class="vb-row">'+f.c.map(function(c){
+      return c.t==="area"?'<textarea data-rk="'+c.k+'" data-ri="'+i+'" placeholder="'+c.l+'" rows="2">'+esc(r[c.k]||"")+'</textarea>':'<input type="'+(c.t||"text")+'" data-rk="'+c.k+'" data-ri="'+i+'" placeholder="'+c.l+'" value="'+esc(r[c.k]||"")+'">'}).join("")+
+      '<button type="button" class="btn small" data-rdel="'+i+'" aria-label="Zeile löschen">×</button></div>'}).join("")+'</div><button type="button" class="btn small" data-radd="'+f.k+'">+ Zeile</button></div>'}
+    if(f.t==="check")return '<label class="vb-f vb-fc"><input type="checkbox" data-k="'+f.k+'"'+(v?" checked":"")+'> '+f.l+'</label>';
+    if(f.t==="select")return '<label class="vb-f"><span>'+f.l+'</span><select data-k="'+f.k+'">'+f.o.map(function(o){return '<option value="'+esc(o[0])+'"'+(o[0]===(v||"")?" selected":"")+'>'+esc(o[1])+'</option>'}).join("")+'</select></label>';
+    if(f.t==="area")return '<label class="vb-f"><span>'+f.l+'</span><textarea data-k="'+f.k+'" rows="'+(f.r||3)+'">'+esc(v||"")+'</textarea></label>';
+    return '<label class="vb-f"><span>'+f.l+'</span><input type="'+(f.t||"text")+'" data-k="'+f.k+'" value="'+esc(v||"")+'"'+(f.list?' list="'+f.list+'"':'')+'></label>'}
+  function read(){dl.querySelectorAll("[data-k]").forEach(function(el){V[el.dataset.k]=el.type==="checkbox"?el.checked:el.value.trim()});
+    dl.querySelectorAll("[data-rows]").forEach(function(box){var k=box.dataset.rows;V[k]=V[k]||[];box.querySelectorAll("[data-rk]").forEach(function(el){var r=V[k][+el.dataset.ri]||(V[k][+el.dataset.ri]={});r[el.dataset.rk]=el.value.trim()})})}
+  function draw(){dl.innerHTML='<form method="dialog" class="vb-dlg"><div class="vh"><h2>'+esc(title)+'</h2><button class="btn small" type="button" data-x>Schließen</button></div>'+F.map(fld).join("")+
+    '<div class="vb-acts" style="margin-top:12px"><button class="btn primary" type="button" data-ok>Speichern</button>'+(onDel?'<button class="btn" type="button" data-del style="color:var(--bad)">Löschen</button>':'')+'</div></form>';
+    dl.querySelector("[data-x]").onclick=function(){dl.close()};
+    dl.querySelector("[data-ok]").onclick=async function(){read();var b=this;b.disabled=true;try{var r=await onSave(V);if(r!==false)dl.close()}catch(e){vbErr(e)}b.disabled=false};
+    if(onDel)dl.querySelector("[data-del]").onclick=async function(){if(!confirm("Wirklich löschen?"))return;try{await onDel();dl.close()}catch(e){vbErr(e)}};
+    dl.querySelectorAll("[data-radd]").forEach(function(b){b.onclick=function(){read();(V[b.dataset.radd]=V[b.dataset.radd]||[]).push({});draw()}});
+    dl.querySelectorAll("[data-rdel]").forEach(function(b){b.onclick=function(){read();var k=b.closest("[data-rows]").dataset.rows;V[k].splice(+b.dataset.rdel,1);draw()}})}
+  draw();if(!dl.open)dl.showModal()}
+var VB_EVF=function(P){return [{k:"date",l:"Datum",t:"date"},{k:"time",l:"Beginn",t:"time"},{k:"end",l:"Ende",t:"time"},{k:"title",l:"Titel"},
+  {k:"type",l:"Art",t:"select",o:Object.keys(VB_TYP).map(function(k){return [k,VB_TYP[k].l]})},{k:"place",l:"Ort (Kürzel wie "+((P.places||[]).map(function(p){return p.k}).join(", ")||"Als")+" oder Text)",list:"vbPlaces"},
+  {k:"focus",l:"Inhalt / Schwerpunkt (z. B. Tempodauerlauf)"},{k:"dur",l:"Dauer (z. B. 60 – 70 min)"},{k:"note",l:"Hinweis",t:"area",r:2},
+  {k:"sr",l:"Schiedsrichter (nur Spiele, nur Trainerstab sichtbar)"},{k:"status",l:"Status (z. B. zugesagt / beim Verband gemeldet)"},{k:"rsvp",l:"Zu-/Absage der Spielerinnen abfragen",t:"check"}]};
+function vbEvEdit(id,preset){var P=vbPlan(),e=(P.ev||[]).filter(function(x){return x.id===id})[0],neu=!e;
+  vbForm(neu?"Neuer Termin":"Termin bearbeiten",VB_EVF(P),e||Object.assign({type:"halle",rsvp:true},preset||{}),async function(V){if(!V.date||!V.title){alert("Datum und Titel fehlen.");return false}
+    V.id=V.id||vbUid("e");P.ev=(P.ev||[]).filter(function(x){return x.id!==V.id}).concat([V]);await vbSave(P);renderVB()},
+    neu?null:async function(){P.ev=P.ev.filter(function(x){return x.id!==id});await vbSave(P);renderVB()})}
+function vbPlanEdit(P,neu){vbForm(neu?"Neue Vorbereitung":"Plan bearbeiten",[{k:"title",l:"Titel"},{k:"from",l:"Beginn",t:"date"},{k:"to",l:"Ende",t:"date"},
+    {k:"weeklyTxt",l:"Wöchentlich (eine Zeile je Termin)",t:"area"},
+    {k:"phases",l:"Phasen",t:"rows",c:[{k:"name",l:"Name"},{k:"from",l:"von",t:"date"},{k:"to",l:"bis",t:"date"}]},
+    {k:"places",l:"Orte",t:"rows",c:[{k:"k",l:"Kürzel"},{k:"name",l:"Name"}]},
+    {k:"ferien",l:"Schulferien",t:"rows",c:[{k:"name",l:"Name"},{k:"from",l:"von",t:"date"},{k:"to",l:"bis",t:"date"}]}],
+    Object.assign({},P,{weeklyTxt:(P.weekly||[]).join("\n")}),async function(V){if(!V.from||!V.to||V.from>V.to){alert("Beginn und Ende prüfen.");return false}
+      var X=Object.assign({},P,{title:V.title,from:V.from,to:V.to,weekly:V.weeklyTxt.split("\n").map(function(s){return s.trim()}).filter(Boolean),
+        phases:(V.phases||[]).filter(function(p){return p.name&&p.from&&p.to}),places:(V.places||[]).filter(function(p){return p.k}),ferien:(V.ferien||[]).filter(function(p){return p.from&&p.to})});
+      await vbSave(X);VB.id=X.id;renderVB()},neu?null:async function(){await CTX.fs.doc("vb/"+P.id).delete();await MKFB.ns(CTX.fs,"t_").doc("vb/"+P.id).delete().catch(function(){});delete VB.plans[P.id];VB.id=null;await vbLoad();renderVB()})}
+// Plan ins nächste Jahr übertragen: +52 Wochen (gleiche Wochentage). Einmalige Ganztags-Events und Spieltage fallen weg,
+// VB-Spiele werden zu „VB-Spiel (Gegner offen)“ mit Vorjahres-Hinweis, Status/SR/Häkchen beginnen leer, Kaderplanung rückt eine Saison weiter.
+function vbYears(t){return String(t||"").replace(/20(\d\d)\/(\d\d)/g,function(m,a,b){return "20"+String(+a+1).padStart(2,"0")+"/"+String(+b+1).padStart(2,"0")}).replace(/20(\d\d)(?!\/)/g,function(m,y){return "20"+String(+y+1).padStart(2,"0")})}
+function vbNext(P,I){function sh(x){return x?vbAdd(x,364):x}var n=JSON.parse(JSON.stringify(P));n.id=vbUid("vb");n.title=vbYears(P.title||"Saisonvorbereitung");
+  n.from=(+P.from.slice(0,4)+1)+P.from.slice(4);n.to=(+P.to.slice(0,4)+1)+P.to.slice(4);   // Zeitraum: gleiche Kalendertage
+  n.phases=(n.phases||[]).map(function(p){return Object.assign(p,{from:sh(p.from),to:sh(p.to)})});n.ferien=[];
+  n.ev=(n.ev||[]).filter(function(e){return !/spieltag/i.test(e.title)&&!(e.type==="event"&&!e.time)}).map(function(e){var x=Object.assign({},e,{id:vbUid("e"),date:sh(e.date),sr:"",status:""});
+    if(e.type==="spiel"){x.title="VB-Spiel (Gegner offen)";x.note="Vorjahr: "+e.title}return x});
+  n.days=(n.days||[]).map(function(d){return Object.assign(d,{id:vbUid("d"),date:sh(d.date)})});
+  var J=JSON.parse(JSON.stringify(I||{opps:[],kader:[],contacts:[],checks:[]}));
+  (J.opps||[]).forEach(function(o){if(o.status)o.note=("Vorjahr: "+o.status+(o.note?" · "+o.note:""));o.status=""});(J.checks||[]).forEach(function(c){c.done=false});
+  (J.kader||[]).forEach(function(r){var v=r.soll||r.plan||r.ist||"";r.ist=v;r.plan=v;r.soll=v});J.contacts=J.contacts||[];
+  return {plan:n,intern:J}}
+async function vbStoreNew(N){await vbSave(N.plan);VB.id=N.plan.id;VB.intern[N.plan.id]=N.intern;await vbSaveIn()}
+function vbNew(){var P=vbPlan();
+  if(P&&confirm("Aus „"+(P.title||"Vorbereitung")+"“ die nächste Vorbereitung anlegen?\n\nTermine, Phasen und Trainingstage rücken 52 Wochen weiter (gleiche Wochentage). Einmalige Events und Spieltage fallen weg, VB-Spiele werden zu „Gegner offen“, Status und Häkchen beginnen leer.\n\nAbbrechen = leere Vorbereitung.")){
+    vbStoreNew(vbNext(P,vbIn())).then(function(){renderVB();vbPlanEdit(vbPlan(),false)}).catch(vbErr);return}
+  var y=new Date().getFullYear()+(new Date().getMonth()>6?1:0);
+  vbPlanEdit({id:vbUid("vb"),title:"Saisonvorbereitung "+y,from:y+"-06-01",to:y+"-09-30",phases:[],places:[{k:"Marp",name:"Halle Marpingen"},{k:"Als",name:"Halle Alsweiler"},{k:"A",name:"Auswärts"}],ev:[],days:[],weekly:[]},true)}
+function vbDayEdit(i,copy){var P=vbPlan(),d=i!=null?P.days[i]:{title:"Trainingstag",blocks:[]},src=copy?JSON.parse(JSON.stringify(d)):d;if(copy){src.id=null;src.date="";src.title=src.title.replace(/\s*\(Vorlage.*\)$/,"")}
+  vbForm(copy?"Trainingstag aus Vorlage":i!=null?"Trainingstag bearbeiten":"Neuer Trainingstag",[{k:"date",l:"Datum (leer = Vorlage)",t:"date"},{k:"title",l:"Titel"},
+    {k:"blocks",l:"Ablauf",t:"rows",c:[{k:"time",l:"Zeit (10:00 – 11:00)"},{k:"unit",l:"Einheit"},{k:"text",l:"Inhalt",t:"area"}]},{k:"note",l:"Notizen",t:"area"}],src,
+    async function(V){V.id=(!copy&&d.id)||vbUid("d");V.blocks=(V.blocks||[]).filter(function(b){return b.time||b.unit||b.text});
+      P.days=(P.days||[]).filter(function(x){return x.id!==V.id}).concat([V]);await vbSave(P);renderVB()},
+    (i!=null&&!copy)?async function(){P.days.splice(i,1);await vbSave(P);renderVB()}:null)}
+function vbOppEdit(i){var I=vbIn(),o=i!=null?I.opps[i]:{};
+  vbForm(i!=null?"VB-Gegner bearbeiten":"Neuer VB-Gegner",[{k:"name",l:"Verein"},{k:"time",l:"Fahrzeit ab Marpingen (z. B. 0h 30min)"},{k:"verband",l:"Verband"},{k:"liga",l:"Liga"},
+    {k:"contact",l:"Ansprechpartner"},{k:"status",l:"Status (anfragen? / angefragt / zugesagt – Datum / kein Interesse)"},{k:"sr",l:"Schiedsrichter"},{k:"note",l:"Notiz",t:"area",r:2}],o,
+    async function(V){if(!V.name){alert("Verein fehlt.");return false}if(i!=null)I.opps[i]=V;else I.opps.push(V);vbSortOpps(I);await vbSaveIn();renderVB()},
+    i!=null?async function(){I.opps.splice(i,1);await vbSaveIn();renderVB()}:null)}
+function vbMin(t){var m=String(t||"").match(/(\d+)\s*h\s*(\d+)/);return m?+m[1]*60+ +m[2]:999}
+function vbSortOpps(I){I.opps.sort(function(a,b){return vbMin(a.time)-vbMin(b.time)})}
+function vbKadEdit(i){var I=vbIn(),r=i!=null?I.kader[i]:{grp:(I.kader[I.kader.length-1]||{}).grp||"Rückraumspielerinnen"},G=[];(I.kader||[]).forEach(function(x){if(G.indexOf(x.grp)<0)G.push(x.grp)});
+  vbForm(i!=null?"Kaderplanung bearbeiten":"Spielerin hinzufügen",[{k:"name",l:"Name"},{k:"grp",l:"Position ("+G.join(", ")+")"},{k:"ist",l:"Ist "+vbSz(vbPlan())},{k:"plan",l:"Planung "+vbSz(vbPlan(),1)},{k:"soll",l:"Soll "+vbSz(vbPlan(),1)}],r,
+    async function(V){if(!V.name){alert("Name fehlt.");return false}if(i!=null)I.kader[i]=V;else I.kader.push(V);await vbSaveIn();renderVB()},
+    i!=null?async function(){I.kader.splice(i,1);await vbSaveIn();renderVB()}:null)}
+function vbShowEv(id){var P=vbPlan(),e=(P.ev||[]).filter(function(x){return x.id===id})[0];if(!e)return;if(isCoach())return vbEvEdit(id);
+  var dl=$("vbDlg"),T=VB_TYP[e.type]||VB_TYP.event;dl.innerHTML='<div class="vb-dlg"><div class="vh"><h2>'+esc(e.title)+'</h2><button class="btn small" type="button" data-x>Schließen</button></div>'+
+    '<p><i class="vb-tag" style="background:'+T.bg+';color:'+T.c+'">'+T.l+'</i> '+VB_WDL[vbD(e.date).getDay()]+', '+dd(e.date)+e.date.slice(0,4)+(e.time?' · '+esc(e.time)+(e.end?'–'+esc(e.end):'')+' Uhr':'')+'</p>'+
+    (e.place?'<p>'+esc(vbPlace(P,e.place))+'</p>':'')+(e.focus||e.dur?'<p class="sub">'+esc([e.focus,e.dur].filter(Boolean).join(" · "))+'</p>':'')+(e.note?'<p class="sub">'+esc(e.note)+'</p>':'')+(e.rsvp?vbRs(P,e):'')+'</div>';
+  dl.querySelector("[data-x]").onclick=function(){dl.close()};if(!dl.open)dl.showModal()}
+
+document.addEventListener("click",function(ev){var t=ev.target,b;if(!t.closest||!$("vbRoot")||(!t.closest("#vbView")&&!t.closest("#vbDlg")))return;
+  if((b=t.closest("[data-vbtab]"))){ev.preventDefault();VB.tab=b.dataset.vbtab;renderVB();window.scrollTo(0,0);return}
+  if((b=t.closest("[data-vbfilt]"))){VB.filt=b.dataset.vbfilt;renderVB();return}
+  if((b=t.closest("[data-vbx]"))){vbExport(b.dataset.vbx,b);return}
+  if((b=t.closest("[data-vbrs]"))){var P=vbPlan(),e=(P.ev||[]).filter(function(x){return x.id===b.dataset.vbrs})[0];if(e)setRsvp({k:"v",id:P.id+"~"+e.id,date:e.date},b.dataset.v).then(function(){renderVB();var d=$("vbDlg");if(d.open)vbShowEv(e.id)});return}
+  if((b=t.closest("[data-vbev]"))){ev.stopPropagation();vbShowEv(b.dataset.vbev);return}
+  if(!isCoach())return;
+  if((b=t.closest("[data-vbday]"))){vbEvEdit(null,{date:b.dataset.vbday});return}
+  if((b=t.closest("[data-vbdayed]"))){vbDayEdit(+b.dataset.vbdayed);return}
+  if((b=t.closest("[data-vbdaycp]"))){vbDayEdit(+b.dataset.vbdaycp,true);return}
+  if((b=t.closest("[data-vbopp]"))){vbOppEdit(+b.dataset.vbopp);return}
+  if((b=t.closest("[data-vboppev]"))){var o=vbIn().opps[+b.dataset.vboppev];vbEvEdit(null,{type:"spiel",title:"gg. "+o.name,status:o.status||"",sr:o.sr||"",rsvp:true});return}
+  if((b=t.closest("[data-vbkad]"))){vbKadEdit(+b.dataset.vbkad);return}
+  if((b=t.closest("[data-vbchkdel]"))){var I=vbIn();I.checks.splice(+b.dataset.vbchkdel,1);vbSaveIn().then(renderVB,vbErr);return}
+  if((b=t.closest("[data-vba]"))){var a=b.dataset.vba,I2=vbIn();
+    if(a==="import")$("vbFile").click();else if(a==="new")vbNew();else if(a==="plan")vbPlanEdit(vbPlan());else if(a==="ev-new")vbEvEdit(null,{date:vbToday()>vbPlan().from&&vbToday()<vbPlan().to?vbToday():vbPlan().from});
+    else if(a==="day-new")vbDayEdit(null);else if(a==="opp-new")vbOppEdit(null);else if(a==="kad-new")vbKadEdit(null);
+    else if(a==="check-std"){I2.checks=VB_CHECK.map(function(x){return {txt:x,done:false}});vbSaveIn().then(renderVB,vbErr)}
+    else if(a==="check-add"){var x=prompt("Neuer Punkt für die Checkliste:");if(x){(I2.checks=I2.checks||[]).push({txt:x.trim(),done:false});vbSaveIn().then(renderVB,vbErr)}}}});
+document.addEventListener("change",function(ev){var t=ev.target;if(!t||!t.closest||!t.closest("#vbView"))return;
+  if(t.hasAttribute("data-vbplan")){VB.id=t.value;renderVB()}
+  else if(t.hasAttribute("data-vbchk")){vbIn().checks[+t.dataset.vbchk].done=t.checked;vbSaveIn().then(renderVB,vbErr)}
+  else if(t.id==="vbFile"&&t.files&&t.files[0]){var f=t.files[0];t.value="";vbImport(f)}});
+
+/* --- Excel einlesen --- */
+function vbLib(){if(window.ExcelJS)return Promise.resolve();return new Promise(function(ok,no){var s=document.createElement("script");s.src=VB_EXCELJS;s.onload=ok;s.onerror=function(){no(new Error("Excel-Baustein konnte nicht geladen werden (Internet?)"))};document.head.appendChild(s)})}
+function vbCv(c){if(!c||c.type===1)return "";var v=c.value;if(v==null)return "";if(v instanceof Date)return v;if(typeof v==="object"){if(v.richText)return v.richText.map(function(r){return r.text}).join("");if("result" in v)return v.result==null?"":v.result;if(v.text)return v.text;return ""}return v}
+function vbStr(c){var v=vbCv(c);return v instanceof Date?"":String(v).replace(/\u00a0/g," ").trim()}
+function vbDate(v){return v instanceof Date?vbIso(new Date(v.getUTCFullYear(),v.getUTCMonth(),v.getUTCDate(),12)):""}
+function vbTime(s){var m=String(s||"").match(/(\d{1,2})[.:](\d{2})/);return m?String(+m[1]).padStart(2,"0")+":"+m[2]:""}
+function vbType(t,mark){if(/S/.test(mark)&&!/E/.test(mark))return "spiel";if(/spieltag|^gg\.|gegen /i.test(t))return "spiel";
+  if(/wald|laufbahn|lauftrasse|laufen|lauf\b/i.test(t))return "outdoor";if(/training|fitness|kraft|athletik|halle/i.test(t))return "halle";return mark==="E"?"event":"event"}
+// Eintrag „Wald (18.30 - Urexweiler)“ / mehrzeilig → Termine
+function vbParseEntry(txt,mark,date,P){var lines=String(txt).split(/\n/).map(function(s){return s.replace(/\s+/g," ").trim()}).filter(Boolean),out=[],pre=[];
+  lines.forEach(function(l){var m=l.match(/^(.*?)\s*\((\d{1,2}[.:]\d{2})(?:\s*Uhr)?\s*(?:-\s*([^)]*))?\)\s*(.*)$/);
+    if(l.charAt(0)==="+"&&out.length){var o=out[out.length-1];o.note=(o.note?o.note+" ":"")+l;return}
+    if(!m){pre.push(l.replace(/:$/,""));return}
+    var title=m[1].trim(),place=(m[3]||"").trim(),known=(P.places||[]).filter(function(p){return p.k===place})[0];
+    if(pre.length&&!(/S/.test(mark)&&/E/.test(mark))){title=pre.join(" – ")+(title?" – "+title:"");pre=[]}
+    var type=/S/.test(mark)?(/training|fitness|wald|lauf/i.test(title)?vbType(title,""):"spiel"):vbType(title,mark);
+    if(type==="spiel"&&!/^gg\.|spieltag|^gegen/i.test(title))title="gg. "+title;
+    out.push({id:vbUid("e"),date:date,time:vbTime(m[2]),title:title,type:type,place:known?known.k:place,note:m[4]||"",rsvp:true})});
+  pre.forEach(function(l){out.push({id:vbUid("e"),date:date,time:"",title:l,type:/spieltag/i.test(l)?"spiel":"event",place:"",note:"",rsvp:/infoabend|mannschafts|auftakt|turnier|foto/i.test(l)})});
+  return out}
+async function vbImport(file){var st=$("stand");try{await vbLib();var wb=new ExcelJS.Workbook();await wb.xlsx.load(await file.arrayBuffer());
+    var R=vbParseWb(wb);if(!R.plan.ev.length&&!R.intern.opps.length)throw new Error("In der Datei wurden keine Termine gefunden (Blatt „Kalender“).");
+    var old=vbPlan(),same=old&&old.from.slice(0,4)===R.plan.from.slice(0,4);
+    if(same&&!confirm("Für "+R.plan.from.slice(0,4)+" gibt es schon „"+(old.title||"Vorbereitung")+"“. Ersetzen?\n\nOK = ersetzen, Abbrechen = zusätzlich anlegen."))same=false;
+    var id=same?old.id:vbUid("vb");R.plan.id=id;if(same)R.intern.checks=(vbIn()||{}).checks||[];
+    await vbSave(R.plan);VB.id=id;VB.intern[id]=R.intern;await vbSaveIn();
+    var nx="";if(R.plan.to<vbToday()&&confirm("Die Datei enthält „"+R.plan.title+"“ – die ist schon vorbei.\n\nGleich die kommende Vorbereitung daraus anlegen? Alles rückt 52 Wochen weiter (gleiche Wochentage), einmalige Events und Spieltage fallen weg, VB-Spiele werden zu „Gegner offen“. Der alte Plan bleibt als Archiv auswählbar.")){
+      var N=vbNext(R.plan,R.intern);await vbStoreNew(N);nx="\n\nNeu angelegt: „"+N.plan.title+"“ ("+N.plan.ev.length+" Termine). Bitte Schulferien und VB-Gegner eintragen."}
+    alert("Eingelesen: "+R.plan.ev.length+" Termine, "+R.plan.phases.length+" Phasen, "+R.plan.days.length+" Trainingstage, "+R.intern.opps.length+" VB-Gegner, "+R.intern.kader.length+" Einträge Kaderplanung, "+R.intern.contacts.length+" Ansprechpartner."+nx+(R.warn.length?"\n\nBitte prüfen:\n- "+R.warn.join("\n- "):""));
+    VB.tab="ueberblick";renderVB()}
+  catch(e){alert("Einlesen nicht möglich: "+((e&&e.message)||e))}}
+function vbSheet(wb,re){var s=null;wb.eachSheet(function(ws){if(!s&&re.test(ws.name))s=ws});return s}
+function vbParseWb(wb){var warn=[],P={title:"Saisonvorbereitung",from:"",to:"",phases:[],places:[],ferien:[],weekly:[],ev:[],days:[]},I={opps:[],kader:[],contacts:[],checks:[],notes:""};
+  var K=vbSheet(wb,/kalender/i)||wb.worksheets[0],year=null,all="";
+  // Kopf: Titel, Wöchentlich, Phasen, Orte, Ansprechpartner
+  K.eachRow(function(row,r){row.eachCell(function(c,ci){var s=vbStr(c);if(!s)return;all+=s+"\n";
+    if(/^saisonvorbereitung/i.test(s))P.title="Saisonvorbereitung";
+    if(/^w(ö|oe)chentlich/i.test(s))P.weekly=s.split("\n").slice(1).map(function(x){return x.trim()}).filter(Boolean);
+    if(/phase\s*\d/i.test(s)){var re=/phase\s*\d+\s*:\s*([^\n]+)\n\s*(\d{1,2})\.(\d{1,2})\.(\d{4})?\s*-\s*(\d{1,2})\.(\d{1,2})\.(\d{4})/gi,m;
+      while((m=re.exec(s))){var y2=+m[7],y1=m[4]?+m[4]:y2;year=year||y2;P.phases.push({name:m[1].trim(),from:y1+"-"+m[3].padStart(2,"0")+"-"+m[2].padStart(2,"0"),to:y2+"-"+m[6].padStart(2,"0")+"-"+m[5].padStart(2,"0")})}}
+    if(r<=4&&/^[A-Za-zÄÖÜäöü]{1,5}$/.test(s)&&!/^phase/i.test(s)){var nx="";for(var j=ci+1;j<=ci+3&&!nx;j++)nx=vbStr(row.getCell(j));if(nx&&nx.length>3)P.places.push({k:s,name:nx.replace(/^\(Ort\)\s*/,"")})}
+    if(/^mobil/i.test(s)){var nm=vbStr(K.getRow(r-1).getCell(ci));I.contacts.push({name:nm,phone:s.replace(/^mobil:\s*/i,"")})}})});
+  var yy=(all.match(/20\d\d/g)||[]).reduce(function(a,y){a[y]=(a[y]||0)+1;return a},{}),best=Object.keys(yy).sort(function(a,b){return yy[b]-yy[a]})[0];year=year||(best?+best:new Date().getFullYear());
+  P.title="Saisonvorbereitung "+year;
+  // Monatsblöcke: Zeile mit Monatsnamen, darunter Tag | Wochentag | Eintrag | Markierung
+  var blocks=[];K.eachRow(function(row,r){row.eachCell(function(c,ci){var s=vbStr(c),mi=VB_MON.indexOf(s);if(mi>=0)blocks.push({r:r,c:ci,m:mi})})});
+  var fer=[],dates=[];
+  blocks.forEach(function(b){for(var r=b.r+1;r<=b.r+32;r++){var row=K.getRow(r),dn=parseInt(vbStr(row.getCell(b.c)),10);if(!(dn>=1&&dn<=31))continue;
+    var iso=year+"-"+String(b.m+1).padStart(2,"0")+"-"+String(dn).padStart(2,"0");if(vbD(iso).getDate()!==dn)continue;dates.push(iso);
+    var fl=row.getCell(b.c).fill,fg=fl&&fl.fgColor;if(fg&&fg.theme===7)fer.push(iso);
+    var txt=vbStr(row.getCell(b.c+2)),mark=vbStr(row.getCell(b.c+3));if(/^\d+$/.test(mark))mark="";
+    if(txt)vbParseEntry(txt,mark,iso,P).forEach(function(e){P.ev.push(e)})}});
+  fer.sort().forEach(function(d){var l=P.ferien[P.ferien.length-1];if(l&&vbAdd(l.to,1)===d)l.to=d;else P.ferien.push({name:"Sommerferien",from:d,to:d})});
+  P.ferien=P.ferien.filter(function(f){return f.from!==f.to});
+  dates.sort();P.from=dates[0]||year+"-06-01";P.to=dates[dates.length-1]||year+"-09-30";
+  // Feiertage stehen schon im Kalender (automatisch) – nicht doppelt als Termin
+  P.ev=P.ev.filter(function(e){return !(vbHol(e.date)&&e.title.toLowerCase().indexOf(vbHol(e.date).toLowerCase().slice(0,6))===0)});
+  // Laufplan & Vorbereitungsspiele
+  var L=vbSheet(wb,/laufplan|spiele/i);if(L){var hd=null,col={},vbs=false,lastG=null;
+    L.eachRow(function(row,r){var cells={};row.eachCell(function(c,ci){cells[ci]=c});var tx=Object.keys(cells).map(function(k){return vbStr(cells[k])}).join(" ");
+      if(/vorbereitungsspiele/i.test(tx)){vbs=true;return}
+      if(!vbs&&/wochentag/i.test(tx)&&/datum/i.test(tx)){hd=r;Object.keys(cells).forEach(function(k){col[vbStr(cells[k]).toLowerCase()]=+k});return}
+      if(!vbs&&hd){var d=vbDate(vbCv(row.getCell(col["datum"]||3)));if(!d)return;
+        var t=vbTime(vbStr(row.getCell(col["uhrzeit"]||4))),meet=vbStr(row.getCell(col["treffpunkt"]||5)),dur=vbStr(row.getCell(col["trainingsdauer"]||6)),foc=vbStr(row.getCell(col["bemerkungen"]||7));
+        var e=P.ev.filter(function(x){return x.date===d&&x.type==="outdoor"})[0];
+        if(!e){e={id:vbUid("e"),date:d,time:t,title:foc||"Lauftraining",type:"outdoor",place:"",note:"",rsvp:true};P.ev.push(e)}
+        e.time=e.time||t;e.dur=dur;e.focus=foc;if(meet)e.note=("Treffpunkt: "+meet+(e.note?" · "+e.note:""));return}
+      if(vbs){var dt=null,first=null;Object.keys(cells).forEach(function(k){var v=vbCv(cells[k]);if(v instanceof Date&&!dt)dt=vbDate(v)});
+        var strs=Object.keys(cells).map(function(k){return vbStr(cells[k])}).filter(Boolean),sr=(strs.filter(function(s){return /^SR:/i.test(s)})[0]||"").replace(/^SR:\s*/i,""),
+          tm=vbTime(strs.filter(function(s){return /uhr/i.test(s)&&/^\S*\d/.test(s)})[0]||""),txt=strs.filter(function(s){return /gegen|trainingstag|spiel/i.test(s)})[0]||"",stt=strs.filter(function(s){return /zugesagt|gemeldet|angefragt/i.test(s)})[0]||"";
+        if(!dt){if(lastG&&txt)lastG.note=(lastG.note?lastG.note+" · ":"")+txt;return}
+        var g=P.ev.filter(function(x){return x.date===dt&&x.type==="spiel"})[0]||P.ev.filter(function(x){var w=x.title.replace(/^gg\.\s*/,"").split(/[\s/]+/).pop();return x.date===dt&&w&&w.length>2&&txt.toLowerCase().indexOf(w.toLowerCase())>=0})[0];
+        if(g&&g.type!=="spiel"){g.type="spiel";if(!/^gg\./.test(g.title))g.title="gg. "+g.title}
+        if(!g){g={id:vbUid("e"),date:dt,time:tm,title:txt.replace(/^gegen /i,"gg. "),type:"spiel",place:"",note:"",rsvp:true};P.ev.push(g)}
+        if(!g.time&&tm)g.time=tm;g.sr=sr;g.status=stt;if(txt&&!/trainingstag/i.test(txt))g.note=(g.note?g.note+" · ":"")+txt;lastG=g}})}
+  // Trainingstage (Vorlagen: Ablauf mit Zeit | Einheit | Inhalt)
+  var T=vbSheet(wb,/trainingstag/i);if(T){var heads=[];T.eachRow(function(row,r){row.eachCell(function(c,ci){var s=vbStr(c),m=s.match(/^(Montag|Dienstag|Mittwoch|Donnerstag|Freitag|Samstag|Sonntag)\s+(\d{2})\.(\d{2})\.(\d{4})/i);if(m)heads.push({r:r,c:ci,t:s,iso:m[4]+"-"+m[3]+"-"+m[2]})})});
+    heads.forEach(function(h){var end=heads.filter(function(x){return x.c===h.c&&x.r>h.r}).map(function(x){return x.r}).sort(function(a,b){return a-b})[0]||h.r+30,bl=[],note="";
+      for(var r=h.r+1;r<end;r++){var row=T.getRow(r),z=vbStr(row.getCell(h.c)),u=vbStr(row.getCell(h.c+1)),x=vbStr(row.getCell(h.c+2));
+        if(/^notizen/i.test(z)){note=x;continue}if(/^zeit$/i.test(z))continue;
+        if(z&&/\d{1,2}:\d{2}/.test(z))bl.push({time:z.replace(/\s*Uhr/g,"").replace(/\s*-\s*/," – "),unit:u,text:x.replace(/\s{3,}/g," ")});
+        else if(!z&&(u||x)&&bl.length){bl.push({time:"",unit:u,text:x})}}
+      var y=+h.iso.slice(0,4);P.days.push({id:vbUid("d"),date:y===year?h.iso:"",title:y===year?"Trainingstag":h.t.split(" ")[0]+" (Vorlage "+dd(h.iso)+y+")",blocks:bl,note:note})});
+    if(P.days.some(function(d){return !d.date}))warn.push("Trainingstage stammen aus einem anderen Jahr – sie stehen als Vorlagen unter „Trainingstage“.")}
+  // VB-Gegner
+  var G=vbSheet(wb,/gegner/i);if(G){var gh=null,gc={};G.eachRow(function(row,r){var cells={};row.eachCell(function(c,ci){cells[ci]=vbStr(c)});
+    if(!gh){if(Object.keys(cells).some(function(k){return /^verein$/i.test(cells[k])})){gh=r;Object.keys(cells).forEach(function(k){gc[cells[k].toLowerCase()]=+k})}return}
+    function g(n){var k=Object.keys(gc).filter(function(x){return x.indexOf(n)===0})[0];return k?vbStr(row.getCell(gc[k])):""}
+    var name=g("verein");if(name)I.opps.push({name:name,time:g("fahrzeit"),verband:g("verband"),liga:g("liga"),contact:g("ansprech"),status:g("status"),sr:g("schiedsrichter"),note:""})});vbSortOpps(I)}
+  // Kaderplanung: drei Blöcke (Ist · Planung · Soll), je Position zwei Spalten Vorname | Name | Kürzel
+  var KD=vbSheet(wb,/^kader/i);if(KD){var lab=[];KD.eachRow(function(row,r){row.eachCell(function(c,ci){var s=vbStr(c);if(/^(ist|planung|soll)/i.test(s))lab.push({c:ci,k:/^ist/i.test(s)?"ist":/^plan/i.test(s)?"plan":"soll"})})});
+    var grpRows=[];KD.eachRow(function(row,r){row.eachCell(function(c,ci){var s=vbStr(c);if(/innen$|^torfrauen$/i.test(s)&&ci<=3)grpRows.push({r:r,g:s})})});
+    var M={},order=[];lab.forEach(function(L){grpRows.forEach(function(gr,gi){var to=(grpRows[gi+1]||{r:gr.r+12}).r;
+      for(var r=gr.r+1;r<to;r++)[L.c,L.c+3].forEach(function(c0){var v=vbStr(KD.getRow(r).getCell(c0)),n=vbStr(KD.getRow(r).getCell(c0+1)),k=vbStr(KD.getRow(r).getCell(c0+2));
+        if(!v||/^=/.test(v)||!/[A-Za-zÄÖÜ]/.test(v)||/^(ist|planung|soll)|zustand|verletzt/i.test(v))return;var nm=(v+" "+n).replace(/\s+/g," ").trim(),key=gr.g+"|"+nm;
+        if(!M[key]){M[key]={grp:gr.g,name:nm,ist:"",plan:"",soll:""};order.push(key)}M[key][L.k]=k})})});
+    I.kader=order.map(function(k){return M[k]})}
+  // Jugend und andere Blätter werden bewusst nicht übernommen (Geburtsdaten Minderjähriger)
+  return {plan:P,intern:I,warn:warn}}
+
+/* --- Export: Monatskalender als Excel (ExcelJS) und PDF (eigene Seiten, A4 quer) --- */
+function vbCalData(P,blank){var M=vbMonths(P),E={};if(!blank)vbSorted(P).forEach(function(e){(E[e.date]=E[e.date]||[]).push(e)});return {M:M,E:E}}
+function vbCode(L){var t=L.map(function(e){return e.type});return (t.indexOf("spiel")>=0?"S":"")+(t.indexOf("event")>=0?(t.indexOf("spiel")>=0?"+E":"E"):"")}
+async function vbXlsx(P,blank){await vbLib();var I=vbIn()||{},wb=new ExcelJS.Workbook(),ws=wb.addWorksheet("Kalender",{pageSetup:{orientation:"landscape",paperSize:9,fitToPage:true,fitToWidth:1,fitToHeight:1,margins:{left:.3,right:.3,top:.4,bottom:.4,header:.2,footer:.2}}});
+  var D=vbCalData(P,blank),bands=[];for(var i=0;i<D.M.length;i+=4)bands.push(D.M.slice(i,i+4));
+  ws.columns=Array.from({length:16},function(_,i){return {width:[5,5,30,5][i%4]}});
+  var thin={style:"thin",color:{argb:"FFBFBFBF"}},bd={top:thin,left:thin,bottom:thin,right:thin};
+  function box(r1,c1,r2,c2,v,opt){ws.mergeCells(r1,c1,r2,c2);var c=ws.getCell(r1,c1);c.value=v;c.alignment={vertical:"top",wrapText:true};c.font=Object.assign({name:"Calibri",size:10},opt||{});c.border=bd}
+  box(1,1,4,4,blank?"Saisonvorbereitung\n":(P.title||"Saisonvorbereitung")+"\nMoskitos 2",{bold:true,size:16,color:{argb:"FF1B2A4A"}});
+  box(1,5,4,8,"Wöchentlich:\n"+(blank?"":(P.weekly||[]).join("\n")),{size:10});
+  box(1,9,4,12,blank?"Phasen:\n":(P.phases||[]).map(function(p){var w=Math.round(((vbD(p.to)-vbD(p.from))/864e5+1)/7);return p.name+"\n"+dd(p.from)+" – "+dd(p.to)+p.to.slice(0,4)+" | "+w+(w===1?" Woche":" Wochen")}).join("\n"),{size:9});
+  box(1,13,4,16,blank?"Orte:\n":(P.places||[]).map(function(p){return p.k+" = "+p.name}).join("\n"),{size:10});
+  [1,2,3,4].forEach(function(r){ws.getRow(r).height=r===1?26:24});
+  var r0=6;bands.forEach(function(B){B.forEach(function(m,bi){var c=bi*4+1;ws.mergeCells(r0,c,r0,c+3);var h=ws.getCell(r0,c);h.value=VB_MON[m[1]]+" "+m[0];h.font={bold:true,size:12,color:{argb:"FFFFFFFF"}};
+      h.fill={type:"pattern",pattern:"solid",fgColor:{argb:bi%2?"FFC2410C":"FF1B2A4A"}};h.alignment={horizontal:"center"};
+      var n=new Date(m[0],m[1]+1,0).getDate();for(var d=1;d<=31;d++){var row=ws.getRow(r0+d);row.height=30;if(d>n)continue;
+        var iso=m[0]+"-"+String(m[1]+1).padStart(2,"0")+"-"+String(d).padStart(2,"0"),wd=vbD(iso).getDay(),hol=vbHol(iso),L=D.E[iso]||[];
+        var c1=row.getCell(c),c2=row.getCell(c+1),c3=row.getCell(c+2),c4=row.getCell(c+3);c1.value=d+".";c2.value=VB_WD[wd];
+        c3.value=[hol].concat(L.map(function(e){return vbEvTxt(e,null)+(e.note&&!blank?" "+e.note:"")})).filter(Boolean).join("\n");
+        c4.value=wd===1?vbKW(iso):(L.length?vbCode(L):"");
+        [c1,c2,c3,c4].forEach(function(x){x.border=bd;x.font={size:9};x.alignment={vertical:"top",wrapText:true}});c4.alignment={horizontal:"center",vertical:"top"};
+        if(wd===0||wd===6||hol)[c1,c2].forEach(function(x){x.fill={type:"pattern",pattern:"solid",fgColor:{argb:"FFE2EFDA"}}});
+        else if(vbFerien(P,iso))[c1,c2].forEach(function(x){x.fill={type:"pattern",pattern:"solid",fgColor:{argb:"FFDDEBF7"}}});
+        if(L.length){var T=VB_TYP[L[L.length-1].type]||VB_TYP.event;c3.fill={type:"pattern",pattern:"solid",fgColor:{argb:T.x}};if(/S/.test(vbCode(L)))c4.font={size:9,bold:true,color:{argb:"FFC00000"}}}}});
+    r0+=33});
+  var lg=r0;[["Spiele (ROT)","spiel"],["Events / sonstige Termine (GRAU)","event"],["Halle (BLAU)","halle"],["Outdoor (GELB)","outdoor"]].forEach(function(x,i){var c=ws.getCell(lg+(i>>1),1+(i%2)*4);ws.mergeCells(lg+(i>>1),1+(i%2)*4,lg+(i>>1),4+(i%2)*4);
+    c.value=x[0];c.fill={type:"pattern",pattern:"solid",fgColor:{argb:VB_TYP[x[1]].x}};c.font={size:10,bold:true};c.border=bd});
+  [["Wochenende / Feiertag","FFE2EFDA"],["Schulferien","FFDDEBF7"]].forEach(function(x,i){ws.mergeCells(lg+i,9,lg+i,12);var c=ws.getCell(lg+i,9);c.value=x[0];c.fill={type:"pattern",pattern:"solid",fgColor:{argb:x[1]}};c.font={size:10};c.border=bd});
+  ws.getCell(lg,13).value="Zahl rechts = Kalenderwoche";ws.getCell(lg,13).font={size:9,italic:true};
+  if(!blank&&isCoach()&&(I.contacts||[]).length){var rr=lg+3;ws.getCell(rr,1).value="Ansprechpartner";ws.getCell(rr,1).font={bold:true};
+    I.contacts.forEach(function(k,i){var c=ws.getCell(rr+1+(i>>1),1+(i%2)*4);ws.mergeCells(rr+1+(i>>1),1+(i%2)*4,rr+1+(i>>1),4+(i%2)*4);c.value=k.name+" · "+k.phone;c.font={size:10}})}
+  if(!blank){var tl=wb.addWorksheet("Termine");tl.columns=[{header:"Datum",width:12},{header:"Tag",width:5},{header:"Beginn",width:8},{header:"Ende",width:8},{header:"Art",width:9},{header:"Termin",width:42},{header:"Ort",width:18},{header:"Inhalt",width:28},{header:"Dauer",width:12},{header:"Hinweis",width:40}].concat(isCoach()?[{header:"SR",width:16},{header:"Status",width:30}]:[]);
+    vbSorted(P).forEach(function(e){tl.addRow([vbD(e.date),VB_WD[vbD(e.date).getDay()],e.time||"",e.end||"",(VB_TYP[e.type]||VB_TYP.event).l,e.title,e.place?vbPlace(P,e.place):"",e.focus||"",e.dur||"",e.note||""].concat(isCoach()?[e.sr||"",e.status||""]:[])).getCell(1).numFmt="dd.mm.yyyy"});
+    tl.getRow(1).font={bold:true};tl.views=[{state:"frozen",ySplit:1}];
+    var tg=wb.addWorksheet("Trainingstage");tg.columns=[{width:16},{width:22},{width:30},{width:60}];
+    (P.days||[]).slice().sort(function(a,b){return (a.date||"9").localeCompare(b.date||"9")}).forEach(function(d){var h=tg.addRow([d.date?VB_WDL[vbD(d.date).getDay()]+" "+dd(d.date)+d.date.slice(0,4):"Vorlage",d.title]);h.font={bold:true,color:{argb:"FFC2410C"}};
+      tg.addRow(["","Zeit","Einheit","Inhalt"]).font={bold:true};(d.blocks||[]).forEach(function(b){var r=tg.addRow(["",b.time,b.unit,b.text]);r.alignment={wrapText:true,vertical:"top"}});if(d.note)tg.addRow(["","Notizen",d.note]);tg.addRow([])});
+    if(isCoach()){var go=wb.addWorksheet("VB-Gegner");go.columns=[{header:"#",width:4},{header:"Verein",width:38},{header:"Fahrzeit (ab Marpingen)",width:14},{header:"Verband",width:14},{header:"Liga",width:24},{header:"Ansprechpartner",width:30},{header:"Status",width:34},{header:"Schiedsrichter",width:18}];
+      (I.opps||[]).forEach(function(o,i){go.addRow([i+1,o.name,o.time,o.verband,o.liga,o.contact,o.status,o.sr])});go.getRow(1).font={bold:true};
+      var kd=wb.addWorksheet("Kader");kd.columns=[{header:"Position",width:24},{header:"Name",width:28},{header:"Ist "+vbSz(P),width:10},{header:"Planung "+vbSz(P,1),width:13},{header:"Soll "+vbSz(P,1),width:11}];
+      (I.kader||[]).forEach(function(r){kd.addRow([r.grp,r.name,r.ist,r.plan,r.soll])});kd.getRow(1).font={bold:true};
+      kd.addRow([]);kd.addRow(["Anzahl „2.“","",vbCnt(I.kader||[],"ist"),vbCnt(I.kader||[],"plan"),vbCnt(I.kader||[],"soll")]).font={bold:true}}}
+  return new Blob([await wb.xlsx.writeBuffer()],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"})}
+function vbWrap(x,t,w){var out=[],line="";String(t).split(/\s+/).forEach(function(wd){var tr=line?line+" "+wd:wd;if(x.measureText(tr).width>w&&line){out.push(line);line=wd}else line=tr});if(line)out.push(line);return out}
+function vbPdfPages(P,blank){var D=vbCalData(P,blank),W=2339,H=1654,pages=[],font='"Lexend",Arial,sans-serif';
+  for(var pi=0;pi<D.M.length;pi+=4){var B=D.M.slice(pi,pi+4),c=document.createElement("canvas");c.width=W;c.height=H;var x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,W,H);
+    var m=70,top=250,cw=(W-2*m-3*24)/4,rh=(H-top-150)/31;
+    x.fillStyle="#C2410C";x.font="700 24px "+font;x.fillText("MOSKITOS 2 · F2",m,m+10);x.fillStyle="#0E1B2C";x.font="700 52px "+font;x.fillText(blank?"Saisonvorbereitung":(P.title||"Saisonvorbereitung"),m,m+72);
+    x.font="400 22px "+font;x.fillStyle="#556677";
+    var info=blank?["Wöchentlich: ______________________________","Phasen: ______________________________"]:[(P.weekly||[]).join(" · "),(P.phases||[]).map(function(p){return p.name+" "+dd(p.from)+"–"+dd(p.to)}).join(" · ")];
+    info.forEach(function(t,i){var l=vbWrap(x,t,W-2*m-560);x.fillText(l[0]+(l.length>1?" …":""),m,m+104+i*30)});
+    if(!blank)x.fillText((P.places||[]).map(function(p){return p.k+" = "+p.name}).join(" · ").slice(0,120),W-m-540,m+104);
+    B.forEach(function(mo,bi){var cx=m+bi*(cw+24),n=new Date(mo[0],mo[1]+1,0).getDate();x.fillStyle=bi%2?"#C2410C":"#1B2A4A";x.fillRect(cx,top-44,cw,40);x.fillStyle="#fff";x.font="700 24px "+font;x.fillText(VB_MON[mo[1]]+" "+mo[0],cx+12,top-16);
+      for(var d=1;d<=n;d++){var iso=mo[0]+"-"+String(mo[1]+1).padStart(2,"0")+"-"+String(d).padStart(2,"0"),wd=vbD(iso).getDay(),hol=vbHol(iso),L=D.E[iso]||[],y=top+(d-1)*rh;
+        x.fillStyle=(wd===0||wd===6||hol)?"#E2EFDA":vbFerien(P,iso)?"#DDEBF7":"#fff";x.fillRect(cx,y,92,rh);
+        if(L.length){x.fillStyle=(VB_TYP[L[L.length-1].type]||VB_TYP.event).bg;x.fillRect(cx+92,y,cw-92-44,rh)}
+        if(!blank&&P.phases&&P.phases.length){var ph=vbPhase(P,iso);if(ph){x.fillStyle=VB_PH[P.phases.indexOf(ph)%VB_PH.length];x.fillRect(cx,y,5,rh)}}
+        x.strokeStyle="#C9CFD6";x.lineWidth=1;x.strokeRect(cx,y,cw,rh);x.beginPath();x.moveTo(cx+92,y);x.lineTo(cx+92,y+rh);x.moveTo(cx+cw-44,y);x.lineTo(cx+cw-44,y+rh);x.stroke();
+        x.fillStyle="#0E1B2C";x.font="600 19px "+font;x.fillText(d+". "+VB_WD[wd],cx+12,y+rh/2+7);
+        var tx=[hol].concat(L.map(function(e){return vbEvTxt(e,P)})).filter(Boolean).join(" · ");x.font="400 16px "+font;
+        var ls=vbWrap(x,tx,cw-92-44-14);if(ls.length>2){ls=ls.slice(0,2);ls[1]=ls[1].replace(/.{0,2}$/,"…")}
+        ls.forEach(function(l,j){x.fillText(l,cx+100,y+(ls.length===1?rh/2+6:rh/2-4+j*19))});
+        x.font="600 16px "+font;x.fillStyle=wd===1?"#556677":"#B91C1C";var k=wd===1?String(vbKW(iso)):(L.length?vbCode(L):"");x.fillText(k,cx+cw-36,y+rh/2+6)}});
+    var ly=H-100;x.font="400 19px "+font;var lx=m;[["Spiel","spiel"],["Event","event"],["Halle","halle"],["Outdoor","outdoor"]].forEach(function(t){x.fillStyle=VB_TYP[t[1]].bg;x.fillRect(lx,ly,30,24);x.fillStyle="#0E1B2C";x.fillText(t[0],lx+38,ly+19);lx+=170});
+    [["Wochenende/Feiertag","#E2EFDA"],["Schulferien","#DDEBF7"]].forEach(function(t){x.fillStyle=t[1];x.fillRect(lx,ly,30,24);x.fillStyle="#0E1B2C";x.fillText(t[0],lx+38,ly+19);lx+=280});
+    x.fillStyle="#556677";x.fillText("Zahl rechts = Kalenderwoche · S = Spiel · E = Event"+(blank?"":" · Stand "+new Date().toLocaleDateString("de-DE")),lx,ly+19);
+    pages.push(c)}
+  return pages}
+async function vbPdf(pages){var te=new TextEncoder(),parts=[],len=0,offs=[],N=pages.length,pw=841.89,ph=595.28;
+  function push(b){if(typeof b==="string")b=te.encode(b);parts.push(b);len+=b.length}
+  function obj(n,body){offs[n]=len;push(n+" 0 obj\n"+body+"\nendobj\n")}
+  push("%PDF-1.4\n");obj(1,"<< /Type /Catalog /Pages 2 0 R >>");var kids=[];for(var i=0;i<N;i++)kids.push((3+i*3)+" 0 R");obj(2,"<< /Type /Pages /Kids ["+kids.join(" ")+"] /Count "+N+" >>");
+  for(i=0;i<N;i++){var c=pages[i],p=3+i*3,img=new Uint8Array(await (await new Promise(function(r){c.toBlob(r,"image/jpeg",0.88)})).arrayBuffer());
+    obj(p,"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 "+pw+" "+ph+"] /Resources << /XObject << /Im0 "+(p+1)+" 0 R >> >> /Contents "+(p+2)+" 0 R >>");
+    offs[p+1]=len;push((p+1)+" 0 obj\n<< /Type /XObject /Subtype /Image /Width "+c.width+" /Height "+c.height+" /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length "+img.length+" >>\nstream\n");push(img);push("\nendstream\nendobj\n");
+    var cs="q "+pw+" 0 0 "+ph+" 0 0 cm /Im0 Do Q";obj(p+2,"<< /Length "+cs.length+" >>\nstream\n"+cs+"\nendstream")}
+  var total=3+N*3,xref=len,rows="";for(i=1;i<total;i++)rows+=String(offs[i]).padStart(10,"0")+" 00000 n \n";
+  push("xref\n0 "+total+"\n0000000000 65535 f \n"+rows+"trailer\n<< /Size "+total+" /Root 1 0 R >>\nstartxref\n"+xref+"\n%%EOF");return new Blob(parts,{type:"application/pdf"})}
+function vbSaveFile(blob,name){var u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000)}
+async function vbExport(k,btn){var P=vbPlan();if(!P)return;var old=btn.textContent;btn.disabled=true;btn.textContent="Wird erstellt …";
+  try{try{if(document.fonts&&document.fonts.ready)await document.fonts.ready}catch(e){}
+    var blank=/blank/.test(k),name=(blank?"Kalender_blanko_":"Saisonvorbereitung_")+P.from.slice(0,4);
+    if(/xlsx/.test(k))vbSaveFile(await vbXlsx(P,blank),name+".xlsx");else vbSaveFile(await vbPdf(vbPdfPages(P,blank)),name+".pdf")}
+  catch(e){alert("Export nicht möglich: "+((e&&e.message)||e))}finally{btn.disabled=false;btn.textContent=old;var d=btn.closest("details");if(d)d.open=false}}
+window.MKVB={parse:function(wb){return vbParseWb(wb)},state:VB,hol:vbHolidays,kw:vbKW};  // für Tests
+
 /* ---------- Hauptmenü (Leiste unten, Desktop oben) und Ansichten ---------- */
 var TB_ICON={start:'<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>',spiele:'<rect x="4" y="3.5" width="16" height="17" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>',
   liga:'<path d="M5 20V10M12 20V4M19 20v-7"/>',gegner:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/>',
@@ -2904,17 +3392,18 @@ function buildTabbar(){var it=scIsScout()?[["scouting","Scouting"],["mehr","Mehr
 // Hash → Ansicht. Alte Adressen bleiben gültig: #berichte → Spiele, #pokal → Liga (Pokal), #auswertung → Ich (Spielerin)
 function curView(){var h=(location.hash||"").replace(/\?.*$/,"");
   if(h==="#spiele"||h==="#berichte"||h==="#fehlend")return "spiele";if(h==="#liga"||h==="#pokal")return "liga";
-  if(h==="#gegner"||h==="#team"||h==="#mehr"||h==="#mappe")return h.slice(1);if(h==="#scouting")return scCan()?"scouting":"start";
+  if(h==="#gegner"||h==="#team"||h==="#mehr"||h==="#mappe")return h.slice(1);if(h==="#vorbereitung")return "vb";if(h==="#scouting")return scCan()?"scouting":"start";
   if(h==="#auswertung")return isCoach()?"ausw":"team";return "start"}
-var VIEWS={start:"boardView",mappe:"mappeView",spiele:"berichteView",liga:"ligaView",gegner:"gegnerView",team:"teamView",mehr:"mehrView",scouting:"scoutView",ausw:"auswView"};
+var VIEWS={start:"boardView",mappe:"mappeView",vb:"vbView",spiele:"berichteView",liga:"ligaView",gegner:"gegnerView",team:"teamView",mehr:"mehrView",scouting:"scoutView",ausw:"auswView"};
 function route(){if($("dash").hidden||!SES)return;
   if(scIsScout()&&location.hash!=="#scouting"&&location.hash!=="#mehr"){location.replace("#scouting");return}  /* Scouts sehen nur das Scouting-Tool */
   if(location.hash==="#pokal"){LV.comp="pokal";history.replaceState(null,"","#liga")}
   var v=curView();Object.keys(VIEWS).forEach(function(k){$(VIEWS[k]).hidden=k!==v});
-  [].forEach.call(document.querySelectorAll("#tabbar a"),function(a){var on=a.dataset.tb===v||(v==="ausw"&&a.dataset.tb==="mehr")||(v==="mappe"&&a.dataset.tb===(isCoach()?"team":"start"));if(on)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
+  [].forEach.call(document.querySelectorAll("#tabbar a"),function(a){var on=a.dataset.tb===v||(v==="ausw"&&a.dataset.tb==="mehr")||((v==="mappe"||v==="vb")&&a.dataset.tb===(isCoach()?"team":"start"));if(on)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
   if(v==="gegner")mountGegner();else if(window.MKOpp)window.MKOpp.unmount();
   fbHint();
   if(v==="mappe")renderMappe();
+  if(v==="vb")renderVB();
   if(v==="scouting")renderScouting();else if(v==="spiele"){renderBerichte();if(location.hash==="#fehlend"&&isCoach()){var fb=$("fbBox");if(fb){fb.open=true;setTimeout(function(){fb.scrollIntoView({block:"start"})},80)}}}else if(v==="liga")renderLiga();else if(v==="team")renderTeamView();
   else if(v==="ausw")$("avRoot").innerHTML=CUR_P?fullAnalysis(CUR_P):'<div class="panel"><p class="sub">Bitte zuerst unter „Profilansicht prüfen“ eine Spielerin wählen.</p></div>';
   if((v!=="start"||ROUTE_LAST!==v)&&location.hash!=="#fehlend")window.scrollTo(0,0);ROUTE_LAST=v}
