@@ -540,7 +540,7 @@ html{ -webkit-text-size-adjust:100%; text-size-adjust:100%; touch-action:manipul
     <div id="gegnerView" hidden><div id="gaRoot"></div></div>
   </div>
 </main>
-<footer class="wrap">Team-Board · Version 4.52 · letzte Aktualisierung 01.12.2026</footer>
+<footer class="wrap">Team-Board · Version 4.53 · letzte Aktualisierung 01.12.2026</footer>
 
 <script>
 window.MKFB=(function(){
@@ -3062,16 +3062,19 @@ function vbOverview(P){var co=isCoach(),h=vbToday(),E=vbSorted(P),C={};E.forEach
     '<div class="kpis" style="margin-top:12px">'+[["halle","Hallen- und Krafteinheiten"],["outdoor","Laufeinheiten"],["spiel","Vorbereitungsspiele"],["event","Events"]].map(function(k){
       return '<div class="kpi"><b style="color:'+VB_TYP[k[0]].c+'">'+(C[k[0]]||0)+'</b><span class="sub">'+k[1]+'</span></div>'}).join("")+
     (start?'<div class="kpi"><b>'+(tage!=null?tage:dd(start.date))+'</b><span class="sub">'+(tage!=null?'Tage bis zum 1. Spieltag':'1. Spieltag')+'</span></div>':'')+'</div>'+
-    '<div class="vb-cols"><div><section class="panel" style="margin-top:12px"><h2>Nächste Termine</h2>'+(next.length?vbList(P,next):'<p class="sub">Keine kommenden Termine – die Vorbereitung ist abgeschlossen.'+(co?' Für die nächste Saison: Planen → Neue Vorbereitung.':'')+'</p>')+'</section></div><div>';
+    '<div class="vb-cols"><div><section class="panel" style="margin-top:12px"><h2>Nächste Termine</h2>'+(next.length?vbList(P,next):'<p class="sub">Keine kommenden Termine – die Vorbereitung ist abgeschlossen.'+(co?' Für die nächste Saison: Planen → Neue Vorbereitung.':'')+'</p>')+'</section>';
   s+='';
   if((P.weekly||[]).length||(P.places||[]).length)s+='<section class="panel" style="margin-top:12px"><h2>Wöchentlich und Orte</h2><ul class="list">'+(P.weekly||[]).map(function(w){return '<li><span>'+esc(w)+'</span></li>'}).join("")+
     (P.places||[]).map(function(p){return '<li><span><b>'+esc(p.k)+'</b> = '+esc(p.name)+'</span></li>'}).join("")+'</ul></section>';
-  if(co){var I=vbIn(),H=vbHints(P),ch=I.checks&&I.checks.length?I.checks:null;
+  // linke Spalte: Termine, Wöchentlich/Orte, Ansprechpartner · rechte Spalte: Hinweise, Checkliste (am Desktop etwa gleich lang)
+  if(co){var I=vbIn();var K=(I.contacts||[]);if(K.length)s+='<section class="panel" style="margin-top:12px"><h2>Ansprechpartner</h2><ul class="list">'+K.map(function(k){return '<li><span>'+esc(k.name)+'</span><a class="vb-tel" href="tel:'+esc(String(k.phone||"").replace(/[^\d+]/g,""))+'">'+esc(k.phone||"")+'</a></li>'}).join("")+'</ul></section>'}
+  s+='</div><div>';
+  if(co){var H=vbHints(P),ch=I.checks&&I.checks.length?I.checks:null;
     s+='<section class="panel" style="margin-top:12px"><h2>Hinweise</h2>'+(H.length?'<ul class="list">'+H.map(function(x){return '<li><span>'+x+'</span></li>'}).join("")+'</ul>':'<p class="sub">Alles eingetragen – keine offenen Punkte.</p>')+'</section>'+
       '<section class="panel" style="margin-top:12px"><div class="vh"><h2>Checkliste</h2><button class="btn small" type="button" data-vba="check-add">+ Punkt</button></div>'+
       (ch?'<ul class="list vb-check">'+ch.map(function(c,i){return '<li><label><input type="checkbox" data-vbchk="'+i+'"'+(c.done?" checked":"")+'> <span'+(c.done?' class="sub" style="text-decoration:line-through"':'')+'>'+esc(c.txt)+'</span></label><button class="btn small" type="button" data-vbchkdel="'+i+'" aria-label="Löschen">×</button></li>'}).join("")+'</ul>'+
         '<p class="sub">'+ch.filter(function(c){return c.done}).length+' von '+ch.length+' erledigt</p>':'<p class="sub">Noch keine Checkliste.</p><button class="btn small primary" type="button" data-vba="check-std">Standard-Checkliste übernehmen</button>')+'</section>';
-    var K=(I.contacts||[]);if(K.length)s+='<section class="panel" style="margin-top:12px"><h2>Ansprechpartner</h2><ul class="list">'+K.map(function(k){return '<li><span>'+esc(k.name)+'</span><a class="vb-tel" href="tel:'+esc(String(k.phone||"").replace(/[^\d+]/g,""))+'">'+esc(k.phone||"")+'</a></li>'}).join("")+'</ul></section>'}
+  }
   return s+'</div></div>'}
 function vbList(P,L){var co=isCoach();return '<ul class="list vb-ev">'+L.map(function(e){var T=VB_TYP[e.type]||VB_TYP.event,d=vbD(e.date);
   return '<li><span class="vb-ev-m"><b>'+VB_WD[d.getDay()]+' '+dd(e.date)+'</b>'+(e.time?' '+esc(e.time)+(e.end?'–'+esc(e.end):''):'')+' <i class="vb-tag" style="background:'+T.bg+';color:'+T.c+'">'+T.l+'</i><br>'+
