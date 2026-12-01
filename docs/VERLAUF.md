@@ -645,6 +645,7 @@ alt/ + board.json          Nur für den einmaligen Umzug, danach löschen
 - 4.50: Export der Vorbereitung (PDF und Excel) wie in der App: Ferien als grauer Balken rechts, Phasen als Farbrand links, Legende.
 - 4.51: Phasenfarben Fitnessstudio/Halle getauscht und je Phase einstellbar; Hallenschließzeiten (erste 3 Ferienwochen per Klick)
   als Zickzack im Ferienbalken in App, PDF und Excel, Warnung bei Hallenterminen in der Schließzeit.
+- 4.52: Werkzeug-Kacheln am Desktop ohne Lücken (feste 4 Spalten, Saisonvorbereitung doppelt breit, Training unten rechts).
 - Trainertool 1.13: **Tafel** im Bereich Training (Wunsch Lucas/Tim). Halb- und Ganzfeld maßstabsgetreu nach IHF-Regeln (Torraum 6 m,
   Freiwurflinie 9 m gestrichelt, 7-m- und 4-m-Strich, Tor nur als zwei Querstriche), Ganzfeld quer oder hochkant. Elemente: Angriff,
   Abwehr, Torhüterin, Ball, Hütchen, Stange, Minitor, Kasten, Matte, Reifen, Dreieck/Kreis/Viereck, Laufweg, Passweg (gestrichelt),
