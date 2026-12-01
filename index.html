@@ -179,10 +179,10 @@ body.tb main{ padding-top:14px; }
 .vb-link{ cursor:pointer; text-decoration:underline; text-decoration-color:var(--line); text-underline-offset:3px; }
 .vb-months{ display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:12px; margin-top:12px; }
 .vb-month{ padding:12px; } .vb-month h2{ margin:0 0 6px; }
-.vb-day{ display:grid; grid-template-columns:52px 1fr 24px; gap:6px; align-items:start; border-bottom:1px solid var(--line); padding:3px 0; min-height:28px; cursor:default; }
+.vb-day{ display:grid; grid-template-columns:62px 1fr 30px; gap:6px; align-items:start; border-bottom:1px solid var(--line); padding:3px 0; min-height:28px; cursor:default; }
 .vb-day[data-vbday]{ cursor:pointer; } .vb-day.out{ opacity:.5; }
-.vb-dn{ font-size:13px; font-weight:600; padding:2px 4px; border-radius:4px; } .vb-day.we .vb-dn{ background:#E2EFDA; color:#1F3A0F; }
-.vb-day{ position:relative; } .vb-day .vb-kw{ padding-right:10px; }
+.vb-dn{ font-size:13px; font-weight:600; padding:2px 6px 2px 11px; border-radius:4px; } .vb-day.we .vb-dn{ background:#E2EFDA; color:#1F3A0F; }
+.vb-day{ position:relative; } .vb-day .vb-kw{ padding-right:14px; } .vb-de{ padding-right:10px; }
 .vb-day.fe::after{ content:""; position:absolute; right:0; top:-1px; bottom:-1px; width:7px; background:rgba(127,140,155,.38); }
 .vb-day.hz::after{ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='8'%3E%3Cpath d='M3.5 0 L6 2 L1 6 L3.5 8' stroke='%23525C69' stroke-width='1.4' fill='none'/%3E%3C/svg%3E"); background-repeat:repeat-y; background-size:7px 8px; }
 :root[data-theme="dark"] .vb-day.hz::after{ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='8'%3E%3Cpath d='M3.5 0 L6 2 L1 6 L3.5 8' stroke='%23C9D2DD' stroke-width='1.4' fill='none'/%3E%3C/svg%3E"); }
@@ -540,7 +540,7 @@ html{ -webkit-text-size-adjust:100%; text-size-adjust:100%; touch-action:manipul
     <div id="gegnerView" hidden><div id="gaRoot"></div></div>
   </div>
 </main>
-<footer class="wrap">Team-Board · Version 4.52 · letzte Aktualisierung 01.12.2026</footer>
+<footer class="wrap">Team-Board · Version 4.54 · letzte Aktualisierung 01.12.2026</footer>
 
 <script>
 window.MKFB=(function(){
@@ -3062,16 +3062,19 @@ function vbOverview(P){var co=isCoach(),h=vbToday(),E=vbSorted(P),C={};E.forEach
     '<div class="kpis" style="margin-top:12px">'+[["halle","Hallen- und Krafteinheiten"],["outdoor","Laufeinheiten"],["spiel","Vorbereitungsspiele"],["event","Events"]].map(function(k){
       return '<div class="kpi"><b style="color:'+VB_TYP[k[0]].c+'">'+(C[k[0]]||0)+'</b><span class="sub">'+k[1]+'</span></div>'}).join("")+
     (start?'<div class="kpi"><b>'+(tage!=null?tage:dd(start.date))+'</b><span class="sub">'+(tage!=null?'Tage bis zum 1. Spieltag':'1. Spieltag')+'</span></div>':'')+'</div>'+
-    '<div class="vb-cols"><div><section class="panel" style="margin-top:12px"><h2>Nächste Termine</h2>'+(next.length?vbList(P,next):'<p class="sub">Keine kommenden Termine – die Vorbereitung ist abgeschlossen.'+(co?' Für die nächste Saison: Planen → Neue Vorbereitung.':'')+'</p>')+'</section></div><div>';
+    '<div class="vb-cols"><div><section class="panel" style="margin-top:12px"><h2>Nächste Termine</h2>'+(next.length?vbList(P,next):'<p class="sub">Keine kommenden Termine – die Vorbereitung ist abgeschlossen.'+(co?' Für die nächste Saison: Planen → Neue Vorbereitung.':'')+'</p>')+'</section>';
   s+='';
   if((P.weekly||[]).length||(P.places||[]).length)s+='<section class="panel" style="margin-top:12px"><h2>Wöchentlich und Orte</h2><ul class="list">'+(P.weekly||[]).map(function(w){return '<li><span>'+esc(w)+'</span></li>'}).join("")+
     (P.places||[]).map(function(p){return '<li><span><b>'+esc(p.k)+'</b> = '+esc(p.name)+'</span></li>'}).join("")+'</ul></section>';
-  if(co){var I=vbIn(),H=vbHints(P),ch=I.checks&&I.checks.length?I.checks:null;
+  // linke Spalte: Termine, Wöchentlich/Orte, Ansprechpartner · rechte Spalte: Hinweise, Checkliste (am Desktop etwa gleich lang)
+  if(co){var I=vbIn();var K=(I.contacts||[]);if(K.length)s+='<section class="panel" style="margin-top:12px"><h2>Ansprechpartner</h2><ul class="list">'+K.map(function(k){return '<li><span>'+esc(k.name)+'</span><a class="vb-tel" href="tel:'+esc(String(k.phone||"").replace(/[^\d+]/g,""))+'">'+esc(k.phone||"")+'</a></li>'}).join("")+'</ul></section>'}
+  s+='</div><div>';
+  if(co){var H=vbHints(P),ch=I.checks&&I.checks.length?I.checks:null;
     s+='<section class="panel" style="margin-top:12px"><h2>Hinweise</h2>'+(H.length?'<ul class="list">'+H.map(function(x){return '<li><span>'+x+'</span></li>'}).join("")+'</ul>':'<p class="sub">Alles eingetragen – keine offenen Punkte.</p>')+'</section>'+
       '<section class="panel" style="margin-top:12px"><div class="vh"><h2>Checkliste</h2><button class="btn small" type="button" data-vba="check-add">+ Punkt</button></div>'+
       (ch?'<ul class="list vb-check">'+ch.map(function(c,i){return '<li><label><input type="checkbox" data-vbchk="'+i+'"'+(c.done?" checked":"")+'> <span'+(c.done?' class="sub" style="text-decoration:line-through"':'')+'>'+esc(c.txt)+'</span></label><button class="btn small" type="button" data-vbchkdel="'+i+'" aria-label="Löschen">×</button></li>'}).join("")+'</ul>'+
         '<p class="sub">'+ch.filter(function(c){return c.done}).length+' von '+ch.length+' erledigt</p>':'<p class="sub">Noch keine Checkliste.</p><button class="btn small primary" type="button" data-vba="check-std">Standard-Checkliste übernehmen</button>')+'</section>';
-    var K=(I.contacts||[]);if(K.length)s+='<section class="panel" style="margin-top:12px"><h2>Ansprechpartner</h2><ul class="list">'+K.map(function(k){return '<li><span>'+esc(k.name)+'</span><a class="vb-tel" href="tel:'+esc(String(k.phone||"").replace(/[^\d+]/g,""))+'">'+esc(k.phone||"")+'</a></li>'}).join("")+'</ul></section>'}
+  }
   return s+'</div></div>'}
 function vbList(P,L){var co=isCoach();return '<ul class="list vb-ev">'+L.map(function(e){var T=VB_TYP[e.type]||VB_TYP.event,d=vbD(e.date);
   return '<li><span class="vb-ev-m"><b>'+VB_WD[d.getDay()]+' '+dd(e.date)+'</b>'+(e.time?' '+esc(e.time)+(e.end?'–'+esc(e.end):''):'')+' <i class="vb-tag" style="background:'+T.bg+';color:'+T.c+'">'+T.l+'</i><br>'+
@@ -3410,7 +3413,7 @@ function vbPdfPages(P,blank){var D=vbCalData(P,blank),W=2339,H=1654,pages=[],fon
         x.strokeStyle="#C9CFD6";x.lineWidth=1;x.strokeRect(cx,y,cw,rh);x.beginPath();x.moveTo(cx+92,y);x.lineTo(cx+92,y+rh);x.moveTo(cx+cw-44,y);x.lineTo(cx+cw-44,y+rh);x.stroke();
         var zuP=vbZu(P,iso);if(vbFerien(P,iso)||zuP){x.fillStyle="#B4BBC4";x.fillRect(cx+cw-11,y,10,rh+1)}
         if(zuP){x.strokeStyle="#4B5563";x.lineWidth=2;x.beginPath();for(var zy=0,zk=0;zy<=rh;zy+=8,zk++)x[zy?"lineTo":"moveTo"](cx+cw-(zk%2?3:9),y+zy);x.stroke()}
-        x.fillStyle="#0E1B2C";x.font="600 19px "+font;x.fillText(d+". "+VB_WD[wd],cx+12,y+rh/2+7);
+        x.fillStyle="#0E1B2C";x.font="600 19px "+font;x.fillText(d+". "+VB_WD[wd],cx+18,y+rh/2+7);
         var tx=[hol].concat(L.map(function(e){return vbEvTxt(e,P)})).filter(Boolean).join(" · ");x.font="400 16px "+font;
         var ls=vbWrap(x,tx,cw-92-44-14);if(ls.length>2){ls=ls.slice(0,2);ls[1]=ls[1].replace(/.{0,2}$/,"…")}
         ls.forEach(function(l,j){x.fillText(l,cx+100,y+(ls.length===1?rh/2+6:rh/2-4+j*19))});
