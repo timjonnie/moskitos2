@@ -540,7 +540,7 @@ html{ -webkit-text-size-adjust:100%; text-size-adjust:100%; touch-action:manipul
     <div id="gegnerView" hidden><div id="gaRoot"></div></div>
   </div>
 </main>
-<footer class="wrap">Team-Board · Version 4.55 · letzte Aktualisierung 05.12.2026</footer>
+<footer class="wrap">Team-Board · Version 4.56 · letzte Aktualisierung 05.12.2026</footer>
 
 <script>
 window.MKFB=(function(){
@@ -2726,12 +2726,16 @@ function fbPanel(){var L=fbListe(),n=L.length,P=Math.ceil(n/FB_PAKET),pk=L.slice
       '<div class="fb-step"><b>2</b><div><label class="btn">PDFs hochladen<input type="file" accept="application/pdf,.pdf" multiple data-fbup hidden></label><div class="note">Im Ordner „Spielberichte“ (iCloud Drive → Kurzbefehle) oben auf „Auswählen“ → „Alle auswählen“ → „Öffnen“.</div></div></div>'
       :'<p class="sub"><b>Alles da.</b> Neue Berichte erscheinen hier nach den nächsten Spielen.</p>')+
     '<ul class="list fb-log" id="fbLog">'+FB_LOG.map(function(l){return '<li class="'+(l[0]?"":"neg")+'"><span>'+l[1]+'</span></li>'}).join("")+'</ul>'+
-    '<details style="margin-top:10px"><summary style="cursor:pointer;font-weight:600">Kurzbefehl „'+FB_KB+'“ einrichten (einmalig, 7 Aktionen)</summary>'+
+    '<details style="margin-top:10px"><summary style="cursor:pointer;font-weight:600">Kurzbefehl „'+FB_KB+'“ einrichten (einmalig, 10 Aktionen)</summary>'+
       '<p class="note" style="margin:8px 0 4px">Vorher in der App <b>Dateien</b>: iCloud Drive → Ordner <b>Kurzbefehle</b> → neuen Ordner <b>Spielberichte</b> anlegen.</p>'+
       '<p class="note" style="margin:0 0 4px">Dann App <b>Kurzbefehle</b> → <b>+</b> → oben auf den Namen tippen → <b>'+FB_KB+'</b> (genau so). Aktionen über das Suchfeld unten hinzufügen – in Klammern der englische Name, falls dein iPhone den deutschen nicht findet:</p>'+
       '<ol class="fb-how">'+
-      '<li><b>Zwischenablage abrufen</b> <span class="note">(Get Clipboard)</span></li>'+
-      '<li><b>URLs aus Eingabe abrufen</b> <span class="note">(Get URLs from Input)</span> – nimmt automatisch die Zwischenablage</li>'+
+      '<li><b>Ordnerinhalt abrufen</b> <span class="note">(Get Contents of Folder)</span> – auf „Ordner“ tippen → iCloud Drive → Kurzbefehle → <b>Spielberichte</b></li>'+
+      '<li><b>Wenn</b> <span class="note">(If)</span> – Eingabe „Ordnerinhalt“, Bedingung <b>hat einen Wert</b>. In den Wenn-Teil (vor „Sonst“) ziehen:'+
+        '<ul><li><b>Dateien löschen</b> <span class="note">(Delete Files)</span> – Eingabe „Ordnerinhalt“, auf den Pfeil tippen: „Vor dem Löschen bestätigen“ <b>aus</b></li></ul>'+
+        '„Sonst“ bleibt leer. So ist der Ordner vor jedem Paket leer und beim Hochladen landen keine alten Dateien mit.</li>'+
+      '<li><b>Zwischenablage abrufen</b> <span class="note">(Get Clipboard)</span> – <u>unter</u> „Ende Wenn“</li>'+
+      '<li><b>URLs aus Eingabe abrufen</b> <span class="note">(Get URLs from Input)</span> – als Eingabe muss <b>Zwischenablage</b> stehen (sonst darauf tippen und wählen)</li>'+
       '<li><b>Mit jedem wiederholen</b> <span class="note">(Repeat with Each)</span> – nimmt automatisch die URLs. Die nächsten Aktionen <u>in</u> den Wiederholen-Block ziehen:'+
         '<ul><li><b>Inhalte von URL abrufen</b> <span class="note">(Get Contents of URL)</span> – als URL steht schon „Wiederholungsobjekt“</li>'+
         '<li><b>Namen festlegen</b> <span class="note">(Set Name)</span> – ins Namensfeld tippen, über der Tastatur die Variable <b>Wiederholungsindex</b> wählen und direkt dahinter <b>.pdf</b> schreiben</li>'+
