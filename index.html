@@ -540,7 +540,7 @@ html{ -webkit-text-size-adjust:100%; text-size-adjust:100%; touch-action:manipul
     <div id="gegnerView" hidden><div id="gaRoot"></div></div>
   </div>
 </main>
-<footer class="wrap">Team-Board · Version 4.54 · letzte Aktualisierung 01.12.2026</footer>
+<footer class="wrap">Team-Board · Version 4.55 · letzte Aktualisierung 05.12.2026</footer>
 
 <script>
 window.MKFB=(function(){
@@ -2677,7 +2677,10 @@ async function scUpload(files){SCD.log=SCD.log||[];function log(ok,t){SCD.log.un
 var FB_PAKET=40,FB_KB="Moskitos Spielberichte",FB_URL="https://handball360.isquad.de/dhb_acta_completa_pdf.php?id_partido=";
 var FB_LIGEN=[{k:"RL",start:428893,max:160,klasse:"REGIONALLIGA SW FRAUEN"},{k:"VL",start:399685,max:130,klasse:"VERBANDSLIGA FRAUEN"}];
 var FB_LOG=[];
-function fbHeute(){return new Date().toISOString().slice(0,10)}
+function fbHeute(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}   // Ortszeit (nicht UTC)
+// Spiel vorbei? Frühere Tage immer; am Spieltag selbst ab 2 Stunden nach Anwurf (Uhrzeit aus dem Termin, sonst ab 20 Uhr)
+function fbVorbei(date,label){var h=fbHeute();if(!date)return true;if(date<h)return true;if(date>h)return false;
+  var m=String(label||"").match(/(\d{1,2}):(\d{2})/),now=new Date(),min=now.getHours()*60+now.getMinutes();return min>=(m?+m[1]*60+ +m[2]+120:20*60)}
 // Gedächtnis: in der Datenbank (sc_spieler/_fehlend, für alle Geräte, Trainerstab und Scouts) und zusätzlich auf dem Gerät
 function fbStand(){var s=null;try{s=JSON.parse(localStorage.getItem("mk2_fehlend")||"null")}catch(e){}s=s||{};s.fremd=s.fremd||{};s.offen=s.offen||{};s.nix=s.nix||{};
   var r=(SCD&&SCD.sp&&SCD.sp._fehlend)||null;
@@ -2706,8 +2709,8 @@ function fbKnown(){var K={};function add(g){if(g&&g.id)K[+g.id]=1}
 function fbListe(){if(scCan())scSubscribe();var K=fbKnown(),S=fbStand(),h=fbHeute(),L=[],scan=(PUB&&PUB.scan)||{},coach=isCoach();
   function frei(id,k){var sc=scan[k]||{};if(K[id]||S.fremd[id]||(sc.fremd||[]).indexOf(id)>=0)return false;var o=S.offen[id]||((sc.offen||{})[id]||{}).date;if(o&&o>h)return false;
     if(S.nix[id]&&fbVor(S.nix[id],7))return false;return true}
-  ((PUB&&PUB.league_fixtures)||[]).forEach(function(f){if(f.id&&f.date<h&&frei(+f.id,"OL"))L.push({id:+f.id,k:"OL"})});
-  if(coach)((PUB&&PUB.cup&&PUB.cup.games)||[]).forEach(function(e){if((!e.date||e.date<h)&&(e.status==="offen"||e.status==="ohne Ergebnis")&&frei(+e.id,"POKAL"))L.push({id:+e.id,k:"POKAL"})});
+  ((PUB&&PUB.league_fixtures)||[]).forEach(function(f){if(f.id&&fbVorbei(f.date,f.label||f.time)&&frei(+f.id,"OL"))L.push({id:+f.id,k:"OL"})});
+  if(coach)((PUB&&PUB.cup&&PUB.cup.games)||[]).forEach(function(e){if(fbVorbei(e.date,e.time||e.label)&&(e.status==="offen"||e.status==="ohne Ergebnis")&&frei(+e.id,"POKAL"))L.push({id:+e.id,k:"POKAL"})});
   FB_LIGEN.forEach(function(lg){var seen=false,bad=0;
     for(var id=lg.start;id<lg.start+lg.max;id++){
       var sc=scan[lg.k]||{},meins=K[id]||S.offen[id]||((sc.offen||{})[id]);   // sicher in dieser Liga
