@@ -540,7 +540,7 @@ html{ -webkit-text-size-adjust:100%; text-size-adjust:100%; touch-action:manipul
     <div id="gegnerView" hidden><div id="gaRoot"></div></div>
   </div>
 </main>
-<footer class="wrap">Team-Board · Version 4.57 · letzte Aktualisierung 05.12.2026</footer>
+<footer class="wrap">Team-Board · Version 4.58 · letzte Aktualisierung 05.12.2026</footer>
 
 <script>
 window.MKFB=(function(){
@@ -2710,6 +2710,7 @@ function fbKnown(){var K={};function add(g){if(g&&g.id)K[+g.id]=1}
 // Liste der fehlenden Berichte: [{id,k}] – Oberliga und Pokal genau aus den Terminen, RL/VL durch Abtasten der Nummern
 function fbListe(){if(scCan())scSubscribe();var K=fbKnown(),S=fbStand(),h=fbHeute(),L=[],scan=(PUB&&PUB.scan)||{},coach=isCoach();
   function frei(id,k){var sc=scan[k]||{};if(K[id]||S.fremd[id]||(sc.fremd||[]).indexOf(id)>=0)return false;var o=S.offen[id]||((sc.offen||{})[id]||{}).date;if(o&&o>h)return false;
+    if(o===h&&(k==="RL"||k==="VL")&&new Date().getHours()<22)return false;   // Regional-/Verbandsliga: Spiele des Tages erst ab 22 Uhr
     var nv=S.nix[id];if(nv){if(nv.length>10){if(Date.now()-Date.parse(nv)<3*36e5)return false}else if(fbVor(nv,7))return false}return true}
   ((PUB&&PUB.league_fixtures)||[]).forEach(function(f){if(f.id&&fbVorbei(f.date,f.label||f.time)&&frei(+f.id,"OL"))L.push({id:+f.id,k:"OL"})});
   if(coach)((PUB&&PUB.cup&&PUB.cup.games)||[]).forEach(function(e){if(fbVorbei(e.date,e.time||e.label)&&(e.status==="offen"||e.status==="ohne Ergebnis")&&frei(+e.id,"POKAL"))L.push({id:+e.id,k:"POKAL"})});
