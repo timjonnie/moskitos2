@@ -14,7 +14,7 @@ Die Vorgeschichte aus Claude Chat und Cowork steht in `docs/VERLAUF.md` – vor 
 
 | Pfad | Inhalt |
 |---|---|
-| `index.html` | Team-Board 4.54: Firebase-Login, Leiste Start · `#spiele` · `#liga` (Oberliga/Pokal) · `#gegner` · `#team` · `#mehr`, dazu `#scouting`, `#vorbereitung`, `#auswertung` (Trainer: gewählte Spielerin), Ersteinrichtung/Umzug. Alte Adressen `#berichte`, `#pokal` leiten um |
+| `index.html` | Team-Board 4.56: Firebase-Login, Leiste Start · `#spiele` · `#liga` (Oberliga/Pokal) · `#gegner` · `#team` · `#mehr`, dazu `#scouting`, `#vorbereitung`, `#auswertung` (Trainer: gewählte Spielerin), Ersteinrichtung/Umzug. Alte Adressen `#berichte`, `#pokal` leiten um |
 | `analyse/index.html` | Spielanalyse 2.26 (Firebase-Modus, Präfix `a_`); **ohne Gegneranalyse** – der Reiter „Gegner“ führt zu `../#gegner` |
 | `training/index.html` | Trainertool 1.13 (Firebase-Modus, Präfix `t_`). Aus dem Team-Board in zwei Bereichen geöffnet: `?bereich=orga` = **Spiel-Orga** (Kader, ZN/Sek, SR-Kosten), `?bereich=training` = **Training** (Übungen, Training, **Tafel**); ohne Parameter alle 5 Punkte (`BEREICHE`, `tabErlaubt`) |
 | `board.json`, `alt/` | Alte verschlüsselte Daten – **nur für den einmaligen Umzug**, danach löschen |
@@ -51,9 +51,9 @@ Die Vorgeschichte aus Claude Chat und Cowork steht in `docs/VERLAUF.md` – vor 
   (`brDetail(g)`), `brDetail(g,0)` = Rest, `brDetail(g,true)` = alles für den Export. **Ein Export-Menü** `xMenu(items,label,extra)`
   (top-level) für alle Bereiche – neue Exporte dort einhängen, keine eigenen Knopfreihen.
 - **Fehlende Spielberichte** (`fbPanel`/`fbListe`/`fbUpload`, seit 4.40, in Spiele für den Trainerstab und Scouting → Berichte hochladen):
-  Liste aus `league_fixtures`/`cup` (vergangen, noch kein Bericht) und Abtasten der RL/VL-Nummern (`FB_LIGEN`, Ende nach 15 fremden
-  Nummern); Paket (40 Links) per Zwischenablage an den iOS-Kurzbefehl „Moskitos Spielberichte“ (`shortcuts://run-shortcut`; 7 Aktionen:
-  Zwischenablage → URLs aus Eingabe → Mit jedem wiederholen [Inhalte von URL, Namen = Wiederholungsindex.pdf, Datei sichern, Warten 2 s]).
+  Liste aus `league_fixtures`/`cup` (vergangen = frühere Tage oder am Spieltag ab 2 h nach Anwurf, `fbVorbei`, Ortszeit `fbHeute`; noch kein Bericht) und Abtasten der RL/VL-Nummern (`FB_LIGEN`, Ende nach 15 fremden
+  Nummern); Paket (40 Links) per Zwischenablage an den iOS-Kurzbefehl „Moskitos Spielberichte“ (`shortcuts://run-shortcut`; 10 Aktionen:
+  Ordnerinhalt abrufen → Wenn hat Wert: Dateien löschen → Zwischenablage → URLs aus Eingabe → Mit jedem wiederholen [Inhalte von URL, Namen = Wiederholungsindex.pdf, Datei sichern, Warten 2 s]).
   `1.pdf`… werden über das gemerkte Paket (`mk2_fehlend.paket`, mit Zeitstempel) der Spielnummer zugeordnet. Upload sortiert:
   OL/Pokal → `MKOpp.store` (a_gegner), RL/VL → `sc_berichte`. Gemerkt in Firestore `sc_spieler/_fehlend` (für alle Geräte; die
   Scouting-Logik liest `SCD.sp` nur per Schlüssel) und zusätzlich `localStorage mk2_fehlend` (fremd/offen/nix/paket).
