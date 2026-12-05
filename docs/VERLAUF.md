@@ -650,6 +650,7 @@ alt/ + board.json          Nur für den einmaligen Umzug, danach löschen
 - 4.54: Kalender: Datum und Wochentag weiter eingerückt (Abstand zu Phasenstrich und Ferienbalken), auch im PDF.
 - 4.55: „Fehlende Spielberichte“ zeigt Spiele schon am Spieltag (ab 2 Stunden nach Anwurf), Datum in Ortszeit statt UTC.
 - 4.56: Anleitung zum Kurzbefehl ergänzt: Ordner „Spielberichte“ vor jedem Paket leeren (Ordnerinhalt abrufen → Wenn → Dateien löschen).
+- 4.57: Spielberichte ohne Spielverlauf (noch nicht fertig) frischer Spiele werden nach 3 Stunden wieder angeboten statt erst nach 7 Tagen; Knopf „Jetzt erneut prüfen“.
 - Trainertool 1.13: **Tafel** im Bereich Training (Wunsch Lucas/Tim). Halb- und Ganzfeld maßstabsgetreu nach IHF-Regeln (Torraum 6 m,
   Freiwurflinie 9 m gestrichelt, 7-m- und 4-m-Strich, Tor nur als zwei Querstriche), Ganzfeld quer oder hochkant. Elemente: Angriff,
   Abwehr, Torhüterin, Ball, Hütchen, Stange, Minitor, Kasten, Matte, Reifen, Dreieck/Kreis/Viereck, Laufweg, Passweg (gestrichelt),

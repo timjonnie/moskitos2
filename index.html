@@ -540,7 +540,7 @@ html{ -webkit-text-size-adjust:100%; text-size-adjust:100%; touch-action:manipul
     <div id="gegnerView" hidden><div id="gaRoot"></div></div>
   </div>
 </main>
-<footer class="wrap">Team-Board · Version 4.56 · letzte Aktualisierung 05.12.2026</footer>
+<footer class="wrap">Team-Board · Version 4.57 · letzte Aktualisierung 05.12.2026</footer>
 
 <script>
 window.MKFB=(function(){
@@ -2693,6 +2693,8 @@ function fbSave(s){var h=fbHeute();Object.keys(s.nix).forEach(function(k){if(!fb
   try{localStorage.setItem("mk2_fehlend",JSON.stringify(s))}catch(e){}
   if(SCD&&SCD.sp)SCD.sp._fehlend=s;
   if(CTX&&scCan())CTX.fs.collection("sc_spieler").doc("_fehlend").set({fremd:s.fremd,offen:s.offen,nix:s.nix,paket:s.paket||null,at:new Date().toISOString(),by:SES.u}).catch(function(){})}
+document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-fbretry]");if(!b)return;var S=fbStand();fbZurueck().forEach(function(k){delete S.nix[k]});
+  if(SCD&&SCD.sp&&SCD.sp._fehlend)SCD.sp._fehlend.nix={};fbSave(S);fbRefresh();fbHint()});
 // Hinweis auf der Startseite (Trainerstab): fehlende Berichte
 function fbHint(){var el=$("fbHint");if(!el)return;if(!SES||!(isCoach()||scIsScout())||!PUB){el.hidden=true;return}
   var L=fbListe(),c={};L.forEach(function(x){c[x.k]=(c[x.k]||0)+1});var nm={OL:"Oberliga",POKAL:"Pokal",RL:"Regionalliga",VL:"Verbandsliga"};
@@ -2708,7 +2710,7 @@ function fbKnown(){var K={};function add(g){if(g&&g.id)K[+g.id]=1}
 // Liste der fehlenden Berichte: [{id,k}] – Oberliga und Pokal genau aus den Terminen, RL/VL durch Abtasten der Nummern
 function fbListe(){if(scCan())scSubscribe();var K=fbKnown(),S=fbStand(),h=fbHeute(),L=[],scan=(PUB&&PUB.scan)||{},coach=isCoach();
   function frei(id,k){var sc=scan[k]||{};if(K[id]||S.fremd[id]||(sc.fremd||[]).indexOf(id)>=0)return false;var o=S.offen[id]||((sc.offen||{})[id]||{}).date;if(o&&o>h)return false;
-    if(S.nix[id]&&fbVor(S.nix[id],7))return false;return true}
+    var nv=S.nix[id];if(nv){if(nv.length>10){if(Date.now()-Date.parse(nv)<3*36e5)return false}else if(fbVor(nv,7))return false}return true}
   ((PUB&&PUB.league_fixtures)||[]).forEach(function(f){if(f.id&&fbVorbei(f.date,f.label||f.time)&&frei(+f.id,"OL"))L.push({id:+f.id,k:"OL"})});
   if(coach)((PUB&&PUB.cup&&PUB.cup.games)||[]).forEach(function(e){if(fbVorbei(e.date,e.time||e.label)&&(e.status==="offen"||e.status==="ohne Ergebnis")&&frei(+e.id,"POKAL"))L.push({id:+e.id,k:"POKAL"})});
   FB_LIGEN.forEach(function(lg){var seen=false,bad=0;
@@ -2717,6 +2719,7 @@ function fbListe(){if(scCan())scSubscribe();var K=fbKnown(),S=fbStand(),h=fbHeut
       if(meins){seen=true;bad=0}else if(S.fremd[id]||S.nix[id]||(sc.fremd||[]).indexOf(id)>=0){bad++;if(seen&&bad>=15)break}   // Ende der Liga erkannt
       if(frei(id,lg.k))L.push({id:id,k:lg.k})}});
   var seen2={};return L.filter(function(x){if(seen2[x.id])return false;seen2[x.id]=1;return true})}
+function fbZurueck(){var S=fbStand(),h=fbHeute(),g=vbAdd(h,-1);return Object.keys(S.nix).filter(function(k){var v=String(S.nix[k]);return v.slice(0,10)>=g})}
 function fbPanel(){var L=fbListe(),n=L.length,P=Math.ceil(n/FB_PAKET),pk=L.slice(0,FB_PAKET),cnt={};L.forEach(function(x){cnt[x.k]=(cnt[x.k]||0)+1});
   var nm={OL:"Oberliga",POKAL:"Pokal",RL:"Regionalliga",VL:"Verbandsliga"};
   return '<details class="panel fb" id="fbBox"'+(FB_LOG.length?' open':'')+'><summary><h2>Fehlende Spielberichte</h2><span class="fb-n">'+(n?n:"✓")+'</span></summary>'+
@@ -2725,6 +2728,7 @@ function fbPanel(){var L=fbListe(),n=L.length,P=Math.ceil(n/FB_PAKET),pk=L.slice
       '<div class="fb-step"><b>1</b><div><button class="btn primary" type="button" data-fbgo>Paket 1 von '+P+' aufs iPhone laden ('+pk.length+')</button><div class="note">Kopiert die Liste und startet den Kurzbefehl „'+FB_KB+'“. Dauert etwa '+Math.max(1,Math.round(pk.length*3/60))+' Minuten.</div></div></div>'+
       '<div class="fb-step"><b>2</b><div><label class="btn">PDFs hochladen<input type="file" accept="application/pdf,.pdf" multiple data-fbup hidden></label><div class="note">Im Ordner „Spielberichte“ (iCloud Drive → Kurzbefehle) oben auf „Auswählen“ → „Alle auswählen“ → „Öffnen“.</div></div></div>'
       :'<p class="sub"><b>Alles da.</b> Neue Berichte erscheinen hier nach den nächsten Spielen.</p>')+
+    (function(){var z=fbZurueck();return z.length?'<p class="note" style="margin:6px 0">'+z.length+' Nummer'+(z.length===1?'':'n')+' seit gestern ohne Spielverlauf zurückgestellt (Bericht war noch nicht fertig). <button class="btn small" type="button" data-fbretry>Jetzt erneut prüfen</button></p>':''})()+
     '<ul class="list fb-log" id="fbLog">'+FB_LOG.map(function(l){return '<li class="'+(l[0]?"":"neg")+'"><span>'+l[1]+'</span></li>'}).join("")+'</ul>'+
     '<details style="margin-top:10px"><summary style="cursor:pointer;font-weight:600">Kurzbefehl „'+FB_KB+'“ einrichten (einmalig, 10 Aktionen)</summary>'+
       '<p class="note" style="margin:8px 0 4px">Vorher in der App <b>Dateien</b>: iCloud Drive → Ordner <b>Kurzbefehle</b> → neuen Ordner <b>Spielberichte</b> anlegen.</p>'+
@@ -2774,7 +2778,8 @@ async function fbUpload(files){var S=fbStand(),h=fbHeute(),og=[],coach=isCoach()
       if(!k||txt.indexOf("2026/2027")<0){if(pid)S.fremd[pid]=1;delete S.nix[pid];continue}   // andere Liga/Saison: still merken
       var r=gaParse(items,null,pid?FB_URL+pid:"");
       if(r.error||!r.game.events.length){var m=txt.match(/DATUM\s+(\d{2})\.(\d{2})\.(\d{4})/),d=m?m[3]+"-"+m[2]+"-"+m[1]:h;
-        if(pid){if(d>h)S.offen[pid]=d;else S.nix[pid]=h}fbLog(false,esc(f.name)+": "+(d>h?"noch nicht gespielt ("+dd(d)+d.slice(0,4)+")":"noch kein Spielverlauf im Bericht"));continue}
+        var frisch=d>=vbAdd(h,-3);   // Spiel ist gerade erst gewesen: Bericht wird oft erst später vervollständigt
+        if(pid){if(d>h)S.offen[pid]=d;else S.nix[pid]=frisch?new Date().toISOString():h}fbLog(false,esc(f.name)+": "+(d>h?"noch nicht gespielt ("+dd(d)+d.slice(0,4)+")":"noch kein Spielverlauf im Bericht"+(frisch?" – wird in 3 Stunden wieder angeboten":"")));continue}
       var g=r.game;if(pid){g.id=pid;g.pdf=FB_URL+pid}delete S.nix[pid];delete S.offen[pid];
       if(k==="RL"||k==="VL"||k==="3L"||!coach){if(k==="POKAL")continue;g.liga=k;await CTX.fs.collection("sc_berichte").doc(scDocId(g.nr||g.id)).set(MKFB.enc(g));SCD.ber=(SCD.ber||[]).filter(function(x){return String(x.nr||x.id)!==String(g.nr||g.id)}).concat([g])}
       else og.push(g);
