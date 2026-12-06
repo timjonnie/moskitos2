@@ -652,6 +652,7 @@ alt/ + board.json          Nur für den einmaligen Umzug, danach löschen
 - 4.56: Anleitung zum Kurzbefehl ergänzt: Ordner „Spielberichte“ vor jedem Paket leeren (Ordnerinhalt abrufen → Wenn → Dateien löschen).
 - 4.57: Spielberichte ohne Spielverlauf (noch nicht fertig) frischer Spiele werden nach 3 Stunden wieder angeboten statt erst nach 7 Tagen; Knopf „Jetzt erneut prüfen“.
 - 4.58: Regional-/Verbandsliga-Spiele des Tages erscheinen in „Fehlende Spielberichte“ erst ab 22 Uhr (Wunsch Tim).
+- 4.59: Banner „Spielberichte fehlen“ zählt nur noch wirklich fehlende Berichte. Nummern ohne Bericht (künftige Spiele, leere Nummern, Pokalrunden ohne Termin) laufen als wöchentliche Nachprüfung hinten im Paket; leere Nummern werden 150 statt 14 Tage gemerkt.
 - Trainertool 1.13: **Tafel** im Bereich Training (Wunsch Lucas/Tim). Halb- und Ganzfeld maßstabsgetreu nach IHF-Regeln (Torraum 6 m,
   Freiwurflinie 9 m gestrichelt, 7-m- und 4-m-Strich, Tor nur als zwei Querstriche), Ganzfeld quer oder hochkant. Elemente: Angriff,
   Abwehr, Torhüterin, Ball, Hütchen, Stange, Minitor, Kasten, Matte, Reifen, Dreieck/Kreis/Viereck, Laufweg, Passweg (gestrichelt),

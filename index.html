@@ -540,7 +540,7 @@ html{ -webkit-text-size-adjust:100%; text-size-adjust:100%; touch-action:manipul
     <div id="gegnerView" hidden><div id="gaRoot"></div></div>
   </div>
 </main>
-<footer class="wrap">Team-Board · Version 4.58 · letzte Aktualisierung 05.12.2026</footer>
+<footer class="wrap">Team-Board · Version 4.59 · letzte Aktualisierung 06.12.2026</footer>
 
 <script>
 window.MKFB=(function(){
@@ -2689,7 +2689,7 @@ function fbStand(){var s=null;try{s=JSON.parse(localStorage.getItem("mk2_fehlend
     Object.keys(r.nix||{}).forEach(function(k){if(!s.nix[k]||r.nix[k]>s.nix[k])s.nix[k]=r.nix[k]});
     if(r.paket&&(!s.paket||r.paket.t>s.paket.t))s.paket=r.paket}
   return s}
-function fbSave(s){var h=fbHeute();Object.keys(s.nix).forEach(function(k){if(!fbVor(s.nix[k],14))delete s.nix[k]});Object.keys(s.offen).forEach(function(k){if(s.offen[k]<h&&!fbVor(s.offen[k],30))delete s.offen[k]});
+function fbSave(s){var h=fbHeute();Object.keys(s.nix).forEach(function(k){if(!fbVor(s.nix[k],150))delete s.nix[k]});Object.keys(s.offen).forEach(function(k){if(s.offen[k]<h&&!fbVor(s.offen[k],30))delete s.offen[k]});
   try{localStorage.setItem("mk2_fehlend",JSON.stringify(s))}catch(e){}
   if(SCD&&SCD.sp)SCD.sp._fehlend=s;
   if(CTX&&scCan())CTX.fs.collection("sc_spieler").doc("_fehlend").set({fremd:s.fremd,offen:s.offen,nix:s.nix,paket:s.paket||null,at:new Date().toISOString(),by:SES.u}).catch(function(){})}
@@ -2697,7 +2697,7 @@ document.addEventListener("click",function(e){var b=e.target.closest&&e.target.c
   if(SCD&&SCD.sp&&SCD.sp._fehlend)SCD.sp._fehlend.nix={};fbSave(S);fbRefresh();fbHint()});
 // Hinweis auf der Startseite (Trainerstab): fehlende Berichte
 function fbHint(){var el=$("fbHint");if(!el)return;if(!SES||!(isCoach()||scIsScout())||!PUB){el.hidden=true;return}
-  var L=fbListe(),c={};L.forEach(function(x){c[x.k]=(c[x.k]||0)+1});var nm={OL:"Oberliga",POKAL:"Pokal",RL:"Regionalliga",VL:"Verbandsliga"};
+  var L=fbListe().filter(function(x){return !x.re}),c={};L.forEach(function(x){c[x.k]=(c[x.k]||0)+1});var nm={OL:"Oberliga",POKAL:"Pokal",RL:"Regionalliga",VL:"Verbandsliga"};
   if(!L.length){el.hidden=true;return}
   el.innerHTML='<span><b>'+L.length+' Spielbericht'+(L.length===1?'':'e')+' fehl'+(L.length===1?'t':'en')+'</b> · '+Object.keys(c).map(function(k){return nm[k]+" "+c[k]}).join(" · ")+'</span><a class="btn small primary" href="'+(isCoach()?'#fehlend':'#scouting')+'" data-fbhint>Jetzt holen</a>';el.hidden=false}
 document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("[data-fbhint]");if(!a||isCoach())return;SCV.tab="up";SCV.profile=null;if(location.hash==="#scouting"){e.preventDefault();renderScouting()}});
@@ -2711,24 +2711,25 @@ function fbKnown(){var K={};function add(g){if(g&&g.id)K[+g.id]=1}
 function fbListe(){if(scCan())scSubscribe();var K=fbKnown(),S=fbStand(),h=fbHeute(),L=[],scan=(PUB&&PUB.scan)||{},coach=isCoach();
   function frei(id,k){var sc=scan[k]||{};if(K[id]||S.fremd[id]||(sc.fremd||[]).indexOf(id)>=0)return false;var o=S.offen[id]||((sc.offen||{})[id]||{}).date;if(o&&o>h)return false;
     if(o===h&&(k==="RL"||k==="VL")&&new Date().getHours()<22)return false;   // Regional-/Verbandsliga: Spiele des Tages erst ab 22 Uhr
-    var nv=S.nix[id];if(nv){if(nv.length>10){if(Date.now()-Date.parse(nv)<3*36e5)return false}else if(fbVor(nv,7))return false}return true}
-  ((PUB&&PUB.league_fixtures)||[]).forEach(function(f){if(f.id&&fbVorbei(f.date,f.label||f.time)&&frei(+f.id,"OL"))L.push({id:+f.id,k:"OL"})});
-  if(coach)((PUB&&PUB.cup&&PUB.cup.games)||[]).forEach(function(e){if(fbVorbei(e.date,e.time||e.label)&&(e.status==="offen"||e.status==="ohne Ergebnis")&&frei(+e.id,"POKAL"))L.push({id:+e.id,k:"POKAL"})});
+    var nv=S.nix[id];if(nv){if(nv.length>10){if(Date.now()-Date.parse(nv)<3*36e5)return false}else{if(fbVor(nv,7))return false;return 2}}return 1}
+  ((PUB&&PUB.league_fixtures)||[]).forEach(function(f){var r;if(f.id&&fbVorbei(f.date,f.label||f.time)&&(r=frei(+f.id,"OL")))L.push({id:+f.id,k:"OL",re:r===2})});
+  if(coach)((PUB&&PUB.cup&&PUB.cup.games)||[]).forEach(function(e){if(fbVorbei(e.date,e.time||e.label)&&(e.status==="offen"||e.status==="ohne Ergebnis")){var r=frei(+e.id,"POKAL");if(r)L.push({id:+e.id,k:"POKAL",re:r===2||!e.date})}});   // Runde ohne Termin: nur nachprüfen
   FB_LIGEN.forEach(function(lg){var seen=false,bad=0;
     for(var id=lg.start;id<lg.start+lg.max;id++){
       var sc=scan[lg.k]||{},meins=K[id]||S.offen[id]||((sc.offen||{})[id]);   // sicher in dieser Liga
       if(meins){seen=true;bad=0}else if(S.fremd[id]||S.nix[id]||(sc.fremd||[]).indexOf(id)>=0){bad++;if(seen&&bad>=15)break}   // Ende der Liga erkannt
-      if(frei(id,lg.k))L.push({id:id,k:lg.k})}});
-  var seen2={};return L.filter(function(x){if(seen2[x.id])return false;seen2[x.id]=1;return true})}
+      var r=frei(id,lg.k);if(r)L.push({id:id,k:lg.k,re:r===2})}});
+  var seen2={};L=L.filter(function(x){if(seen2[x.id])return false;seen2[x.id]=1;return true});
+  return L.filter(function(x){return !x.re}).concat(L.filter(function(x){return x.re}))}   // erst was wirklich fehlt, dann Nachprüfung
 function fbZurueck(){var S=fbStand(),h=fbHeute(),g=vbAdd(h,-1);return Object.keys(S.nix).filter(function(k){var v=String(S.nix[k]);return v.slice(0,10)>=g})}
-function fbPanel(){var L=fbListe(),n=L.length,P=Math.ceil(n/FB_PAKET),pk=L.slice(0,FB_PAKET),cnt={};L.forEach(function(x){cnt[x.k]=(cnt[x.k]||0)+1});
+function fbPanel(){var L=fbListe(),n=L.filter(function(x){return !x.re}).length,m=L.length-n,P=Math.ceil(L.length/FB_PAKET),pk=L.slice(0,FB_PAKET),cnt={};L.forEach(function(x){if(!x.re)cnt[x.k]=(cnt[x.k]||0)+1});
   var nm={OL:"Oberliga",POKAL:"Pokal",RL:"Regionalliga",VL:"Verbandsliga"};
   return '<details class="panel fb" id="fbBox"'+(FB_LOG.length?' open':'')+'><summary><h2>Fehlende Spielberichte</h2><span class="fb-n">'+(n?n:"✓")+'</span></summary>'+
     '<p class="sub" style="margin:0 0 8px">handball360 sperrt den automatischen Abruf. Darum lädt dein iPhone die fehlenden Berichte in Paketen herunter (über deinen Anschluss, wie von Hand), und du lädst sie hier hoch. Das Team-Board sortiert sie selbst ein: Oberliga und Pokal in Spiele/Liga/Gegner, Regional- und Verbandsliga ins Scouting.</p>'+
-    (n?'<p class="sub" style="margin:0 0 8px"><b>'+n+' offen</b>: '+Object.keys(cnt).map(function(k){return nm[k]+" "+cnt[k]}).join(" · ")+(cnt.RL||cnt.VL?' <span class="note">(Regional-/Verbandsliga: beim ersten Mal sind auch Nummern anderer Ligen und künftige Spiele dabei – die merkt sich das Board und fragt sie nicht wieder an)</span>':'')+'</p>'+
-      '<div class="fb-step"><b>1</b><div><button class="btn primary" type="button" data-fbgo>Paket 1 von '+P+' aufs iPhone laden ('+pk.length+')</button><div class="note">Kopiert die Liste und startet den Kurzbefehl „'+FB_KB+'“. Dauert etwa '+Math.max(1,Math.round(pk.length*3/60))+' Minuten.</div></div></div>'+
-      '<div class="fb-step"><b>2</b><div><label class="btn">PDFs hochladen<input type="file" accept="application/pdf,.pdf" multiple data-fbup hidden></label><div class="note">Im Ordner „Spielberichte“ (iCloud Drive → Kurzbefehle) oben auf „Auswählen“ → „Alle auswählen“ → „Öffnen“.</div></div></div>'
-      :'<p class="sub"><b>Alles da.</b> Neue Berichte erscheinen hier nach den nächsten Spielen.</p>')+
+    (n?'<p class="sub" style="margin:0 0 8px"><b>'+n+' offen</b>: '+Object.keys(cnt).map(function(k){return nm[k]+" "+cnt[k]}).join(" · ")+(cnt.RL||cnt.VL?' <span class="note">(Regional-/Verbandsliga: beim ersten Mal sind auch Nummern anderer Ligen und künftige Spiele dabei – die merkt sich das Board und fragt sie nicht wieder an)</span>':'')+(m?' <span class="note">· dazu '+m+' zur Nachprüfung</span>':'')+'</p>':
+      '<p class="sub"><b>Alles da.</b> Neue Berichte erscheinen hier nach den nächsten Spielen.'+(m?' <span class="note">'+m+' Nummer'+(m===1?'':'n')+' ohne Bericht (künftige Spiele, leere Nummern, Pokalrunden ohne Termin) prüft das Board einmal pro Woche nach – das zählt nicht als „fehlt“.</span>':'')+'</p>')+
+    ((n||m)?'<div class="fb-step"><b>1</b><div><button class="btn'+(n?' primary':'')+'" type="button" data-fbgo>'+(n?'':'Nachprüfen: ')+'Paket 1 von '+P+' aufs iPhone laden ('+pk.length+')</button><div class="note">Kopiert die Liste und startet den Kurzbefehl „'+FB_KB+'“. Dauert etwa '+Math.max(1,Math.round(pk.length*3/60))+' Minuten.</div></div></div>'+
+      '<div class="fb-step"><b>2</b><div><label class="btn">PDFs hochladen<input type="file" accept="application/pdf,.pdf" multiple data-fbup hidden></label><div class="note">Im Ordner „Spielberichte“ (iCloud Drive → Kurzbefehle) oben auf „Auswählen“ → „Alle auswählen“ → „Öffnen“.</div></div></div>':'')+
     (function(){var z=fbZurueck();return z.length?'<p class="note" style="margin:6px 0">'+z.length+' Nummer'+(z.length===1?'':'n')+' seit gestern ohne Spielverlauf zurückgestellt (Bericht war noch nicht fertig). <button class="btn small" type="button" data-fbretry>Jetzt erneut prüfen</button></p>':''})()+
     '<ul class="list fb-log" id="fbLog">'+FB_LOG.map(function(l){return '<li class="'+(l[0]?"":"neg")+'"><span>'+l[1]+'</span></li>'}).join("")+'</ul>'+
     '<details style="margin-top:10px"><summary style="cursor:pointer;font-weight:600">Kurzbefehl „'+FB_KB+'“ einrichten (einmalig, 10 Aktionen)</summary>'+
