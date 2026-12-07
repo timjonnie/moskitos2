@@ -540,7 +540,7 @@ html{ -webkit-text-size-adjust:100%; text-size-adjust:100%; touch-action:manipul
     <div id="gegnerView" hidden><div id="gaRoot"></div></div>
   </div>
 </main>
-<footer class="wrap">Team-Board · Version 4.59 · letzte Aktualisierung 06.12.2026</footer>
+<footer class="wrap">Team-Board · Version 4.60 · letzte Aktualisierung 07.12.2026</footer>
 
 <script>
 window.MKFB=(function(){
@@ -2367,17 +2367,20 @@ $("newClose").onclick=function(){$("newBanner").hidden=true};
 
 /* ---------- Profile und Teamdaten berechnen ---------- */
 function buildData(A,T,map,players){
-  var aliases=A.aliases||{},canon=function(n){n=(n||"").trim();return aliases[n]||n};
+  var aliases=A.aliases||{},canon=function(n,pos){n=(n||"").trim();return (pos&&aliases[pos+":"+n])||aliases[n]||n};
+  // gleicher Name im Feld und im Tor (z. B. zwei „Anna-Lena“): Torhüterin getrennt als „Name (TW)“ – wie in der Spielanalyse
+  var fN={};(A.games||[]).forEach(function(g){(g.players||[]).forEach(function(p){fN[canon(p.name,"feld")]=1})});
+  function gName(n){var c=canon(n,"tor");return fN[c]?c+" (TW)":c}
   var heute=new Date().toISOString().slice(0,10),prof={},stats={games:0,goals:0,shots:0,pg:0,pa:0,tech:0,saves:0,gkShots:0},results=[];
   function P(pid){var p=players[pid]||{};return prof[pid]||(prof[pid]={pid:pid,name:p.name||"",nr:p.nr||"",pos:p.pos||"",games:[],gk:[],apps:{liga:0,test:0},next:[]})}
   Object.keys(players).forEach(P);
   (A.games||[]).slice().sort(function(a,b){return (a.date||"").localeCompare(b.date||"")}).forEach(function(g){
     stats.games++;results.push({date:g.date,opp:g.opponent,home:g.home,us:g.score&&g.score.us,them:g.score&&g.score.them});
     (g.players||[]).forEach(function(p){var gl=+p.goals||0,ms=+p.miss||0;stats.goals+=gl;stats.shots+=gl+ms;stats.pg+=+p.goals7||0;stats.pa+=(+p.goals7||0)+(+p.miss7||0);stats.tech+=(+p.tech||0)+(+p.pass||0);
-      var pid=map[canon(p.name)];if(!pid)return;var f={};
+      var pid=map[canon(p.name,"feld")];if(!pid)return;var f={};
       ["goals","goals7","miss","miss7","assists","steals","won7","won2min","tech","pass","lost1v1","caused7","pen","plus","minus","total","eff","actions"].forEach(function(k){if(p[k]!=null&&p[k]!=="")f[k]=k==="eff"?+(+p[k]).toFixed(3):+p[k]});
       P(pid).games.push({date:g.date,opp:g.opponent,us:g.score&&g.score.us,them:g.score&&g.score.them,f:f})});
-    (g.goalies||[]).forEach(function(p){var sv=+p.saves||0,cc=+p.conceded||0;stats.saves+=sv;stats.gkShots+=sv+cc;var pid=map[canon(p.name)];if(!pid)return;var gg={};
+    (g.goalies||[]).forEach(function(p){var sv=+p.saves||0,cc=+p.conceded||0;stats.saves+=sv;stats.gkShots+=sv+cc;var pid=map[gName(p.name)];if(!pid)return;var gg={};
       ["saves","conceded","sDist","sWing","sCenter","s7","cDist","cWing","cCenter","c7","assists","passErr","na","plus","minus","total","eff","actions"].forEach(function(k){if(p[k]!=null&&p[k]!=="")gg[k]=k==="eff"?+(+p[k]).toFixed(3):+p[k]});
       P(pid).gk.push({date:g.date,opp:g.opponent,us:g.score&&g.score.us,them:g.score&&g.score.them,g:gg})})});
   var tg=Object.keys(T.games||{}).map(function(id){return Object.assign({id:id},T.games[id])}).sort(function(a,b){return (a.date+(a.time||"")).localeCompare(b.date+(b.time||""))});
@@ -2392,15 +2395,21 @@ function buildData(A,T,map,players){
 /* ---------- Verwaltung ---------- */
 var AD=null;
 function nameKey(n){return String(n||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z ]/g," ").replace(/\s+/g," ").trim()}
-function suggest(name,players){var k=nameKey(name),ids=Object.keys(players),parts=k.split(" "),last=parts[parts.length-1],first=parts[0]||"";
+function suggest(name,players){var tw=/ \(TW\)$/.test(name);name=name.replace(/ \(TW\)$/,"");
+  var ids0=Object.keys(players);if(tw){var t=ids0.filter(function(id){return /TW|Tor/i.test(players[id].pos||"")});if(t.length)players=t.reduce(function(o,id){o[id]=players[id];return o},{})}
+  var k=nameKey(name),ids=Object.keys(players),parts=k.split(" "),last=parts[parts.length-1],first=parts[0]||"";
   var ex=ids.filter(function(id){return nameKey(players[id].name)===k});if(ex.length===1)return ex[0];
+  var fn=ids.filter(function(id){return nameKey(players[id].name).indexOf(k+" ")===0});if(fn.length===1)return fn[0];   // nur Vorname erfasst
+  if(fn.length>1&&!tw){var nf=fn.filter(function(id){return !/TW|Tor/i.test(players[id].pos||"")});if(nf.length===1)return nf[0]}
   var ln=ids.filter(function(id){var p=nameKey(players[id].name).split(" ");return p[p.length-1]===last});if(ln.length===1)return ln[0];
   var li=ln.filter(function(id){return nameKey(players[id].name)[0]===first[0]});if(li.length===1)return li[0];return ""}
 async function openAdmin(){
   var body=$("adminBody");body.innerHTML='<p class="sub">Wird geladen …</p>';
   try{var D=COACH||await loadCoachData();COACH=D;
     var pend=decDoc(await CTX.fs.doc("tb_settings/pending").get());
-    var names={};D.A.games.forEach(function(g){(g.players||[]).concat(g.goalies||[]).forEach(function(p){var n=(p.name||"").trim();n=D.A.aliases[n]||n;if(n)names[n]=1})});
+    var al=D.A.aliases||{},cn=function(n,pos){n=(n||"").trim();return al[pos+":"+n]||al[n]||n},names={},fN={};
+    D.A.games.forEach(function(g){(g.players||[]).forEach(function(p){var n=cn(p.name,"feld");if(n){names[n]=1;fN[n]=1}})});
+    D.A.games.forEach(function(g){(g.goalies||[]).forEach(function(p){var n=cn(p.name,"tor");if(n)names[fN[n]?n+" (TW)":n]=1})});
     var map=Object.assign({},D.map),changed=false;Object.keys(names).forEach(function(n){if(!(n in map)){map[n]=suggest(n,D.players);changed=true}});
     var have={};D.users.forEach(function(u){have[u.u]=1});
     AD={D:D,map:map,mapDirty:changed,names:Object.keys(names).sort(function(a,b){return a.localeCompare(b,"de")}),
