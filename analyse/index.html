@@ -463,7 +463,7 @@ h1,h2,h3{letter-spacing:-.01em}
   <main class="wrap" id="main">
     <div class="panel empty"><h2>Spiele werden geladen</h2><p>Die gespeicherten Spielauswertungen erscheinen hier gleich.</p></div>
   </main>
-  <footer class="site-foot"><div class="wrap"><span>Moskitos 2 · Spielanalyse</span><span>Version 2.26 · letzte Aktualisierung 29.11.2026</span></div></footer>
+  <footer class="site-foot"><div class="wrap"><span>Moskitos 2 · Spielanalyse</span><span>Version 2.27 · letzte Aktualisierung 07.12.2026</span></div></footer>
 </div>
 <div id="tip" hidden></div>
 <div class="login" id="login" hidden>
@@ -1148,7 +1148,13 @@ const sum=(a,k)=>a.reduce((s,x)=>s+(x[k]||0),0);
 const dShort=iso=>{if(!iso)return "o. D.";const[y,m,d]=iso.split("-");return `${d}.${m}.`};
 const dLong=iso=>{if(!iso)return "ohne Datum";const[y,m,d]=iso.split("-");return `${d}.${m}.${y}`};
 const wd=iso=>iso?new Date(iso+"T12:00:00").toLocaleDateString("de-DE",{weekday:"long"}):"";
-const canon=n=>{n=(n||"").trim();return S.aliases[n]||n};
+const canon=(n,pos)=>{n=(n||"").trim();return (pos&&S.aliases[pos+":"+n])||S.aliases[n]||n};
+/* Gleicher Name im Feld und im Tor (z. B. zwei „Anna-Lena“): Torhüterin wird als „Name (TW)“ getrennt gezählt.
+   Zuordnungen je Position: Schlüssel „feld:Name“ bzw. „tor:Name“ (Verwaltung → Namen zusammenführen). */
+let _fnC=null,_fnK="";
+function fieldNames(){const k=S.games.length+"|"+JSON.stringify(S.aliases).length;if(_fnC&&_fnK===k)return _fnC;_fnK=k;_fnC=new Set();S.games.forEach(g=>(g.players||[]).forEach(p=>_fnC.add(canon(p.name,"feld"))));return _fnC}
+const canonF=n=>canon(n,"feld");
+const canonG=n=>{const c=canon(n,"tor");return fieldNames().has(c)?c+" (TW)":c};
 const res=g=>g.score.us>g.score.them?"W":g.score.us<g.score.them?"L":"D";
 const resLetter={W:"S",D:"U",L:"N"},resWord={W:"Sieg",D:"Unentschieden",L:"Niederlage"};
 const shortOpp=o=>o.length>14?o.slice(0,13)+"…":o;
@@ -1230,7 +1236,7 @@ function roster(games){
   const field=new Map(),gks=new Map();
   games.forEach(g=>{
     g.players.forEach(p=>{
-      const n=canon(p.name);let r=field.get(n);
+      const n=canonF(p.name);let r=field.get(n);
       if(!r){r={name:n,kader:0,games:0,per:{}};FK.forEach(k=>r[k]=0);field.set(n,r)}
       const prev=r.per[g.id];
       if(prev){FK.forEach(k=>prev[k]+=p[k]||0)}else{r.per[g.id]=Object.assign({},p);r.kader++;}
@@ -1238,7 +1244,7 @@ function roster(games){
       FK.forEach(k=>r[k]+=p[k]||0);
     });
     g.goalies.forEach(p=>{
-      const n=canon(p.name);let r=gks.get(n);
+      const n=canonG(p.name);let r=gks.get(n);
       if(!r){r={name:n,kader:0,games:0,per:{}};GK.forEach(k=>r[k]=0);gks.set(n,r)}
       r.per[g.id]=Object.assign({},p);r.kader++;if((p.actions||0)>0)r.games++;
       GK.forEach(k=>r[k]+=p[k]||0);
@@ -1490,7 +1496,7 @@ function gameDetail(g,G){
     <div class="info">${meta.map(x=>`<span>${esc(x)}</span>`).join("")}<span>${resWord[r]}${r==="D"?"":` mit ${Math.abs(t.diff)} Tor${Math.abs(t.diff)===1?"":"en"} Differenz`}</span></div>
     <div class="nav"><button data-game="${idx>0?esc(G[idx-1].id):""}" ${idx>0?"":"disabled"}>◀ Vorheriges Spiel</button><button data-game="${idx<G.length-1?esc(G[idx+1].id):""}" ${idx<G.length-1?"":"disabled"}>Nächstes Spiel ▶</button>${canAdmin()?`<button data-share="game">${ICON_SHARE} Spielbericht teilen</button>`:""}</div></div>`;
   h+=`<div class="subtabs" role="tablist">${GTABS.map(([k,l])=>`<button role="tab" data-gtab="${k}" aria-selected="${S.gtab===k}">${l}</button>`).join("")}</div>`;
-  const P=g.players.filter(p=>p.actions>0).map(p=>Object.assign({},p,{name:canon(p.name),shotPct:div(p.goals,p.goals+p.miss)}));
+  const P=g.players.filter(p=>p.actions>0).map(p=>Object.assign({},p,{name:canonF(p.name),shotPct:div(p.goals,p.goals+p.miss)}));
   if(S.gtab==="ueberblick"){
     h+=`<section><div class="sec-head"><h2>Kennzahlen</h2><p>Pfeil: Vergleich mit dem Saisonschnitt</p></div><div class="kpis">`;
     [...KPIS,...KPIS2].forEach(K=>{const sv=seasonVal(K,s);const v=t[K.k];h+=kpiTile(K,v,`Saisonschnitt <b class="num">${fmtK(K,sv)}</b> ${G.length>1?deltaHtml(v-sv,K.better,K.type):""}`)});
@@ -1510,7 +1516,7 @@ function gameDetail(g,G){
     <tbody>${sortRows(P,S.gsort).map(r=>`<tr class="click" data-player="${esc(r.name)}">${GCOLS.map(([k])=>cell(k,r)).join("")}${canAdmin()?`<td><button class="btn small" data-share="player" data-pname="${esc(r.name)}" data-gid="${esc(g.id)}" title="Persönliche Auswertung für dieses Spiel">${ICON_SHARE}Export</button></td>`:""}</tr>`).join("")}</tbody>
     <tfoot><tr>${GCOLS.map(([k])=>k==="name"?`<td class="name">Team</td>`:k==="total"?`<td><span class="pm ${t.total>=0?"p":"n"}">${sgn(t.total)}</span></td>`:k==="eff"?`<td>${pct(t.handEff)}</td>`:k==="shotPct"?`<td>${pct(t.shotPct)}</td>`:`<td>${f1(t[k])}</td>`).join("")}${canAdmin()?"<td></td>":""}</tr></tfoot></table></div></section>`;
   }else{
-    h+=`<section><div class="grid2">${g.goalies.filter(x=>x.actions>0).map(x=>`<div class="panel gk">${goalieBlock(x)}${canAdmin()?`<div><button class="btn small" data-share="player" data-pname="${esc(canon(x.name))}" data-gid="${esc(g.id)}">${ICON_SHARE}Persönliche Auswertung</button></div>`:""}</div>`).join("")||'<p class="note">Keine Torhüterinnen-Daten.</p>'}</div>
+    h+=`<section><div class="grid2">${g.goalies.filter(x=>x.actions>0).map(x=>`<div class="panel gk">${goalieBlock(x)}${canAdmin()?`<div><button class="btn small" data-share="player" data-pname="${esc(canonG(x.name))}" data-gid="${esc(g.id)}">${ICON_SHARE}Persönliche Auswertung</button></div>`:""}</div>`).join("")||'<p class="note">Keine Torhüterinnen-Daten.</p>'}</div>
     <div class="legend"><span><i style="background:var(--pos)"></i>gehalten</span><span><i style="background:var(--opp)"></i>Gegentor</span></div></section>`;
   }
   return h;
@@ -1529,8 +1535,8 @@ function sortRows(rows,st){return rows.slice().sort((a,b)=>{const x=a[st.key],y=
 function goalieBlock(x){
   const Z=[["Distanz","sDist","cDist"],["Außen","sWing","cWing"],["Zentral","sCenter","cCenter"],["7m / TG","s7","c7"]];
   const mx=Math.max(1,...Z.map(([,a,b])=>x[a]+x[b]));
-  return `<div class="gk-head"><strong>${esc(canon(x.name))}</strong><span class="num"><b>${pct(div(x.saves,x.saves+x.conceded))}</b> <span style="color:var(--muted)">· ${x.saves} von ${x.saves+x.conceded}</span></span></div>
-  ${Z.map(([l,a,b])=>`<div class="zone" data-tip="${tipAttr(canon(x.name)+" · "+l,[["Gehalten",String(x[a])],["Gegentore",String(x[b])],["Quote",pct(div(x[a],x[a]+x[b]))]])}"><span>${l}</span><span class="bar">${x[a]?`<span style="width:${x[a]/mx*100}%;background:var(--pos)"></span>`:""}${x[b]?`<span style="width:${x[b]/mx*100}%;background:var(--opp)"></span>`:""}</span><span class="n">${x[a]} / ${x[a]+x[b]}</span></div>`).join("")}`;
+  return `<div class="gk-head"><strong>${esc(canonG(x.name))}</strong><span class="num"><b>${pct(div(x.saves,x.saves+x.conceded))}</b> <span style="color:var(--muted)">· ${x.saves} von ${x.saves+x.conceded}</span></span></div>
+  ${Z.map(([l,a,b])=>`<div class="zone" data-tip="${tipAttr(canonG(x.name)+" · "+l,[["Gehalten",String(x[a])],["Gegentore",String(x[b])],["Quote",pct(div(x[a],x[a]+x[b]))]])}"><span>${l}</span><span class="bar">${x[a]?`<span style="width:${x[a]/mx*100}%;background:var(--pos)"></span>`:""}${x[b]?`<span style="width:${x[b]/mx*100}%;background:var(--opp)"></span>`:""}</span><span class="n">${x[a]} / ${x[a]+x[b]}</span></div>`).join("")}`;
 }
 
 /* ---------- Spielerinnen ---------- */
@@ -1696,10 +1702,15 @@ function renderAdmin(){
     <p class="note" style="margin-bottom:8px">Leeres Feld = nicht erfasst, zählt nicht in die Auswertung. 0 eintragen, wenn es im Spiel wirklich keine gab. Die Werte stehen in der Excel-Vorlage unter „Ballverluste Gegner“ und „Tempo“; beim erneuten Import einer Excel ohne diese Werte bleiben nachgetragene Werte erhalten.</p>
     <div class="tscroll"><table class="t tfill"><thead><tr><th>Spiel</th>${TLAB.map(l=>`<th>${l.replace(" ","<br>")}</th>`).join("")}<th></th></tr></thead><tbody>${G.slice().reverse().map(teamRow).join("")}</tbody></table></div></section>`;}
   const names=[...new Set(S.games.flatMap(g=>[...g.players,...g.goalies].map(p=>p.name.trim())))].sort((a,b)=>a.localeCompare(b,"de"));
+  const fN=new Set(S.games.flatMap(g=>g.players.map(p=>p.name.trim()))),gN=new Set(S.games.flatMap(g=>g.goalies.map(p=>p.name.trim())));
+  const both=names.filter(n=>fN.has(n)&&gN.has(n));
+  const fromOpts=names.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).concat(both.flatMap(n=>[`<option value="${esc("feld:"+n)}">${esc(n)} – nur Feld</option>`,`<option value="${esc("tor:"+n)}">${esc(n)} – nur Tor</option>`])).join("");
+  const alLab=a=>/^(feld|tor):/.test(a)?`„${esc(a.replace(/^(feld|tor):/,""))}“ (${a.startsWith("tor:")?"Tor":"Feld"})`:`„${esc(a)}“`;
   const al=Object.entries(S.aliases);
-  h+=`<section><div class="sec-head"><h2>Namen zusammenführen</h2><p>Wenn eine Spielerin in den Dateien unterschiedlich heißt (z. B. „Neele“ und „Neele S.“)</p></div><div class="panel">
-    <div class="list">${al.length?al.map(([a,b])=>`<div class="it"><span>„${esc(a)}“ wird gezählt als <b>${esc(b)}</b></span>${ro?"":`<button class="btn" data-unalias="${esc(a)}">Entfernen</button>`}</div>`).join(""):'<p class="note">Keine Zuordnungen.</p>'}</div>
-    ${ro?"":`<div class="form-grid" style="margin-top:12px"><label for="alFrom">Name in der Datei<select class="sel" id="alFrom">${names.map(n=>`<option>${esc(n)}</option>`).join("")}</select></label><label for="alTo">Zählt als<select class="sel" id="alTo">${names.map(n=>`<option>${esc(n)}</option>`).join("")}</select></label><button class="btn" data-act="alias">Zuordnung speichern</button></div>`}
+  h+=`<section><div class="sec-head"><h2>Namen zusammenführen</h2><p>Wenn eine Spielerin in den Dateien unterschiedlich heißt (z. B. „Neele“ und „Neele S.“) – oder zwei Spielerinnen gleich heißen (z. B. „Anna-Lena“ im Feld und im Tor: dann „… – nur Tor“ wählen und den vollen Namen eintragen)</p></div><div class="panel">
+    ${both.length?`<p class="note" style="margin-bottom:8px">Gleicher Name im Feld und im Tor: <b>${both.map(esc).join(", ")}</b>. Die Torhüterin wird bis zur Zuordnung als „Name (TW)“ getrennt gezählt.</p>`:""}
+    <div class="list">${al.length?al.map(([a,b])=>`<div class="it"><span>${alLab(a)} wird gezählt als <b>${esc(b)}</b></span>${ro?"":`<button class="btn" data-unalias="${esc(a)}">Entfernen</button>`}</div>`).join(""):'<p class="note">Keine Zuordnungen.</p>'}</div>
+    ${ro?"":`<div class="form-grid" style="margin-top:12px"><label for="alFrom">Name in der Datei<select class="sel" id="alFrom">${fromOpts}</select></label><label for="alTo">Zählt als (Name wählen oder neu eintippen)<input class="inp" id="alTo" list="alToList" autocomplete="off"><datalist id="alToList">${names.map(n=>`<option value="${esc(n)}">`).join("")}</datalist></label><button class="btn" data-act="alias">Zuordnung speichern</button></div>`}
   </div></section>`;
   if(!ro&&canUsers()&&!S.site){
     const users=((S.access&&S.access.users)||[]).slice().sort((a,b)=>["admin","trainer","spieler"].indexOf(a.role||"spieler")-["admin","trainer","spieler"].indexOf(b.role||"spieler")||a.u.localeCompare(b.u));
@@ -2077,7 +2088,7 @@ document.addEventListener("click",async e=>{
       S.syncPending=null;toast("Stand aus der Datei übernommen")}catch(err){toast("Übernehmen fehlgeschlagen.")}render();return}
   if(a==="logout"){if(window.MKSite&&MKSite.logout())return;try{sessionStorage.removeItem("mk2key")}catch(x){}try{localStorage.removeItem("mk2key")}catch(x){}location.reload();return}
   if(a==="saveall"){act.disabled=true;let n=0;for(let i=0;i<S.pending.length;i++){if(S.pending[i].game&&await saveGame(i))n++}S.pending=S.pending.filter(p=>!p.saved);toast(`${n} Spiel${n===1?"":"e"} gespeichert`);render();return}
-  if(a==="alias"){const x=$("#alFrom").value,y=$("#alTo").value;if(!x||!y||x===y){toast("Bitte zwei verschiedene Namen wählen.");return}
+  if(a==="alias"){const x=$("#alFrom").value,y=$("#alTo").value.trim();if(!x||!y||x===y||x.replace(/^(feld|tor):/,"")===y){toast("Bitte zwei verschiedene Namen wählen.");return}
     try{await Store.setAliases(Object.assign({},S.aliases,{[x]:y}));toast(`„${x}“ zählt jetzt als ${y}`)}catch(err){toast("Zuordnung konnte nicht gespeichert werden.")}return}
   if(a==="export"&&S.static){
     if(!canAdmin()||!PRISTINE){toast("Neue Version ist in dieser Ansicht nicht möglich.");return}
