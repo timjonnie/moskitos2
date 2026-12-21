@@ -659,6 +659,7 @@ alt/ + board.json          Nur für den einmaligen Umzug, danach löschen
   Spiele nur 2 Spieltage offen, Start „Form und Tabelle“, Team aufklappbar, lange Erklärtexte gekürzt. Effekte aus einem Video: gleitende
   Tab-Markierung, Lade-Platzhalter, Fortschritt im Knopf, gedrückt halten zum Löschen (Saisonvorbereitung, Trainertool-Blätter, Tafel-Phasen).
   Die Datenbank ist nicht voll (Spark: 1 GiB, genutzt nur wenige MB) – langsam war das wiederholte Laden ohne Zwischenspeicher.
+- 4.62: Spieltag-Mappe erkennt das Pokalspiel aus dem Kaderplaner auch bei abweichendem Datum (Gegnername) und zeigt für Gegner aus anderen Ligen (Regionalliga) „Gegner kompakt“ aus den Scouting-Berichten.
 - Trainertool 1.13: **Tafel** im Bereich Training (Wunsch Lucas/Tim). Halb- und Ganzfeld maßstabsgetreu nach IHF-Regeln (Torraum 6 m,
   Freiwurflinie 9 m gestrichelt, 7-m- und 4-m-Strich, Tor nur als zwei Querstriche), Ganzfeld quer oder hochkant. Elemente: Angriff,
   Abwehr, Torhüterin, Ball, Hütchen, Stange, Minitor, Kasten, Matte, Reifen, Dreieck/Kreis/Viereck, Laufweg, Passweg (gestrichelt),

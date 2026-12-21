@@ -586,7 +586,7 @@ html{ -webkit-text-size-adjust:100%; text-size-adjust:100%; touch-action:manipul
     <div id="gegnerView" hidden><div id="gaRoot"></div></div>
   </div>
 </main>
-<footer class="wrap">Team-Board · Version 4.61 · letzte Aktualisierung 21.12.2026</footer>
+<footer class="wrap">Team-Board · Version 4.62 · letzte Aktualisierung 21.12.2026</footer>
 
 <script>
 window.MKFB=(function(){
@@ -1341,7 +1341,8 @@ window.MKOpp={
   },
   inject:function(tpl){ try{ load(); var js=JSON.stringify(DATA).replace(/<\//g,"<\\/"); return tpl.replace(/(<script id="gaSeed" type="application\/json">)[\s\S]*?(<\/script>)/,function(m,a,b){return a+js+b;}); }catch(e){ return tpl; } },
   select:function(team){ ST.team=team; ST.game="all"; },
-  facts:function(team){ try{ load(); var r=analyse(team); if(!r.n) return []; r.teamOnly=false; return insights(r); }catch(e){ return []; } },  // Spieltag-Mappe
+  facts:function(team,extra){ var keep=null; try{ load(); if(extra&&extra.length){ keep=DATA.games; var have={}; keep.forEach(function(g){have[String(g.nr||g.id)]=1}); DATA.games=keep.concat(extra.filter(function(g){return !have[String(g.nr||g.id)]})); }
+    var r=analyse(team); if(!r.n) return []; r.teamOnly=false; return insights(r); }catch(e){ return []; } finally{ if(keep) DATA.games=keep; } },  // Spieltag-Mappe
   store:function(list){ return storeGames(list).then(function(w){ if(w!=="db") throw new Error("nur auf diesem Gerät gespeichert"); return w; }); },  // Fehlende Spielberichte (Team-Board)  // z. B. Kurzlink „Bericht“ auf dem Team-Board
   x:{XP:XP,XW:XW,XPAD:XPAD,img:xImg,canvas:xCanvas,crop:xCrop,t:xT,rich:xRich,title:xTitle,pages:xPages,long:xLong,pdf:xPdf,blob:xBlob,save:save,slug:slug},  // Export-Bausteine (z. B. Ligastatistik)
   unmount:function(){ window.removeEventListener("resize",onResize); ROOT=null; }
@@ -2733,7 +2734,7 @@ function fbSyncHave(){if(!SCD.ber||!SCD.ber.length)return;var S=fbStand(),add=0;
 // Firestore: Scout-Daten und hochgeladene Berichte
 function scSubscribe(){if(SCD.sub||!CTX||!scCan())return;SCD.sub=true;var fs=CTX.fs;
   fs.collection("sc_spieler").onSnapshot(function(snap){var m={};snap.docs.forEach(function(d){m[d.id]=d.data()});SCD.sp=m;if(location.hash==="#scouting")renderScouting();else{fbHint();if(document.getElementById("fbBox"))fbRefresh()}},function(e){SCD.err=e&&e.code});
-  fs.collection("sc_berichte").onSnapshot(function(snap){SCD.ber=snap.docs.map(function(d){try{return MKFB.dec(d)}catch(e){return null}}).filter(Boolean);fbSyncHave();if(location.hash==="#scouting"){renderScouting();scMirror()}else{fbHint();if(document.getElementById("fbBox"))fbRefresh()}},function(e){SCD.err=e&&e.code})}
+  fs.collection("sc_berichte").onSnapshot(function(snap){SCD.ber=snap.docs.map(function(d){try{return MKFB.dec(d)}catch(e){return null}}).filter(Boolean);fbSyncHave();if(location.hash==="#scouting"){renderScouting();scMirror()}else if(location.hash==="#mappe"){renderMappe()}else{fbHint();if(document.getElementById("fbBox"))fbRefresh()}},function(e){SCD.err=e&&e.code})}
 // Trainerstab: in der Spielanalyse hochgeladene Berichte auch den Scouts geben
 function scMirror(){if(!isCoach()||!UPL||SCD.mirrored)return;SCD.mirrored=true;var have={};SCD.ber.forEach(function(g){have[String(g.nr||g.id)]=1});
   var base={};((PUB&&PUB.__base&&PUB.__base.games)||[]).forEach(function(g){base[String(g.nr||g.id)]=1});
@@ -2996,9 +2997,12 @@ function mpGames(){var h=new Date().toISOString().slice(0,10),M={};
     M[f.date+"|"+(f.home===OWN?f.away:f.home)]={date:f.date,opp:f.home===OWN?f.away:f.home,home:f.home===OWN,comp:f.comp||"Liga",round:f.round||"",st:f.st||null,time:m?m[1]:"",venue:m&&m[2]?m[2].trim():"",tg:null}});
   var tg=isCoach()&&COACH?Object.keys(COACH.T.games).map(function(id){return Object.assign({id:id},COACH.T.games[id])}):((TEAM&&TEAM.upcoming)||[]);
   tg.filter(function(g){return g&&g.date>=h}).forEach(function(g){var hit=Object.keys(M).filter(function(k){return M[k].date===g.date})[0];
-    if(hit){var x=M[hit];x.tg=g;if(g.time)x.time=g.time;if(g.venue)x.venue=g.venue}
+    if(!hit)hit=Object.keys(M).filter(function(k){var x=M[k];return !x.tg&&Math.abs(new Date(x.date)-new Date(g.date))<=14*864e5&&sameTeam(x.opp,g.opponent||"")})[0];   // verlegt/anderes Datum im Kaderplaner
+    if(hit){var x=M[hit];x.tg=g;if(g.date!==x.date)x.date=g.date;if(g.time)x.time=g.time;if(g.venue)x.venue=g.venue}
     else M[g.date+"|"+(g.opponent||"")]={date:g.date,opp:g.opponent||"Gegner offen",home:g.home===true,comp:g.comp||"Liga",round:"",st:null,time:g.time||"",venue:g.venue||"",tg:g}});
   return Object.keys(M).map(function(k){M[k].key=k;return M[k]}).sort(function(a,b){return (a.date+a.time).localeCompare(b.date+b.time)})}
+function teamTok(n){return String(n||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").split(/[^a-z0-9]+/).filter(function(w){return w.length>=4&&["handball","frauen","verein","sportverein","damen","hsg","djk","spvgg"].indexOf(w)<0})}
+function sameTeam(a,b){if(!a||!b)return false;if(a===b)return true;var A=teamTok(a),B=teamTok(b);return A.some(function(w){return B.indexOf(w)>=0})&&/\d$/.test(a.trim())===/\d$/.test(b.trim())}
 function mpFacts(L){return '<div class="facts">'+L.filter(Boolean).map(function(x){return '<div class="fact"><b>'+x[0]+'</b><span>'+x[1]+'</span></div>'}).join("")+'</div>'}
 function mpWhen(x){var d=new Date(x.date+"T12:00:00");return ["So","Mo","Di","Mi","Do","Fr","Sa"][d.getDay()]+", "+dd(x.date)+x.date.slice(0,4)}
 // Abschnitte [Titel, HTML]; v = "staff" (Trainerstab), "team" (Export für die Mannschaft), "player" (Ansicht Spielerin)
@@ -3009,13 +3013,19 @@ function mpSections(x,v){var S=[],games=((PUB&&PUB.games)||[]).filter(function(g
       [esc(mpWhen(x)),x.time?"Anwurf "+esc(x.time)+" Uhr":"Anwurf noch offen"],[esc(x.venue||"Halle offen"),"Halle"],
       [pos(OWN)+" / "+pos(x.opp),"Tabellenplatz Moskitos 2 / "+esc(shortName(x.opp))],prev?[prev.score[0]+":"+prev.score[1],"Hinspiel ("+esc(shortName(prev.home))+" – "+esc(shortName(prev.away))+")"]:null])+
     (x.venue?'<p class="sub"><a href="https://maps.google.com/?q='+encodeURIComponent(x.venue)+'" target="_blank" rel="noopener">Halle in der Karte öffnen →</a></p>':'')]);
-  var op=teamProfile(games,x.opp);
+  var op=teamProfile(games,x.opp),fremd=null;
+  if(!op.n&&isCoach()){var pool=games.concat(((PUB&&PUB.cup&&PUB.cup.games)||[]).map(function(e){return e.game}).filter(function(g){return g&&g.score&&g.events}),(SCD&&SCD.ber)||[]),
+      cand={};pool.forEach(function(g){[g.home,g.away].forEach(function(t){if(t&&t!==OWN&&sameTeam(t,x.opp))cand[t]=(cand[t]||0)+1})});
+    var tn=Object.keys(cand).sort(function(a,b){return cand[b]-cand[a]})[0];
+    if(tn){op=teamProfile(pool,tn);var lg=pool.filter(function(g){return g.home===tn||g.away===tn}).map(function(g){return g.liga||(g.comp==="Pokal"?"POKAL":"OL")});
+      fremd={team:tn,pool:pool.filter(function(g){return g.home===tn||g.away===tn}),liga:lg.indexOf("RL")>=0?"Regionalliga":lg.indexOf("VL")>=0?"Verbandsliga":lg.indexOf("3L")>=0?"3. Liga":"Pokal"}}
+    else if(!SCD.sub&&scCan()){scSubscribe()}}   // Scouting-Berichte nachladen, danach wird die Mappe neu gezeichnet
   if(op.n){var D=dpNew();op.games.forEach(function(g){dpMerge(D,dpSide(g,g.home===x.opp?"home":"away"))});
     var h='<h3>Form und Werte</h3>'+mpFacts([[op.form.length?chips(op.form.slice(-5)):"–","Form (letzte 5)"],[fmt(op.gf/op.n)+" : "+fmt(op.ga/op.n),"Ø Tore : Gegentore"],[dpNum(D.dp/op.n),"Disziplinpunkte je Spiel"]])+
       (op.top.length?'<h3>Torschützinnen</h3><ul class="list">'+op.top.map(function(p){return '<li><span>#'+p.nr+' '+esc(p.name)+'</span><span>'+p.t+' Tore · Ø '+fmt(p.t/op.n)+'</span></li>'}).join("")+'</ul>':'');
-    if(v==="staff"&&window.MKOpp&&MKOpp.facts){ensureGaSeed();var F=MKOpp.facts(x.opp);if(F.length)h+='<h3>Das fällt auf</h3><ul class="list">'+F.map(function(t){return '<li><span>'+t+'</span></li>'}).join("")+'</ul>'}
-    S.push(["Gegner kompakt",h+'<p class="sub">Aus '+op.n+' offiziellen Spielbericht'+(op.n===1?'':'en')+'.'+(v==="player"?'':' Mehr unter „Gegner“.')+'</p>'])}
-  else S.push(["Gegner kompakt",'<p class="sub">Noch kein Spielbericht von '+esc(x.opp)+'.</p>']);
+    if(v==="staff"&&window.MKOpp&&MKOpp.facts){ensureGaSeed();var F=fremd?MKOpp.facts(fremd.team,fremd.pool):MKOpp.facts(x.opp);if(F.length)h+='<h3>Das fällt auf</h3><ul class="list">'+F.map(function(t){return '<li><span>'+t+'</span></li>'}).join("")+'</ul>'}
+    S.push(["Gegner kompakt",h+'<p class="sub">Aus '+op.n+' offiziellen Spielbericht'+(op.n===1?'':'en')+(fremd?' der '+fremd.liga+' (Scouting'+(fremd.team!==x.opp?', dort „'+esc(fremd.team)+'“':'')+')':'')+'.'+(v==="player"||fremd?'':' Mehr unter „Gegner“.')+'</p>'])}
+  else S.push(["Gegner kompakt",'<p class="sub">Noch kein Spielbericht von '+esc(x.opp)+'.'+(isCoach()&&SCD.sub&&!SCD.ber.length?' Scouting-Berichte werden geladen …':isCoach()?' Auch im Scouting (Regional-/Verbandsliga) nicht gefunden.':'')+'</p>']);
   if(v==="player"||!isCoach()||!COACH)return S;
   if(x.tg&&x.tg.id){var G=kaderStatus({k:"g",id:x.tg.id,date:x.date});
     function nm(p){return esc(p.name)+(/TW/i.test(p.pos)?' <span class="sub">(TW)</span>':'')}

@@ -14,7 +14,7 @@ Die Vorgeschichte aus Claude Chat und Cowork steht in `docs/VERLAUF.md` – vor 
 
 | Pfad | Inhalt |
 |---|---|
-| `index.html` | Team-Board 4.61: Firebase-Login, Leiste Start · `#spiele` · `#liga` (Oberliga/Pokal) · `#gegner` · `#team` · `#mehr`, dazu `#scouting`, `#vorbereitung`, `#auswertung` (Trainer: gewählte Spielerin), Ersteinrichtung/Umzug. Alte Adressen `#berichte`, `#pokal` leiten um |
+| `index.html` | Team-Board 4.62: Firebase-Login, Leiste Start · `#spiele` · `#liga` (Oberliga/Pokal) · `#gegner` · `#team` · `#mehr`, dazu `#scouting`, `#vorbereitung`, `#auswertung` (Trainer: gewählte Spielerin), Ersteinrichtung/Umzug. Alte Adressen `#berichte`, `#pokal` leiten um |
 | `analyse/index.html` | Spielanalyse 2.28 (Firebase-Modus, Präfix `a_`); gleicher Name im Feld und im Tor → Torhüterin als „Name (TW)“ getrennt (`canonF`/`canonG`, auch im Team-Board `buildData`/Verwaltung), Namens-Zuordnung je Position (`feld:Name`/`tor:Name` in `settings/aliases`); **ohne Gegneranalyse** – der Reiter „Gegner“ führt zu `../#gegner` |
 | `training/index.html` | Trainertool 1.14 (Firebase-Modus, Präfix `t_`). Aus dem Team-Board in zwei Bereichen geöffnet: `?bereich=orga` = **Spiel-Orga** (Kader, ZN/Sek, SR-Kosten), `?bereich=training` = **Training** (Übungen, Training, **Tafel**); ohne Parameter alle 5 Punkte (`BEREICHE`, `tabErlaubt`) |
 | `board.json`, `alt/` | Alte verschlüsselte Daten – **nur für den einmaligen Umzug**, danach löschen |
@@ -96,7 +96,8 @@ Die Vorgeschichte aus Claude Chat und Cowork steht in `docs/VERLAUF.md` – vor 
   `put('boards',…)`, PDF (A4 quer, JPEG), in Übungen „Skizze zeichnen“ → Bild als `sketch` + Tafel als `board` (bleibt bearbeitbar).
   SVG muss gültiges XML sein (keine doppelten Attribute), sonst scheitern PDF/Skizze. Testzugriff `window.MKTafel`.
 - **Spieltag-Mappe** (`#mappe`, `mpGames`/`mpSections`/`mpExport`): kommende Spiele aus `fixtures` + Kaderplaner (`COACH.T.games`, nach
-  Datum zusammengeführt). Abschnitte: Spiel & Anfahrt, Gegner kompakt (mit `MKOpp.facts` = „Das fällt auf“, nur Trainerstab), Kader
+  Datum zusammengeführt, sonst ±14 Tage + Gegnername `sameTeam`; Datum/Uhrzeit/Halle aus dem Kaderplaner). Gegner ohne Oberliga-Berichte (z. B. Pokal gegen
+  RL-Team): Trainerstab bekommt „Gegner kompakt“ aus Scouting-Berichten (`SCD.ber`, bei Bedarf `scSubscribe`) und Pokal; `MKOpp.facts(team, extraGames)`. Abschnitte: Spiel & Anfahrt, Gegner kompakt (mit `MKOpp.facts` = „Das fällt auf“, nur Trainerstab), Kader
   (nur Dabei/Offen, `kaderStatus` – dieselbe Logik wie „Rückmeldungen“ auf Start), Orga (ZN/Sek aus `t_staff`, SR aus `t_refs`, Hinweis).
   Export Trainerstab (alles) / Mannschaft (ohne „Das fällt auf“ und Hinweis). Spielerinnen sehen nur Spiel & Anfahrt und Gegner kompakt. Die Zurück-Leiste der Module (`mksite`) führt zu `../#team`.
 - **Rollen:** Admin (alles + Verwaltung), Trainer (Board, Training, Analyse, Gegner, alle Profile, Scouting),
