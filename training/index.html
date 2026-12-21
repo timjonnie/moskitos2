@@ -25,6 +25,8 @@ window.MKFB=(function(){
   var sdkP=null,ctx=null;
   function sdk(){if(!sdkP)sdkP=(window.firebase&&window.firebase.firestore?Promise.resolve():load(SDK+"firebase-app-compat.js").then(function(){return Promise.all([load(SDK+"firebase-auth-compat.js"),load(SDK+"firebase-firestore-compat.js")])}))
       .then(function(){var app=firebase.apps.length?firebase.app():firebase.initializeApp(CFG);var fs=firebase.firestore();try{fs.settings({ignoreUndefinedProperties:true,merge:true})}catch(e){}
+        // Zwischenspeicher auf dem Gerät: Daten kommen beim nächsten Öffnen sofort aus dem Speicher, vom Server nur Änderungen
+        try{if(fs.enablePersistence)fs.enablePersistence({synchronizeTabs:true}).catch(function(){})}catch(e){}
         ctx={app:app,fs:fs,auth:firebase.auth()};return ctx});return sdkP}
   function currentUser(){return sdk().then(function(c){return new Promise(function(r){var un=c.auth.onAuthStateChanged(function(u){un();r(u)})})})}
   async function profile(uid){var c=await sdk();try{var d=await c.fs.collection("users").doc(uid).get();return d.exists?d.data():null}catch(e){return null}}
@@ -324,6 +326,33 @@ html{ -webkit-text-size-adjust:100%; text-size-adjust:100%; touch-action:manipul
   table.mkst td:empty{ display:none; }
 }
 </style>
+<script id="mkhold-js">
+/* mkhold: „Gedrückt halten zum Löschen“ – Knöpfe mit data-hold lösen erst nach 0,8 s Halten aus (Tastatur: Rückfrage).
+   Kurzes Tippen zeigt „Gedrückt halten …“. Baustein in Team-Board und Trainertool gleich halten. */
+(function(){if(window.__mkhold)return;window.__mkhold=1;var MS=800;
+  var st=document.createElement("style");st.id="mkhold-css";st.textContent=
+    "[data-hold]{position:relative;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}"+
+    "[data-hold]::before{content:'';position:absolute;inset:0;background:currentColor;opacity:.18;transform:scaleX(0);transform-origin:left center;pointer-events:none}"+
+    "[data-hold].holding::before{transform:scaleX(1);transition:transform "+MS+"ms linear}"+
+    "[data-hold].hint{animation:mkshake .32s}@keyframes mkshake{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}"+
+    "@media (prefers-reduced-motion:reduce){[data-hold].holding::before{transition:none}[data-hold].hint{animation:none}}";
+  document.head.appendChild(st);
+  var t=null,cur=null;
+  function stop(){clearTimeout(t);if(cur)cur.classList.remove("holding");cur=null}
+  function fire(b){b._held=1;b._done=Date.now();try{if(navigator.vibrate)navigator.vibrate(15)}catch(e){}b.click()}
+  document.addEventListener("pointerdown",function(e){var b=e.target.closest&&e.target.closest("[data-hold]");if(!b||b.disabled||e.button>0)return;
+    stop();cur=b;b.classList.add("holding");t=setTimeout(function(){var x=cur;stop();if(x)fire(x)},MS)},true);
+  ["pointerup","pointercancel","dragstart"].forEach(function(ev){document.addEventListener(ev,stop,true)});
+  document.addEventListener("contextmenu",function(e){if(e.target.closest&&e.target.closest("[data-hold]"))e.preventDefault()},true);
+  document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-hold]");if(!b)return;
+    if(b._held){b._held=0;return}
+    e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+    if(b._done&&Date.now()-b._done<800)return;   // Loslassen direkt nach dem Auslösen
+    if(e.detail===0){if(confirm(b.getAttribute("data-hold")||"Wirklich löschen?"))fire(b);return}   // Tastatur
+    b.classList.remove("hint");void b.offsetWidth;b.classList.add("hint");
+    if(!b.dataset.lbl)b.dataset.lbl=b.textContent;b.textContent="Gedrückt halten …";clearTimeout(b._lt);b._lt=setTimeout(function(){b.textContent=b.dataset.lbl},1500)},true);
+})();
+</script>
 <script id="mkfit-js">
 (function(){if(window.__mkfit)return;window.__mkfit=1;
   ["gesturestart","gesturechange","gestureend"].forEach(function(t){document.addEventListener(t,function(e){e.preventDefault()},{passive:false})});
@@ -1046,7 +1075,7 @@ function closeSheet(){ui.sheet=null;ui.draft=null;$('#sheetroot').innerHTML='';d
 function drawSheet(){const root=$('#sheetroot');if(!ui.sheet){root.innerHTML='';return}const s=SHEETS[ui.sheet];const sb=root.querySelector('.sb');const st=sb?sb.scrollTop:0;
   keepFocus(root,()=>{root.innerHTML=`<div class="backdrop" data-a="close"></div><div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(s.title())}"><div class="grab"></div>
     <div class="sh"><b>${esc(s.title())}</b><button class="btn sm ghost" data-a="close">Schließen</button></div><div class="sb">${s.body()}</div>
-    <div class="sf">${s.canDelete&&s.canDelete()?(ui.confirm?`<button class="btn danger solid" data-a="del-yes">Wirklich löschen</button>`:`<button class="btn danger" data-a="del">Löschen</button>`):'<span></span>'}<div class="row">${s.extra?s.extra():''}<button class="btn primary" data-a="save" ${s.saveDisabled&&s.saveDisabled()?'disabled':''}>${s.saveLabel?s.saveLabel():'Speichern'}</button></div></div></div>`});
+    <div class="sf">${s.canDelete&&s.canDelete()?`<button class="btn danger" data-a="del-yes" data-hold="Wirklich löschen?">Löschen</button>`:'<span></span>'}<div class="row">${s.extra?s.extra():''}<button class="btn primary" data-a="save" ${s.saveDisabled&&s.saveDisabled()?'disabled':''}>${s.saveLabel?s.saveLabel():'Speichern'}</button></div></div></div>`});
   const nb=root.querySelector('.sb');if(nb)nb.scrollTop=st}
 const F=(label,inner)=>`<label class="fld"><span>${label}</span>${inner}</label>`;
 const inp=(f,v,type,extra)=>`<input class="input" id="f-${f}" data-f="${f}" type="${type||'text'}" value="${esc(v??'')}" ${extra||''}>`;
@@ -1408,7 +1437,7 @@ function tfDraw(){if(!TF)return;const el=document.getElementById('tafel'),b=TF.b
     <div class="tf-bar"><span class="tf-seg"><button type="button" data-tf="field" data-v="half" class="${full?'':'on'}">Halbfeld</button><button type="button" data-tf="field" data-v="full" class="${full?'on':''}">Ganzfeld</button></span>
       ${full?`<span class="tf-seg"><button type="button" data-tf="orient" data-v="0" class="${TF.vr?'':'on'}">Quer</button><button type="button" data-tf="orient" data-v="1" class="${TF.vr?'on':''}">Hochkant</button></span>`:''}
       <span class="tf-seg">${b.phases.map((p,i)=>`<button type="button" data-tf="phase" data-v="${i}" class="${i===TF.ph?'on':''}">${i+1}</button>`).join('')}<button type="button" data-tf="phase-add" title="Phase hinzufügen (kopiert die aktuelle)">+ Phase</button></span>
-      ${b.phases.length>1?'<button type="button" class="tf-b sm" data-tf="phase-del">Phase löschen</button>':''}
+      ${b.phases.length>1?'<button type="button" class="tf-b sm danger" data-tf="phase-del" data-hold="Phase löschen?">Phase löschen</button>':''}
       <button type="button" class="tf-b sm" data-tf="pdf">PDF</button></div>
     <div class="tf-stage">${tfSVG(b,TF.ph,{vr:TF.vr,sel:TF.sel,attr:'class="tf-svg"'})}</div>
     ${it?`<div class="tf-props"><b>${esc(TF_NAME[it.t]||'')}</b>
@@ -1465,7 +1494,7 @@ function tfAct(a,v){const it=tfSelItem();
    case 'orient':TF.vr=+v;try{localStorage.setItem('m2-tafel-hoch',v)}catch(e){}break;
    case 'phase':TF.ph=+v;TF.sel=null;break;
    case 'phase-add':tfSnap();TF.b.phases.splice(TF.ph+1,0,{items:JSON.parse(JSON.stringify(tfPhase().items))});TF.ph++;TF.sel=null;break;
-   case 'phase-del':if(TF.b.phases.length>1&&confirm('Phase '+(TF.ph+1)+' löschen?')){tfSnap();TF.b.phases.splice(TF.ph,1);TF.ph=Math.max(0,TF.ph-1);TF.sel=null}break;
+   case 'phase-del':if(TF.b.phases.length>1){tfSnap();TF.b.phases.splice(TF.ph,1);TF.ph=Math.max(0,TF.ph-1);TF.sel=null}break;
    case 'color':TF.color=v;if(it){tfSnap();it.c=v}break;
    case 'size':if(it){tfSnap();it.s=Math.max(0.5,Math.min(3,Math.round(((it.s||1)+0.2*v)*10)/10))}break;
    case 'rot':if(it){tfSnap();it.r=((it.r||0)+(+v)+360)%360}break;

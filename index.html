@@ -221,6 +221,34 @@ body.tb main{ padding-top:14px; }
   .vb-dialog{ width:100vw; max-width:100vw; max-height:92dvh; margin:auto auto 0; border-radius:16px 16px 0 0; } .vb-month{ padding:10px; } }
 @media (min-width:1100px){ #vbView{ width:min(1400px,calc(100vw - 48px)); position:relative; left:50%; transform:translateX(-50%); }
   .vb-cols{ display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); gap:12px; align-items:start; } .vb-months{ grid-template-columns:repeat(4,minmax(0,1fr)); } }
+/* Effekte: gleitende Markierung, Fortschritt im Knopf, Lade-Platzhalter, sanftes Eindrücken */
+#tabbar .tb-pill{ position:absolute; left:0; top:0; border-radius:10px; background:var(--accent-soft); z-index:0; pointer-events:none; transition:transform .32s cubic-bezier(.3,.7,.2,1), width .32s cubic-bezier(.3,.7,.2,1), opacity .2s; }
+#tabbar a{ position:relative; z-index:1; } #tabbar a[aria-current="page"]{ background:transparent!important; }
+.seg{ position:relative; } .seg .seg-pill{ position:absolute; top:3px; bottom:3px; left:0; border-radius:999px; background:var(--band); transition:transform .3s cubic-bezier(.3,.7,.2,1), width .3s cubic-bezier(.3,.7,.2,1); pointer-events:none; }
+.seg.has-pill button{ position:relative; z-index:1; transition:color .2s; } .seg.has-pill button[aria-selected="true"]{ background:transparent; }
+.btn.fx-busy{ position:relative; overflow:hidden; } .btn.fx-busy::after{ content:""; position:absolute; left:0; bottom:0; height:3px; width:40%; background:var(--accent); border-radius:3px; animation:fxbar 1.1s ease-in-out infinite; }
+@keyframes fxbar{ 0%{ transform:translateX(-100%); } 100%{ transform:translateX(260%); } }
+.btn.fx-ok{ background:var(--good-soft); border-color:var(--good); color:var(--good); }
+.btn:active:not(:disabled), .tool:active, #tabbar a:active, .xm-it:active{ transform:scale(.97); } .btn, .tool{ transition:transform .12s, background .2s, color .2s; }
+.xm-pop{ transform-origin:top right; animation:xmpop .16s ease-out; } @keyframes xmpop{ from{ opacity:0; transform:scale(.92); } to{ opacity:1; transform:none; } }
+#skel{ display:none; } body.loading #skel{ display:block; } body.loading #dash > div[id$="View"]{ display:none; }
+.sk{ background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:16px; margin-bottom:12px; }
+.sk i{ display:block; height:12px; border-radius:6px; margin:10px 0; background:linear-gradient(90deg,var(--panel-2) 25%,var(--line) 50%,var(--panel-2) 75%); background-size:200% 100%; animation:skx 1.3s linear infinite; }
+.sk i.h{ height:22px; width:55%; } .sk i.s{ width:35%; } @keyframes skx{ from{ background-position:200% 0; } to{ background-position:-200% 0; } }
+#dash > div[id$="View"]:not([hidden]){ animation:fxin .25s ease-out; } @keyframes fxin{ from{ opacity:0; transform:translateY(4px); } to{ opacity:1; transform:none; } }
+@media (prefers-reduced-motion:reduce){ #tabbar .tb-pill,.seg .seg-pill{ transition:none; } .btn.fx-busy::after,.sk i{ animation:none; } .xm-pop,#dash > div[id$="View"]:not([hidden]){ animation:none; } }
+/* Lange Erklärtexte: 2 Zeilen, Rest über „Mehr“ */
+p.clamp{ display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+button.clamp-t{ font:600 13px var(--font-body); color:var(--accent); background:none; border:0; padding:0; margin:-2px 0 8px; cursor:pointer; }
+/* Spiele: ältere Spieltage eingeklappt */
+details.br-st > summary{ list-style:none; cursor:pointer; display:flex; align-items:baseline; justify-content:space-between; gap:8px; }
+details.br-st > summary::-webkit-details-marker{ display:none; } details.br-st > summary h2{ margin:0; } details.br-st > summary .sub::after{ content:" ▾"; color:var(--accent); }
+details.br-st[open] > summary{ margin-bottom:8px; } details.br-st[open] > summary .sub::after{ content:" ▴"; }
+/* Gegner kompakt: aufklappbare Abschnitte */
+details.ga-fold{ margin-top:12px; } details.ga-fold > summary{ list-style:none; cursor:pointer; display:flex; align-items:center; justify-content:space-between; gap:10px; font-weight:600; padding:14px 16px; }
+details.ga-fold > summary::-webkit-details-marker{ display:none; } details.ga-fold > summary::after{ content:"▾"; color:var(--accent); transition:transform .2s; }
+details.ga-fold[open] > summary::after{ transform:rotate(180deg); } details.ga-fold[open] > summary{ border-bottom-left-radius:0; border-bottom-right-radius:0; margin-bottom:-1px; }
+details.ga-fold > .panel{ margin-top:12px; } .ga-more > summary{ cursor:pointer; color:var(--accent); font-weight:600; font-size:14px; margin:8px 0 4px; }
 /* Umschalter (Oberliga | Pokal) */
 .seg{ display:inline-flex; background:var(--panel-2); border:1px solid var(--line); border-radius:999px; padding:3px; gap:2px; max-width:100%; }
 .seg button{ font:600 14px var(--font-body); border:0; background:transparent; color:var(--muted); padding:7px 16px; border-radius:999px; cursor:pointer; }
@@ -364,6 +392,33 @@ html{ -webkit-text-size-adjust:100%; text-size-adjust:100%; touch-action:manipul
   table.mkst td:empty{ display:none; }
 }
 </style>
+<script id="mkhold-js">
+/* mkhold: „Gedrückt halten zum Löschen“ – Knöpfe mit data-hold lösen erst nach 0,8 s Halten aus (Tastatur: Rückfrage).
+   Kurzes Tippen zeigt „Gedrückt halten …“. Baustein in Team-Board und Trainertool gleich halten. */
+(function(){if(window.__mkhold)return;window.__mkhold=1;var MS=800;
+  var st=document.createElement("style");st.id="mkhold-css";st.textContent=
+    "[data-hold]{position:relative;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}"+
+    "[data-hold]::before{content:'';position:absolute;inset:0;background:currentColor;opacity:.18;transform:scaleX(0);transform-origin:left center;pointer-events:none}"+
+    "[data-hold].holding::before{transform:scaleX(1);transition:transform "+MS+"ms linear}"+
+    "[data-hold].hint{animation:mkshake .32s}@keyframes mkshake{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}"+
+    "@media (prefers-reduced-motion:reduce){[data-hold].holding::before{transition:none}[data-hold].hint{animation:none}}";
+  document.head.appendChild(st);
+  var t=null,cur=null;
+  function stop(){clearTimeout(t);if(cur)cur.classList.remove("holding");cur=null}
+  function fire(b){b._held=1;b._done=Date.now();try{if(navigator.vibrate)navigator.vibrate(15)}catch(e){}b.click()}
+  document.addEventListener("pointerdown",function(e){var b=e.target.closest&&e.target.closest("[data-hold]");if(!b||b.disabled||e.button>0)return;
+    stop();cur=b;b.classList.add("holding");t=setTimeout(function(){var x=cur;stop();if(x)fire(x)},MS)},true);
+  ["pointerup","pointercancel","dragstart"].forEach(function(ev){document.addEventListener(ev,stop,true)});
+  document.addEventListener("contextmenu",function(e){if(e.target.closest&&e.target.closest("[data-hold]"))e.preventDefault()},true);
+  document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-hold]");if(!b)return;
+    if(b._held){b._held=0;return}
+    e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+    if(b._done&&Date.now()-b._done<800)return;   // Loslassen direkt nach dem Auslösen
+    if(e.detail===0){if(confirm(b.getAttribute("data-hold")||"Wirklich löschen?"))fire(b);return}   // Tastatur
+    b.classList.remove("hint");void b.offsetWidth;b.classList.add("hint");
+    if(!b.dataset.lbl)b.dataset.lbl=b.textContent;b.textContent="Gedrückt halten …";clearTimeout(b._lt);b._lt=setTimeout(function(){b.textContent=b.dataset.lbl},1500)},true);
+})();
+</script>
 <script id="mkfit-js">
 (function(){if(window.__mkfit)return;window.__mkfit=1;
   ["gesturestart","gesturechange","gestureend"].forEach(function(t){document.addEventListener(t,function(e){e.preventDefault()},{passive:false})});
@@ -424,6 +479,7 @@ html{ -webkit-text-size-adjust:100%; text-size-adjust:100%; touch-action:manipul
   </section>
 
   <div id="dash" hidden>
+    <div id="skel" aria-hidden="true"><div class="sk"><i class="h"></i><i></i><i class="s"></i></div><div class="sk"><i class="h"></i><i></i><i></i><i class="s"></i></div><div class="sk"><i class="h"></i><i></i><i class="s"></i></div></div>
     <div class="fb-hint" id="fbHint" hidden></div>
     <!-- Start: nur das Wichtigste -->
     <div id="boardView">
@@ -457,20 +513,13 @@ html{ -webkit-text-size-adjust:100%; text-size-adjust:100%; touch-action:manipul
       </section>
     </div>
 
-    <div class="row" style="margin-top:12px">
-      <section class="panel trend">
-        <h2>Form und Trend</h2>
-        <div id="form"></div>
-        <div id="trend"></div>
-        <div class="sub" id="trendTxt" style="margin-top:6px"></div>
-        <a class="more" href="#team" style="margin-top:8px;display:inline-block">Heim/Auswärts, Torphasen und alle Ergebnisse →</a>
-      </section>
-      <section class="panel">
-        <h2>Tabelle</h2>
-        <table id="table" data-nofit></table>
-        <a class="more" href="#liga" style="margin-top:8px;display:inline-block">Ganze Tabelle und Statistik →</a>
-      </section>
-    </div>
+    <section class="panel" style="margin-top:12px">
+      <h2>Form und Tabelle</h2>
+      <div id="form"></div>
+      <div id="trend" hidden></div><div id="trendTxt" hidden></div>
+      <table id="table" data-nofit style="margin-top:10px"></table>
+      <div style="display:flex;gap:16px;flex-wrap:wrap;margin-top:8px"><a class="more" href="#liga">Ganze Tabelle →</a><a class="more" href="#team" data-open="tvTrend">Saisonverlauf →</a></div>
+    </section>
     <p class="note" id="stand"></p>
     </div>
 
@@ -491,12 +540,9 @@ html{ -webkit-text-size-adjust:100%; text-size-adjust:100%; touch-action:manipul
       </section>
       <h2 style="margin-top:14px">Saison</h2>
       <div class="kpis" id="kpis"></div>
-      <section class="panel trend" style="margin-top:12px"><h2>Saisonverlauf</h2><div id="trendMore"></div></section>
-      <section class="panel" id="teamStatsBox" hidden style="margin-top:12px"><h2>Teamwerte aus der eigenen Erfassung</h2><div id="teamStats"><p class="sub">Noch keine erfassten Spiele.</p></div></section>
-      <section class="panel" id="planBox" hidden style="margin-top:12px">
-        <h2>Termine</h2>
-        <ul class="list" id="planList"></ul>
-      </section>
+      <details class="ga-fold" id="tvTrend"><summary class="panel"><span>Saisonverlauf · Heim/Auswärts, Torphasen, Ergebnisse</span></summary><section class="panel trend"><div id="trendMore"></div></section></details>
+      <details class="ga-fold" id="teamStatsBox" hidden><summary class="panel"><span>Teamwerte aus der eigenen Erfassung</span></summary><section class="panel"><div id="teamStats"><p class="sub">Noch keine erfassten Spiele.</p></div></section></details>
+      <details class="ga-fold" id="planBox" hidden><summary class="panel"><span>Termine</span></summary><section class="panel"><ul class="list" id="planList"></ul></section></details>
       <div id="tvMine" style="margin-top:12px"></div>
     </div>
 
@@ -540,7 +586,7 @@ html{ -webkit-text-size-adjust:100%; text-size-adjust:100%; touch-action:manipul
     <div id="gegnerView" hidden><div id="gaRoot"></div></div>
   </div>
 </main>
-<footer class="wrap">Team-Board · Version 4.60 · letzte Aktualisierung 07.12.2026</footer>
+<footer class="wrap">Team-Board · Version 4.61 · letzte Aktualisierung 21.12.2026</footer>
 
 <script>
 window.MKFB=(function(){
@@ -551,6 +597,8 @@ window.MKFB=(function(){
   var sdkP=null,ctx=null;
   function sdk(){if(!sdkP)sdkP=(window.firebase&&window.firebase.firestore?Promise.resolve():load(SDK+"firebase-app-compat.js").then(function(){return Promise.all([load(SDK+"firebase-auth-compat.js"),load(SDK+"firebase-firestore-compat.js")])}))
       .then(function(){var app=firebase.apps.length?firebase.app():firebase.initializeApp(CFG);var fs=firebase.firestore();try{fs.settings({ignoreUndefinedProperties:true,merge:true})}catch(e){}
+        // Zwischenspeicher auf dem Gerät: Daten kommen beim nächsten Öffnen sofort aus dem Speicher, vom Server nur Änderungen
+        try{if(fs.enablePersistence)fs.enablePersistence({synchronizeTabs:true}).catch(function(){})}catch(e){}
         ctx={app:app,fs:fs,auth:firebase.auth()};return ctx});return sdkP}
   function currentUser(){return sdk().then(function(c){return new Promise(function(r){var un=c.auth.onAuthStateChanged(function(u){un();r(u)})})})}
   async function profile(uid){var c=await sdk();try{var d=await c.fs.collection("users").doc(uid).get();return d.exists?d.data():null}catch(e){return null}}
@@ -750,7 +798,7 @@ function trySync(){ if(ST.synced||!ST.dbReady||!ST.srv||!(H().canSync?H().canSyn
   if(!P.length) return;
   storeGames(P).then(function(r){ if(r!=="db"){ ST.synced=false; return; } var n=P.length; logLine(true,n+" Spielbericht"+(n===1?"":"e")+" von diesem Gerät in die Datenbank übernommen: "+P.map(function(g){return dd(g.date)+" "+esc(g.home)+" – "+esc(g.away);}).join(", ")); toast(n+" Spielbericht"+(n===1?"":"e")+" in die Datenbank übernommen"); }).catch(function(){ ST.synced=false; }); }
 function H(){ return window.MKHost||{}; }
-function toast(t){ if(H().toast) H().toast(t); }
+function toast(t){ if(/nicht möglich|Fehler|fehlgeschlagen/i.test(String(t)))FX_ERR=true; if(H().toast) H().toast(t); }
 function admin(){ return H().canAdmin? !!H().canAdmin() : true; }
 function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
 function fmt(x,d){ return x.toFixed(d==null?1:d).replace(".",","); }
@@ -976,31 +1024,40 @@ function render(){
    (isOwn?'<p class="note" style="margin:-4px 0 12px">Ausgewertet aus den offiziellen Spielberichten – wie bei den Gegnern. '+(showPl?'Werte einzelner Spielerinnen sieht nur der Trainerstab.':'Hier stehen nur Mannschaftswerte.')+'</p>':'')+
    '<div class="panel">'+(n<3?'<p class="ga-warn">Nur '+n+' Spielbericht'+(n===1?"":"e")+'. Ein erster Eindruck, noch kein Muster.</p>':'')+
      '<div class="ga-kpis">'+k.map(function(x){return '<div class="ga-kpi"><b>'+x[0]+'</b><span>'+x[1]+'</span></div>';}).join("")+'</div>'+
-     '<h3 style="margin:16px 0 8px">Das fällt auf</h3><ul class="ga-ins">'+insights(r).map(function(x){return "<li>"+x+"</li>";}).join("")+'</ul></div>'+sx("einordnung")+
-   (showPl?'<div class="panel"><h3 style="margin:0 0 8px">Spielerinnen</h3><div class="ga-chart" id="gaScor"></div>'+(ad?'<div class="ga-row"><button class="btn small" data-ga="png:gaScor">Grafik als Bild</button></div>':'')+
-     '<div class="ga-tbl" style="margin-top:10px">'+playersTable()+'</div><p class="note" style="margin-top:6px">Spiele zählt jeden Eintrag im Spielbericht, auch ohne Einsatz.</p></div>':'')+sx("kader")+
-   '<div class="panel"><h3 style="margin:0 0 8px">Wann fallen die Tore?</h3><div class="ga-chart" id="gaPh"></div>'+(ad?'<div class="ga-row"><button class="btn small" data-ga="png:gaPh">Grafik als Bild</button></div>':'')+
+     '<h3 style="margin:16px 0 8px">Das fällt auf</h3><ul class="ga-ins">'+(function(I){var li=function(x){return "<li>"+x+"</li>"};return I.slice(0,5).map(li).join("")+'</ul>'+(I.length>5?'<details class="ga-more"><summary>'+(I.length-5)+' weitere Auffälligkeiten</summary><ul class="ga-ins">'+I.slice(5).map(li).join("")+'</ul></details>':'')})(insights(r))+gaTop(r,showPl)+'</div>'+
+   gaFold("ein","Einordnung in die Liga",sx("einordnung"))+
+   gaFold("pl","Spielerinnen im Detail",(showPl?'<div class="panel"><h3 style="margin:0 0 8px">Spielerinnen</h3><div class="ga-chart" id="gaScor"></div>'+(ad?'<div class="ga-row"><button class="btn small" data-ga="png:gaScor">Grafik als Bild</button></div>':'')+
+     '<div class="ga-tbl" style="margin-top:10px">'+playersTable()+'</div><p class="note" style="margin-top:6px">Spiele zählt jeden Eintrag im Spielbericht, auch ohne Einsatz.</p></div>':'')+sx("kader"))+
+   gaFold("tor","Torphasen und Spielverläufe",'<div class="panel"><h3 style="margin:0 0 8px">Wann fallen die Tore?</h3><div class="ga-chart" id="gaPh"></div>'+(ad?'<div class="ga-row"><button class="btn small" data-ga="png:gaPh">Grafik als Bild</button></div>':'')+
      '<p class="note" style="margin-top:8px">Stand nach 10 Minuten: '+r.games.map(function(g){return '<span class="'+(g.at10[0]<g.at10[1]?"neg":"")+'">'+g.at10[0]+":"+g.at10[1]+"</span>";}).join(" · ")+
      (r.to.length?'. Auszeiten in Minute '+r.to.slice().sort(function(a,b){return a-b;}).map(function(s){return Math.floor(s/60);}).join(", "):'')+'.</p></div>'+sx("verlauf")+
    '<div class="panel"><h3 style="margin:0 0 8px">Spielverläufe</h3><div class="ga-row" style="margin:0 0 8px"><select data-ga="game" aria-label="Spiel wählen"><option value="all">Alle Spiele</option>'+
      r.games.map(function(g){return '<option value="'+g.id+'"'+(String(g.id)===ST.game?" selected":"")+'>ST'+g.st+' '+dd(g.date)+' '+esc(g.opp)+' '+g.gf+':'+g.ga+'</option>';}).join("")+'</select></div><div class="ga-chart" id="gaCur"></div>'+
-     (ad?'<div class="ga-row"><button class="btn small" data-ga="png:gaCur">Grafik als Bild</button></div>':'')+'</div>'+sx("taktik")+
-   '<div class="panel"><h3 style="margin:0 0 8px">Ergebnisse</h3><div class="ga-tbl"><table><tr><th>ST</th><th>Datum</th><th>Gegner</th><th></th><th class="n">Ergebnis</th><th class="n">Halbzeit</th><th class="n">tiefster Stand</th>'+(ad?'<th>Bericht</th>':'')+'</tr>'+
+     (ad?'<div class="ga-row"><button class="btn small" data-ga="png:gaCur">Grafik als Bild</button></div>':'')+'</div>'+sx("taktik"))+
+   gaFold("erg","Ergebnisse und Vergleich"+(ad?" · Notizen":""),'<div class="panel"><h3 style="margin:0 0 8px">Ergebnisse</h3><div class="ga-tbl"><table><tr><th>ST</th><th>Datum</th><th>Gegner</th><th></th><th class="n">Ergebnis</th><th class="n">Halbzeit</th><th class="n">tiefster Stand</th>'+(ad?'<th>Bericht</th>':'')+'</tr>'+
      r.games.map(function(g){return '<tr><td>'+(g.comp==="Pokal"?"Pokal":g.st)+'</td><td>'+dd(g.date)+'</td><td>'+esc(g.opp)+'</td><td>'+(g.home?"H":"A")+'</td><td class="n"><b>'+g.gf+':'+g.ga+'</b></td><td class="n '+(g.hf<g.ha?"neg":"")+'">'+g.hf+':'+g.ha+'</td><td class="n '+(g.minD<0?"neg":"")+'">'+g.minD+'</td>'+(ad?'<td>'+(g.pdf?'<a href="'+esc(g.pdf)+'" target="_blank" rel="noopener">PDF</a>':'')+'</td>':'')+'</tr>';}).join("")+'</table></div></div>'+
    '<div class="ga-two">'+(isOwn?'<div class="panel"><h3 style="margin:0 0 8px">Heim und auswärts</h3><p>'+[haLine(r,true),haLine(r,false)].filter(Boolean).join("<br>")+'</p></div>':'<div class="panel"><h3 style="margin:0 0 8px">Gegen uns</h3>'+(own.length?'<p>'+own.map(function(g){return dd(g.date)+": "+esc(g.home)+" – "+esc(g.away)+" <b>"+g.score[0]+":"+g.score[1]+"</b>";}).join("<br>")+'</p>':'<p>Diese Saison noch kein Spiel gegen '+esc(r.team)+'.</p>')+
      (common.length?'<p><b>Gemeinsame Gegner</b><br>'+common.map(function(c){ var us=c.o.home===OWN?c.o.score[0]:c.o.score[1], th=c.o.home===OWN?c.o.score[1]:c.o.score[0]; return esc(c.g.opp)+": "+esc(r.team)+" "+c.g.gf+":"+c.g.ga+", wir "+us+":"+th; }).join("<br>")+'</p>':'')+'</div>')+
-     (ad?'<div class="panel"><h3 style="margin:0 0 8px">Trainer-Notizen</h3><textarea data-ga="notes" placeholder="Abwehrsystem, Auslösungen, Torhüterin … aus Video und eigener Statistik">'+esc(notes)+'</textarea><p class="note">Nur für Admin und Trainer sichtbar, gespeichert auf diesem Gerät.</p></div>':'')+'</div>'+
-   (ad?'<div class="panel"><h3 style="margin:0 0 8px">Spielberichte hinzufügen</h3>'+
+     (ad?'<div class="panel"><h3 style="margin:0 0 8px">Trainer-Notizen</h3><textarea data-ga="notes" placeholder="Abwehrsystem, Auslösungen, Torhüterin … aus Video und eigener Statistik">'+esc(notes)+'</textarea><p class="note">Nur für Admin und Trainer sichtbar, gespeichert auf diesem Gerät.</p></div>':'')+'</div>')+
+   (ad?gaFold("add","Spielberichte hinzufügen und verwalten",'<div class="panel"><h3 style="margin:0 0 8px">Spielberichte hinzufügen</h3>'+
      '<div class="ga-row" style="margin-top:0"><label class="btn primary" style="display:inline-flex;align-items:center;gap:6px">PDFs auswählen<input type="file" accept="application/pdf,.pdf,.php" multiple data-ga="pdf" style="display:none"></label></div>'+
      '<div class="ga-row"><input type="url" data-ga="link" placeholder="Link zum Spielbericht (handball360 …)" style="flex:1 1 240px;min-width:0;font:inherit;font-size:14px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink)"><button class="btn" data-ga="fetch">Abrufen</button></div>'+
      '<p class="note" style="margin-top:8px">Mehrere PDFs auf einmal möglich (auch Dateien „dhb_acta_completa_pdf.php“ direkt aus handball360). Ein Bericht, der schon da ist, wird ersetzt. '+(H().db&&H().db()?'Gespeichert wird in der Datenbank, Lucas sieht neue Berichte sofort.':'Gespeichert wird auf diesem Gerät. Für die Mannschaft danach unter Verwaltung eine neue Version exportieren.')+'</p>'+
      '<ul id="gaLog" class="note" style="margin:8px 0 0;padding-left:18px">'+logHtml()+'</ul>'+(LOG.length?'<div class="ga-row"><button class="btn small" data-ga="clearlog">Protokoll leeren</button></div>':'')+
-     manageHtml()+'</div>':'')+
+     manageHtml()+'</div>'):'')+
    '';
-  var scEl=ROOT.querySelector("#gaScor"); if(scEl) scEl.innerHTML=cScorers(r,width("gaScor"));
-  ROOT.querySelector("#gaPh").innerHTML=cPhases(r,width("gaPh"));
-  ROOT.querySelector("#gaCur").innerHTML=cCurve(r,ST.game,width("gaCur"));
+  gaDraw(r);
+  [].forEach.call(ROOT.querySelectorAll("details.ga-fold"),function(d){d.addEventListener("toggle",function(){FOLD[d.dataset.fold]=d.open;if(d.open)gaDraw(R)})});
 }
+// Gegner kompakt: oben das Kurzprofil, alles Weitere in aufklappbaren Abschnitten (Zustand bleibt beim Gegnerwechsel)
+var FOLD={};
+function gaFold(id,title,html){if(!html)return "";return '<details class="ga-fold" data-fold="'+id+'"'+(FOLD[id]?" open":"")+'><summary class="panel"><span>'+esc(title)+'</span></summary>'+html+'</details>'}
+function gaDraw(r){function vis(id){var e=ROOT.querySelector("#"+id);return e&&e.offsetParent!==null?e:null}
+  var e;if((e=vis("gaScor"))&&!e.innerHTML)e.innerHTML=cScorers(r,width("gaScor"));
+  if((e=vis("gaPh"))&&!e.innerHTML)e.innerHTML=cPhases(r,width("gaPh"));
+  if((e=vis("gaCur"))&&!e.innerHTML)e.innerHTML=cCurve(r,ST.game,width("gaCur"))}
+function gaTop(r,showPl){if(!showPl)return "";var pl=(r.plist||[]).filter(function(p){return p.goals>0}).slice(0,3);if(!pl.length)return "";
+  return '<h3 style="margin:16px 0 8px">Torschützinnen</h3><ul class="ga-ins">'+pl.map(function(p){return '<li><b>#'+esc(p.nr)+' '+esc(p.name)+'</b> · '+p.goals+' Tore · Ø '+fmt(p.goals/Math.max(p.games,1))+(p.pg?' · '+p.pg+' × 7m':'')+'</li>'}).join("")+'</ul>'}
 function manageHtml(){
   var gs=DATA.games.slice().sort(function(a,b){ var pa=a.note&&/^Prüfen/.test(a.note)?0:1, pb=b.note&&/^Prüfen/.test(b.note)?0:1; return pa-pb||b.date.localeCompare(a.date); });
   var bad=gs.filter(function(g){return g.note&&/^Prüfen/.test(g.note);}).length;
@@ -1165,7 +1222,7 @@ async function xPdf(pages){ // mehrseitiges PDF aus JPEG-Seiten, ohne Bibliothek
 function xOpts(){ var staff=!!ST.xins||!!ST.xnotes; return {ins:!!ST.xins,notes:!!ST.xnotes,staff:staff}; }
 function xName(o,ext){ var d=new Date().toISOString().slice(0,10); return (R.team===OWN?"Eigene_Auswertung_":"Gegneranalyse_")+slug(R.team)+(o.staff?"_Trainerstab":"_Mannschaft")+"_"+d+"."+ext; }
 async function exportFull(kind,btn){
-  if(!R) return; var o=xOpts(), old=btn.textContent; btn.disabled=true; btn.textContent="Wird erstellt …";
+  if(!R) return; var o=xOpts(), old=btn.textContent; fxBusy(btn);btn.textContent="Wird erstellt …";
   try{ try{ if(document.fonts&&document.fonts.ready) await document.fonts.ready; }catch(e){}
     var B=await xBlocks(o);
     if(kind==="pdf"){ save(await xPdf(xPages(B,o.staff)),xName(o,"pdf")); }
@@ -1173,7 +1230,7 @@ async function exportFull(kind,btn){
     else { var f=new File([await xPdf(xPages(B,o.staff))],xName(o,"pdf"),{type:"application/pdf"});
       if(navigator.canShare&&navigator.canShare({files:[f]})) await navigator.share({files:[f],title:(R.team===OWN?"Eigene Auswertung ":"Gegneranalyse ")+R.team}); else save(f,f.name); } }
   catch(err){ if(!err||err.name!=="AbortError") toast("Export nicht möglich: "+((err&&err.message)||err)); }
-  finally{ btn.disabled=false; btn.textContent=old; }
+  finally{fxDone(btn,old);}
 }
 function exportPanel(){
   var ad=admin(), o=xOpts();
@@ -1273,7 +1330,7 @@ function onChange(e){
   else if(t.dataset.ga==="file"){ var f=t.files[0]; if(!f) return; f.text().then(function(s){ var r=merge(JSON.parse(s)); render(); toast(r[0]+" neue, "+r[1]+" aktualisierte Spielberichte übernommen"); }).catch(function(err){ toast("Einspielen fehlgeschlagen: "+err.message); }); }
 }
 function onInput(e){ var t=e.target; if(t.dataset&&t.dataset.ga==="notes"&&R){ try{ localStorage.setItem("mk2_gegner_notiz_"+R.team,t.value); }catch(err){} } }
-var rz=null; function onResize(){ clearTimeout(rz); rz=setTimeout(function(){ if(ROOT&&ROOT.isConnected&&R){ if(ROOT.querySelector("#gaScor")) ROOT.querySelector("#gaScor").innerHTML=cScorers(R,width("gaScor")); ROOT.querySelector("#gaPh").innerHTML=cPhases(R,width("gaPh")); ROOT.querySelector("#gaCur").innerHTML=cCurve(R,ST.game,width("gaCur")); } },200); }
+var rz=null; function onResize(){ clearTimeout(rz); rz=setTimeout(function(){ if(ROOT&&ROOT.isConnected&&R){ ["gaScor","gaPh","gaCur"].forEach(function(id){var e=ROOT.querySelector("#"+id);if(e)e.innerHTML=""}); gaDraw(R); } },200); }
 window.MKOpp={
   mount:function(el){
     ROOT=el; ROOT.classList.add("ga"); subscribe();
@@ -1475,32 +1532,36 @@ async function showDash(){
   TEAM=null;MY_P=null;PROFILES=null;COACH=null;RSVP={};
   $("coachProfile").hidden=true;$("cpOut").innerHTML="";$("cpSel").innerHTML="";$("meBox").hidden=true;$("planBox").hidden=true;$("newBanner").hidden=true;$("rsvpBox").hidden=true;
   $("adminBody").innerHTML='<p class="sub">Zugänge, Rollen, Namensabgleich und Spielerinnenprofile.</p><button class="btn primary" id="adminOpen" type="button">Verwaltung öffnen</button>';$("adminOpen").onclick=openAdmin;
-  $("login").hidden=true;$("setup").hidden=true;$("dash").hidden=false;
+  $("login").hidden=true;$("setup").hidden=true;$("dash").hidden=false;document.body.classList.add("loading");   // Lade-Platzhalter bis die Daten da sind
+  setTimeout(function(){document.body.classList.remove("loading")},15000);
   $("whoName").textContent=SES.u+(SES.role?" · "+(ROLES[SES.role]||SES.role):"");
   buildTabbar();
   if(SES.role==="scout"){$("adminBox").hidden=true;
     PUB=await fetch("gegner_daten.json",{cache:"no-cache"}).then(function(r){return r.ok?r.json():null}).catch(function(){return null});
-    if(location.hash!=="#scouting")location.replace("#scouting");else route();return}
+    document.body.classList.remove("loading");if(location.hash!=="#scouting")location.replace("#scouting");else route();return}
   $("adminBox").hidden=!isAdmin();$("toolBox").hidden=!isCoach();
   $("tvTitle").textContent=isCoach()?"Team":"Ich";$("tvSub").textContent=isCoach()?"Saison, Teamwerte, Termine und alle Werkzeuge für den Trainerstab.":"Deine Werte und deine komplette Auswertung.";
   $("nextLink").onclick=function(){if(window.MKOpp&&MKOpp.select)MKOpp.select(null)};
+  // alles gleichzeitig anstoßen statt nacheinander (spürbar schnellerer Start)
+  function bg(p){p.catch(function(){});return p}
+  var pCoach=isCoach()?bg(loadCoachData()):null,pRsvp=bg(loadRsvp());VB.loaded=false;var pVb=bg(vbLoad());
   PUB=await fetch("gegner_daten.json",{cache:"no-cache"}).then(function(r){return r.ok?r.json():null}).catch(function(){return null});
   if(PUB&&isCoach())subscribeUploads();
   var FEHL=[];function safe(name,fn){try{fn()}catch(e){FEHL.push(name);console.error(name,e)}}
   if(PUB)safe("Spielberichte",function(){renderPublic(PUB)});
   try{
-    if(isCoach()){COACH=await loadCoachData();var pub=await publish(COACH);TEAM=pub.team;PROFILES=pub.profiles}
+    if(isCoach()){COACH=await pCoach;var pub=await publish(COACH);TEAM=pub.team;PROFILES=pub.profiles}
     else{TEAM=decDoc(await CTX.fs.doc("team/summary").get());
       // hochgeladene Spielberichte, vom Trainerstab in team/summary übernommen
       if(TEAM&&PUB&&((TEAM.upl&&TEAM.upl.length)||(TEAM.uplDel&&TEAM.uplDel.length))){var dl={};(TEAM.uplDel||[]).forEach(function(k){dl[k]=1});UPL={games:TEAM.upl||[],del:dl};pubApply();pubRerender()}}
   }catch(e){$("stand").textContent="Teamdaten konnten nicht geladen werden: "+fbErr(e)}
-  try{await loadRsvp()}catch(e){FEHL.push("Rückmeldungen laden");console.error(e)}
-  VB.loaded=false;try{await vbLoad()}catch(e){console.error(e)}
+  try{await pRsvp}catch(e){FEHL.push("Rückmeldungen laden");console.error(e)}
+  try{await pVb}catch(e){console.error(e)}
   if(PUB)safe("Spielberichte",function(){renderPublic(PUB)});
   safe("Teamwerte",renderTeam);
   try{await renderMe()}catch(e){FEHL.push("Mein Bereich");console.error(e)}
   if(isCoach()){safe("Rückmeldungen",renderCoachRsvp);safe("Profilansicht",fillCoachProfile)}
-  safe("Ansicht",route);
+  document.body.classList.remove("loading");safe("Ansicht",route);
   safe("Neuigkeiten",newSince);
   if(FEHL.length){var st=$("stand");st.textContent=(st.textContent?st.textContent+" ":"")+"Nicht geladen: "+FEHL.filter(function(x,i,a){return a.indexOf(x)===i}).join(", ")+" – bitte Seite neu laden oder Bescheid geben."}
 }
@@ -1869,7 +1930,7 @@ async function lvBlocks(staff,custom){
   return B;
 }
 async function lvExport(kind,btn){
-  var X=window.MKOpp&&MKOpp.x,old=btn.textContent,staff=kind==="pdfr";if(staff)kind="pdf";btn.disabled=true;btn.textContent="Wird erstellt …";
+  var X=window.MKOpp&&MKOpp.x,old=btn.textContent,staff=kind==="pdfr";if(staff)kind="pdf";fxBusy(btn);btn.textContent="Wird erstellt …";
   try{try{if(document.fonts&&document.fonts.ready)await document.fonts.ready}catch(e){}
     var cup=LV.comp==="pokal",P=lgParts(LV.comp,true),SEC=P.tab.concat(P.stat,staff?P.rang:[]).map(function(x){return [x[1],x[2]]});
     var HD=cup?{eyebrow:"POKALSTATISTIK",title:cupName(),sub:"Pokal Frauen · HV Saar"+(PUB&&PUB.season?" · Saison "+PUB.season:"")+" · "+P.gs.length+" Spielberichte",staffNote:"Mit Ranglisten – für den Trainerstab",note:"Aus den offiziellen Spielberichten berechnet · Spiele und Spielerinnen von Moskitos 2 fett"}:null;
@@ -1879,7 +1940,7 @@ async function lvExport(kind,btn){
     else{var f=new File([await X.pdf(X.pages(B,staff))],name+".pdf",{type:"application/pdf"});
       if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:cup?"Pokalstatistik":"Ligastatistik Oberliga Frauen"});else X.save(f,f.name)}}
   catch(err){if(!err||err.name!=="AbortError")alert("Export nicht möglich: "+((err&&err.message)||err))}
-  finally{btn.disabled=false;btn.textContent=old}}
+  finally{fxDone(btn,old);}}
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-lvx]");if(b)lvExport(b.dataset.lvx,b)});
 /* ---------- Pokal (Opel Deckert Cup | Pokal Frauen) aus gegner_daten.json → cup ---------- */
 var POKAL_RUNDEN=["Sechzehntelfinale","Achtelfinale","Viertelfinale","Halbfinale","Finale"];
@@ -1988,13 +2049,16 @@ function renderBerichte(){var cup=BV.comp==="pokal",all=brAll();
     '<div class="br-f"><label>'+(cup?'Runde':'Spieltag')+'<select data-brst><option value="">Alle</option>'+keys.map(function(k){return '<option value="'+esc(k)+'"'+(String(k)===BV.st?" selected":"")+'>'+(cup?esc(k):k+'. Spieltag')+'</option>'}).join("")+'</select></label>'+
     '<label>Mannschaft<select data-brteam><option value="">Alle</option>'+TL.map(function(t){return '<option'+(t===BV.team?" selected":"")+'>'+esc(t)+'</option>'}).join("")+'</select></label></div></div>';
   if(isCoach())h+=fbPanel();
-  h+='<div id="brList">';var cur=null;
-  gs.forEach(function(g){var key=brKey(g);if(key!==cur){if(cur!==null)h+='</div>';cur=key;h+='<div class="panel lg-sec"><h2>'+esc(key)+'</h2>'}
+  // ohne Filter: die zwei neuesten Spieltage offen, ältere eingeklappt („8. Spieltag · 4 Spiele“)
+  h+='<div id="brList">';var cur=null,gi=-1,fold=!BV.st&&!BV.team,cnt={},close="</div>";gs.forEach(function(g){var k=brKey(g);cnt[k]=(cnt[k]||0)+1});
+  gs.forEach(function(g){var key=brKey(g);if(key!==cur){if(cur!==null)h+=close;cur=key;gi++;
+      if(fold&&gi>=2){close="</details>";h+='<details class="panel lg-sec br-st"><summary><h2>'+esc(key)+'</h2><span class="sub">'+cnt[key]+' Spiel'+(cnt[key]===1?'':'e')+'</span></summary>'}
+      else{close="</div>";h+='<div class="panel lg-sec"><h2>'+esc(key)+'</h2>'}}
     var w=g.score[0]>g.score[1]?0:g.score[0]<g.score[1]?1:-1,own=g.home===OWN||g.away===OWN,ht=g.ht||["–","–"];
     h+='<details class="br-g'+(own?" pk-own":"")+'" data-brid="'+esc(g.id)+'"><summary><span class="br-m"><span class="sub">'+dd(g.date)+'</span> '+(w===0?'<b>':'')+esc(shortName(g.home))+(w===0?'</b>':'')+' – '+(w===1?'<b>':'')+esc(shortName(g.away))+(w===1?'</b>':'')+'</span><span class="br-s"><b>'+g.score[0]+':'+g.score[1]+'</b> <span class="sub">('+ht[0]+':'+ht[1]+')</span></span></summary><div class="br-body"></div></details>'});
-  if(cur!==null)h+='</div>';if(!gs.length)h+='<div class="panel"><p class="sub">Keine Spiele für diese Auswahl.</p></div>';h+='</div>';
+  if(cur!==null)h+=close;if(!gs.length)h+='<div class="panel"><p class="sub">Keine Spiele für diese Auswahl.</p></div>';h+='</div>';
   $("brRoot").innerHTML=h;
-  if(BV.open){var d=$("brRoot").querySelector('details[data-brid="'+String(BV.open).replace(/"/g,"")+'"]');BV.open=null;if(d){d.open=true;setTimeout(function(){d.scrollIntoView({block:"start"})},60)}}}
+  if(BV.open){var d=$("brRoot").querySelector('details[data-brid="'+String(BV.open).replace(/"/g,"")+'"]');BV.open=null;if(d){d.open=true;var st=d.closest("details.br-st");if(st)st.open=true;setTimeout(function(){d.scrollIntoView({block:"start"})},60)}}}
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-brfull]");if(!b)return;var d=b.closest(".br-g"),g=d&&brFind(d.dataset.brid);if(!g)return;
   var box=d.querySelector(".br-full");if(box.innerHTML){box.innerHTML="";b.textContent="Ganze Auswertung";return}box.innerHTML=brDetail(g,0);b.textContent="Weniger anzeigen"});
 document.addEventListener("toggle",function(e){var d=e.target;if(!d||!d.classList||!d.classList.contains("br-g")||!d.open)return;var b=d.querySelector(".br-body");if(b.innerHTML)return;
@@ -2114,7 +2178,7 @@ function brGameSections(g){var tab=brDetail(g,true),host=document.createElement(
   var S=[["Spielverlauf",brCurve(g)],["Kennzahlen Heim / Gast",t?t.outerHTML:""],["Tore je 10 Minuten",brPhases(g)],["Torschützinnen",brScorerTable(g,"home")+brScorerTable(g,"away")]];
   return S.concat(brExtraSections(g))}
 async function brExport(kind,btn,gid){
-  var X=window.MKOpp&&MKOpp.x,old=btn.textContent;btn.disabled=true;btn.textContent="Wird erstellt …";
+  var X=window.MKOpp&&MKOpp.x,old=btn.textContent;fxBusy(btn);btn.textContent="Wird erstellt …";
   try{try{if(document.fonts&&document.fonts.ready)await document.fonts.ready}catch(e){}
     var B,name,title,all=brAll(),staff=false,cup=BV.comp==="pokal";
     if(gid){var g=brFind(gid);if(!g)throw new Error("Spiel nicht gefunden");
@@ -2135,7 +2199,7 @@ async function brExport(kind,btn,gid){
     else{var f=new File([await X.pdf(X.pages(B,staff))],name+".pdf",{type:"application/pdf"});
       if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:title});else X.save(f,f.name)}}
   catch(err){if(!err||err.name!=="AbortError")alert("Export nicht möglich: "+((err&&err.message)||err))}
-  finally{btn.disabled=false;btn.textContent=old}}
+  finally{fxDone(btn,old);}}
 function brExportItems(gid){var sh=!!(navigator.canShare&&navigator.share),a=gid?' data-gid="'+esc(gid)+'"':'';
   return [['data-brx="pdf"'+a,gid?"Auswertung als PDF":"Ergebnisübersicht als PDF"],['data-brx="png"'+a,"Als Bild (PNG)"],sh?['data-brx="share"'+a,"Teilen …"]:null]}
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-brx]");if(b)brExport(b.dataset.brx,b,b.dataset.gid||null)});
@@ -2657,10 +2721,19 @@ function renderScouting(){var root=$("scRoot");if(!root)return;if(!scCan()){root
     '<p class="sub" style="margin-top:10px">Hochgeladen: '+SCD.ber.length+' Bericht'+(SCD.ber.length===1?'':'e')+'.</p></section>';
   else h+='<section class="panel lg-sec"><h2>So wird gerechnet</h2>'+scCalcHtml()+'</section><section class="panel lg-sec"><h2>Legende der Tabellen</h2>'+scLegendHtml()+'</section>';
   root.innerHTML=h}
+// Banner/Fehlende Berichte brauchen nur das Gedächtnis (sc_spieler/_fehlend mit „have“ = vorhandene RL/VL-Berichte).
+// Die vollen Scouting-Daten (alle Berichte) lädt erst das Scouting – das hat den Start spürbar gebremst.
+function fbSubscribe(){if(SCD.fsub||SCD.sub||!CTX||!scCan())return;SCD.fsub=true;
+  CTX.fs.collection("sc_spieler").doc("_fehlend").onSnapshot(function(d){SCD.sp=SCD.sp||{};SCD.sp._fehlend=d.exists?d.data():null;
+    if(!SCD.sp._fehlend||!SCD.sp._fehlend.have)scSubscribe();   // einmalig: Liste der vorhandenen Berichte aufbauen
+    if(location.hash!=="#scouting"){fbHint();if(document.getElementById("fbBox"))fbRefresh()}},function(e){SCD.err=e&&e.code})}
+// vorhandene RL/VL-Berichte ins Gedächtnis übernehmen (nach dem Laden der vollen Scouting-Daten)
+function fbSyncHave(){if(!SCD.ber||!SCD.ber.length)return;var S=fbStand(),add=0;S.have=S.have||{};
+  SCD.ber.forEach(function(g){if(g&&g.id&&!S.have[g.id]){S.have[g.id]=1;add++}});if(add||!(SCD.sp&&SCD.sp._fehlend&&SCD.sp._fehlend.have))fbSave(S)}
 // Firestore: Scout-Daten und hochgeladene Berichte
 function scSubscribe(){if(SCD.sub||!CTX||!scCan())return;SCD.sub=true;var fs=CTX.fs;
   fs.collection("sc_spieler").onSnapshot(function(snap){var m={};snap.docs.forEach(function(d){m[d.id]=d.data()});SCD.sp=m;if(location.hash==="#scouting")renderScouting();else{fbHint();if(document.getElementById("fbBox"))fbRefresh()}},function(e){SCD.err=e&&e.code});
-  fs.collection("sc_berichte").onSnapshot(function(snap){SCD.ber=snap.docs.map(function(d){try{return MKFB.dec(d)}catch(e){return null}}).filter(Boolean);if(location.hash==="#scouting"){renderScouting();scMirror()}else{fbHint();if(document.getElementById("fbBox"))fbRefresh()}},function(e){SCD.err=e&&e.code})}
+  fs.collection("sc_berichte").onSnapshot(function(snap){SCD.ber=snap.docs.map(function(d){try{return MKFB.dec(d)}catch(e){return null}}).filter(Boolean);fbSyncHave();if(location.hash==="#scouting"){renderScouting();scMirror()}else{fbHint();if(document.getElementById("fbBox"))fbRefresh()}},function(e){SCD.err=e&&e.code})}
 // Trainerstab: in der Spielanalyse hochgeladene Berichte auch den Scouts geben
 function scMirror(){if(!isCoach()||!UPL||SCD.mirrored)return;SCD.mirrored=true;var have={};SCD.ber.forEach(function(g){have[String(g.nr||g.id)]=1});
   var base={};((PUB&&PUB.__base&&PUB.__base.games)||[]).forEach(function(g){base[String(g.nr||g.id)]=1});
@@ -2691,9 +2764,9 @@ function fbHeute(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth
 function fbVorbei(date,label){var h=fbHeute();if(!date)return true;if(date<h)return true;if(date>h)return false;
   var m=String(label||"").match(/(\d{1,2}):(\d{2})/),now=new Date(),min=now.getHours()*60+now.getMinutes();return min>=(m?+m[1]*60+ +m[2]+120:20*60)}
 // Gedächtnis: in der Datenbank (sc_spieler/_fehlend, für alle Geräte, Trainerstab und Scouts) und zusätzlich auf dem Gerät
-function fbStand(){var s=null;try{s=JSON.parse(localStorage.getItem("mk2_fehlend")||"null")}catch(e){}s=s||{};s.fremd=s.fremd||{};s.offen=s.offen||{};s.nix=s.nix||{};
+function fbStand(){var s=null;try{s=JSON.parse(localStorage.getItem("mk2_fehlend")||"null")}catch(e){}s=s||{};s.fremd=s.fremd||{};s.offen=s.offen||{};s.nix=s.nix||{};s.have=s.have||{};
   var r=(SCD&&SCD.sp&&SCD.sp._fehlend)||null;
-  if(r){Object.keys(r.fremd||{}).forEach(function(k){s.fremd[k]=1});
+  if(r){Object.keys(r.fremd||{}).forEach(function(k){s.fremd[k]=1});Object.keys(r.have||{}).forEach(function(k){s.have[k]=1});
     Object.keys(r.offen||{}).forEach(function(k){if(!s.offen[k]||r.offen[k]>s.offen[k])s.offen[k]=r.offen[k]});
     Object.keys(r.nix||{}).forEach(function(k){if(!s.nix[k]||r.nix[k]>s.nix[k])s.nix[k]=r.nix[k]});
     if(r.paket&&(!s.paket||r.paket.t>s.paket.t))s.paket=r.paket}
@@ -2701,7 +2774,7 @@ function fbStand(){var s=null;try{s=JSON.parse(localStorage.getItem("mk2_fehlend
 function fbSave(s){var h=fbHeute();Object.keys(s.nix).forEach(function(k){if(!fbVor(s.nix[k],150))delete s.nix[k]});Object.keys(s.offen).forEach(function(k){if(s.offen[k]<h&&!fbVor(s.offen[k],30))delete s.offen[k]});
   try{localStorage.setItem("mk2_fehlend",JSON.stringify(s))}catch(e){}
   if(SCD&&SCD.sp)SCD.sp._fehlend=s;
-  if(CTX&&scCan())CTX.fs.collection("sc_spieler").doc("_fehlend").set({fremd:s.fremd,offen:s.offen,nix:s.nix,paket:s.paket||null,at:new Date().toISOString(),by:SES.u}).catch(function(){})}
+  if(CTX&&scCan())CTX.fs.collection("sc_spieler").doc("_fehlend").set({fremd:s.fremd,offen:s.offen,nix:s.nix,have:s.have||{},paket:s.paket||null,at:new Date().toISOString(),by:SES.u}).catch(function(){})}
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-fbretry]");if(!b)return;var S=fbStand();fbZurueck().forEach(function(k){delete S.nix[k]});
   if(SCD&&SCD.sp&&SCD.sp._fehlend)SCD.sp._fehlend.nix={};fbSave(S);fbRefresh();fbHint()});
 // Hinweis auf der Startseite (Trainerstab): fehlende Berichte
@@ -2714,10 +2787,11 @@ function fbVor(iso,n){var d=new Date(fbHeute()+"T12:00:00");d.setDate(d.getDate(
 // Welche Spielnummern sind schon da (offizielle Daten, Uploads Gegner und Scouting)?
 function fbKnown(){var K={};function add(g){if(g&&g.id)K[+g.id]=1}
   ((PUB&&PUB.games)||[]).forEach(add);(UPL&&UPL.games||[]).forEach(add);(SCD&&SCD.ber||[]).forEach(add);
+  var hv=(SCD&&SCD.sp&&SCD.sp._fehlend&&SCD.sp._fehlend.have)||{};Object.keys(hv).forEach(function(k){K[+k]=1});
   Object.keys((PUB&&PUB.ligen)||{}).forEach(function(k){(PUB.ligen[k].games||[]).forEach(add)});
   ((PUB&&PUB.cup&&PUB.cup.games)||[]).forEach(function(e){if(e.game&&e.game.score)K[+e.id]=1;else if(["kampflos","Freilos","Ergebnis"].indexOf(e.status)>=0)K[+e.id]=1});return K}
 // Liste der fehlenden Berichte: [{id,k}] – Oberliga und Pokal genau aus den Terminen, RL/VL durch Abtasten der Nummern
-function fbListe(){if(scCan())scSubscribe();var K=fbKnown(),S=fbStand(),h=fbHeute(),L=[],scan=(PUB&&PUB.scan)||{},coach=isCoach();
+function fbListe(){if(scCan())fbSubscribe();var K=fbKnown(),S=fbStand(),h=fbHeute(),L=[],scan=(PUB&&PUB.scan)||{},coach=isCoach();
   function frei(id,k){var sc=scan[k]||{};if(K[id]||S.fremd[id]||(sc.fremd||[]).indexOf(id)>=0)return false;var o=S.offen[id]||((sc.offen||{})[id]||{}).date;if(o&&o>h)return false;
     if(o===h&&(k==="RL"||k==="VL")&&new Date().getHours()<22)return false;   // Regional-/Verbandsliga: Spiele des Tages erst ab 22 Uhr
     var nv=S.nix[id];if(nv){if(nv.length>10){if(Date.now()-Date.parse(nv)<3*36e5)return false}else{if(fbVor(nv,7))return false;return 2}}return 1}
@@ -2792,7 +2866,7 @@ async function fbUpload(files){var S=fbStand(),h=fbHeute(),og=[],coach=isCoach()
         var frisch=d>=vbAdd(h,-3);   // Spiel ist gerade erst gewesen: Bericht wird oft erst später vervollständigt
         if(pid){if(d>h)S.offen[pid]=d;else S.nix[pid]=frisch?new Date().toISOString():h}fbLog(false,esc(f.name)+": "+(d>h?"noch nicht gespielt ("+dd(d)+d.slice(0,4)+")":"noch kein Spielverlauf im Bericht"+(frisch?" – wird in 3 Stunden wieder angeboten":"")));continue}
       var g=r.game;if(pid){g.id=pid;g.pdf=FB_URL+pid}delete S.nix[pid];delete S.offen[pid];
-      if(k==="RL"||k==="VL"||k==="3L"||!coach){if(k==="POKAL")continue;g.liga=k;await CTX.fs.collection("sc_berichte").doc(scDocId(g.nr||g.id)).set(MKFB.enc(g));SCD.ber=(SCD.ber||[]).filter(function(x){return String(x.nr||x.id)!==String(g.nr||g.id)}).concat([g])}
+      if(k==="RL"||k==="VL"||k==="3L"||!coach){if(k==="POKAL")continue;g.liga=k;await CTX.fs.collection("sc_berichte").doc(scDocId(g.nr||g.id)).set(MKFB.enc(g));if(g.id)S.have[g.id]=1;SCD.ber=(SCD.ber||[]).filter(function(x){return String(x.nr||x.id)!==String(g.nr||g.id)}).concat([g])}
       else og.push(g);
       nOk++;fbLog(true,({OL:"Oberliga",POKAL:"Pokal",RL:"Regionalliga",VL:"Verbandsliga","3L":"3. Liga"})[k]+" · "+dd(g.date)+" "+esc(g.home)+" – "+esc(g.away)+" "+g.score[0]+":"+g.score[1])}
     catch(e){fbLog(false,esc(f.name)+": "+esc(e&&e.code?fbErr(e):(e&&e.message)||"nicht lesbar"))}}
@@ -2824,7 +2898,7 @@ function scWatchExport(C){var L=C.all.filter(function(p){return scMeta(p.key).wa
   return '<table class="lgt"><tr><th>Spielerin</th><th>Status</th><th class="n">Sp</th><th class="n">T/Sp</th><th class="n">Score</th><th class="n">Rang</th></tr>'+L.map(function(p){var m=scMeta(p.key);return '<tr class="'+(p.own?"own":"")+'"><td>'+scName(p)+'</td><td>'+esc(m.status||"–")+'</td><td class="n">'+p.sp+'</td><td class="n">'+scFmt(p.tpg)+'</td><td class="n">'+scFmt(p.score,2)+'</td><td class="n">'+(p.rG||"–")+'</td></tr>'}).join("")+'</table>'+
     L.filter(function(p){return (scMeta(p.key).notes||[]).length}).map(function(p){var m=scMeta(p.key);return '<h3>'+esc(p.name)+' · '+esc(shortName(p.team))+'</h3><ul class="list">'+m.notes.slice().reverse().map(function(x){return '<li><span>'+esc(x.t)+' <span class="sub">('+esc(x.by||"")+', '+esc(x.d||"")+')</span></span></li>'}).join("")+'</ul>'}).join("")}
 // Export: what = all (Gesamtbericht) | view (aktuelle Ansicht/Profil/Woche)
-async function scExport(kind,btn){var X=window.MKOpp&&MKOpp.x,old=btn.textContent,what=btn.dataset.scw||"view";btn.disabled=true;btn.textContent="Wird erstellt …";
+async function scExport(kind,btn){var X=window.MKOpp&&MKOpp.x,old=btn.textContent,what=btn.dataset.scw||"view";fxBusy(btn);btn.textContent="Wird erstellt …";
   try{var C=scCompute(),S=[],head,name,note="Aus offiziellen Spielberichten berechnet · nur für den internen Gebrauch · Erklärung und Legende am Ende",stand=" · Stand "+((PUB&&PUB.updated)||""),cnt={};
     C.games.forEach(function(g){cnt[g.liga]=(cnt[g.liga]||0)+1});var ligen=scLigenSicht(cnt).map(function(l){return l.k+" ×"+scFmt(l.f,2)+" ("+(cnt[l.k]||0)+" Sp.)"}).join(" · ");
     var de=document.documentElement,th=de.getAttribute("data-theme");de.setAttribute("data-theme","light");
@@ -2847,7 +2921,7 @@ async function scExport(kind,btn){var X=window.MKOpp&&MKOpp.x,old=btn.textConten
     var B=await lvBlocks(false,{sections:S,head:head});
     if(kind==="pdf")X.save(await X.pdf(X.pages(B,false)),name+".pdf");else if(kind==="png")X.save(await X.blob(X.long(B,false),"image/png"),name+".png");
     else{var f=new File([await X.pdf(X.pages(B,false))],name+".pdf",{type:"application/pdf"});if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:head.title});else X.save(f,f.name)}}
-  catch(err){if(!err||err.name!=="AbortError")alert("Export nicht möglich: "+((err&&err.message)||err))}finally{btn.disabled=false;btn.textContent=old}}
+  catch(err){if(!err||err.name!=="AbortError")alert("Export nicht möglich: "+((err&&err.message)||err))}finally{fxDone(btn,old);}}
 function TODAY_ISO(){return new Date().toISOString().slice(0,10)}
 // Alle Spielerinnen als CSV (Excel: Semikolon, Dezimalkomma, UTF-8 mit BOM)
 function scCsv(){var C=scCompute(),n=function(x,d){return (Math.round(x*Math.pow(10,d))/Math.pow(10,d)).toFixed(d).replace(".",",")},q=function(s){s=String(s==null?"":s);return /[;"\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
@@ -2875,7 +2949,7 @@ document.addEventListener("input",function(e){var t=e.target;if(t&&t.hasAttribut
    Für den Trainerstab werden sie mit gegner_daten.json zusammengeführt (Spielberichte, Ligastatistik, Pokal, Startseite).
    Spielerinnen haben keinen Zugriff auf a_*: Der Trainer-Browser übernimmt die noch fehlenden Spiele in team/summary (upl, uplDel),
    die Spielerinnen führen sie daraus zusammen. */
-var UPL=null,UPL_SUB=false;
+var UPL=null,UPL_SUB=false,UPL_ALL=null;
 function pubApply(){if(!PUB)return;if(!PUB.__base)Object.defineProperty(PUB,"__base",{value:{games:PUB.games||[],cup:PUB.cup||null},enumerable:false});
   var U=UPL||{games:[],del:{}},map={},neu=0;PUB.__base.games.forEach(function(g){map[String(g.nr||g.id)]=g});
   var cupAdd={};U.games.forEach(function(g){if(g.comp==="Pokal"){cupAdd[String(g.id)]=g;if(g.nr)cupAdd[String(g.nr)]=g}else{var k=String(g.nr||g.id);if(!map[k])neu++;map[k]=g}});
@@ -2884,7 +2958,7 @@ function pubApply(){if(!PUB)return;if(!PUB.__base)Object.defineProperty(PUB,"__b
     return Object.assign({},e,{home:g.home||e.home,away:g.away||e.away,score:g.score,ht:g.ht,status:"gespielt",game:g,winner:g.score[0]!==g.score[1]?(g.score[0]>g.score[1]?g.home:g.away):e.winner})})});
   Object.defineProperty(PUB,"uplNeu",{value:neu,enumerable:false,configurable:true})}
 // Hochgeladene Spiele für Spielerinnen: nur, was nicht schon im Montags-Abruf steht (klein halten, team/summary < 1 MB)
-async function uploadsForPlayers(){var snap=await MKFB.ns(CTX.fs,"a_").collection("gegner").get(),all=snap.docs.map(function(d){return d.data()}),base={},del=[],out=[],size=0;
+async function uploadsForPlayers(){var all=UPL_ALL?await UPL_ALL:null;if(!all)all=(await MKFB.ns(CTX.fs,"a_").collection("gegner").get()).docs.map(function(d){return d.data()});var base={},del=[],out=[],size=0;   // nicht doppelt lesen: Ergebnis der laufenden Beobachtung nutzen
   ((PUB&&(PUB.__base?PUB.__base.games:PUB.games))||[]).forEach(function(g){base[String(g.nr||g.id)]=1});
   ((PUB&&PUB.__base&&PUB.__base.cup?PUB.__base.cup.games:(PUB&&PUB.cup&&PUB.cup.games))||[]).forEach(function(e){if(e.game&&e.game.events){base[String(e.id)]=1;if(e.nr)base[String(e.nr)]=1}});
   all.forEach(function(g){if(g&&g.deleted&&g.nr)del.push(String(g.nr))});
@@ -2893,12 +2967,12 @@ async function uploadsForPlayers(){var snap=await MKFB.ns(CTX.fs,"a_").collectio
   return {games:out,del:del.sort()}}
 function pubRerender(){try{renderPublic(PUB)}catch(e){}
   if(!$("dash").hidden){try{var v=curView();if(v==="spiele")renderBerichte();else if(v==="liga")renderLiga()}catch(e){}}}
-function subscribeUploads(){if(UPL_SUB||!isCoach()||!CTX)return;UPL_SUB=true;
-  try{MKFB.ns(CTX.fs,"a_").collection("gegner").onSnapshot(function(snap){var all=snap.docs.map(function(d){return d.data()}),del={};
+function subscribeUploads(){if(UPL_SUB||!isCoach()||!CTX)return;UPL_SUB=true;var uplFirst;UPL_ALL=new Promise(function(r){uplFirst=r});
+  try{MKFB.ns(CTX.fs,"a_").collection("gegner").onSnapshot(function(snap){var all=snap.docs.map(function(d){return d.data()}),del={};UPL_ALL=Promise.resolve(all);if(uplFirst){uplFirst(all);uplFirst=null}
     all.forEach(function(g){if(g&&g.deleted&&g.nr)del[String(g.nr)]=1});
     var first=UPL===null;UPL={games:all.filter(function(g){return g&&!g.deleted&&g.score&&g.events&&g.date}),del:del};pubApply();pubRerender();
     // neu hochgeladen, während das Team-Board offen ist → gleich für die Spielerinnen übernehmen
-    if(!first&&COACH)publish(COACH).catch(function(){})},function(){UPL_SUB=false})}catch(e){UPL_SUB=false}}
+    if(!first&&COACH)publish(COACH).catch(function(){})},function(){UPL_SUB=false;UPL_ALL=null;if(uplFirst){uplFirst(null);uplFirst=null}})}catch(e){UPL_SUB=false;UPL_ALL=null}}
 
 /* ---------- Gegneranalyse im Team-Board (für alle) ---------- */
 /* ---------- Spieltag-Mappe (#mappe): das nächste Spiel auf einen Blick ----------
@@ -2963,7 +3037,7 @@ function renderMappe(){var root=$("mpRoot");if(!root)return;var L=mpGames();
     mpSections(x,staff?"staff":"player").map(function(s){return '<section class="panel lg-sec"><h2>'+s[0]+'</h2>'+s[1]+'</section>'}).join("")}
 document.addEventListener("change",function(e){var t=e.target;if(t&&t.hasAttribute&&t.hasAttribute("data-mpgame")){MP.key=t.value;renderMappe()}});
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-mpx]");if(b)mpExport(b.dataset.mpx,b.dataset.mpv,b)});
-async function mpExport(kind,v,btn){var X=window.MKOpp&&MKOpp.x,old=btn.textContent;btn.disabled=true;btn.textContent="Wird erstellt …";
+async function mpExport(kind,v,btn){var X=window.MKOpp&&MKOpp.x,old=btn.textContent;fxBusy(btn);btn.textContent="Wird erstellt …";
   try{try{if(document.fonts&&document.fonts.ready)await document.fonts.ready}catch(e){}
     var x=mpGames().filter(function(g){return g.key===MP.key})[0];if(!x)throw new Error("Kein Spiel gewählt");
     var staff=v==="staff",title=(x.home?"Moskitos 2 – ":"")+shortName(x.opp)+(x.home?"":" – Moskitos 2");
@@ -2975,7 +3049,7 @@ async function mpExport(kind,v,btn){var X=window.MKOpp&&MKOpp.x,old=btn.textCont
     else{var f=new File([await X.pdf(X.pages(B,staff))],name+".pdf",{type:"application/pdf"});
       if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:"Spieltag "+title});else X.save(f,f.name)}}
   catch(err){if(!err||err.name!=="AbortError")alert("Export nicht möglich: "+((err&&err.message)||err))}
-  finally{btn.disabled=false;btn.textContent=old}}
+  finally{fxDone(btn,old);}}
 var GA_MOUNTED=false;
 window.MKHost={canAdmin:function(){return isCoach()},canSync:function(){return isCoach()},canExport:function(){return isCoach()},toast:function(){},db:function(){return CTX&&SES?MKFB.ns(CTX.fs,"a_"):null}};
 function ensureGaSeed(){if(GA_MOUNTED||!PUB)return;var old=document.getElementById("gaSeed");if(old)old.remove();var sc=document.createElement("script");sc.type="application/json";sc.id="gaSeed";
@@ -3162,13 +3236,13 @@ function vbForm(title,F,V,onSave,onDel,extra){var dl=$("vbDlg");V=JSON.parse(JSO
   function read(){dl.querySelectorAll("[data-k]").forEach(function(el){V[el.dataset.k]=el.type==="checkbox"?el.checked:el.value.trim()});
     dl.querySelectorAll("[data-rows]").forEach(function(box){var k=box.dataset.rows;V[k]=V[k]||[];box.querySelectorAll("[data-rk]").forEach(function(el){var r=V[k][+el.dataset.ri]||(V[k][+el.dataset.ri]={});r[el.dataset.rk]=el.value.trim()})})}
   function draw(){dl.innerHTML='<form method="dialog" class="vb-dlg"><div class="vh"><h2>'+esc(title)+'</h2><button class="btn small" type="button" data-x>Schließen</button></div>'+F.map(fld).join("")+
-    '<div class="vb-acts" style="margin-top:12px"><button class="btn primary" type="button" data-ok>Speichern</button>'+(extra||[]).map(function(x,i){return '<button class="btn" type="button" data-xb="'+i+'">'+x[0]+'</button>'}).join("")+(onDel?'<button class="btn" type="button" data-del style="color:var(--bad)">Löschen</button>':'')+'</div></form>';
+    '<div class="vb-acts" style="margin-top:12px"><button class="btn primary" type="button" data-ok>Speichern</button>'+(extra||[]).map(function(x,i){return '<button class="btn" type="button" data-xb="'+i+'">'+x[0]+'</button>'}).join("")+(onDel?'<button class="btn" type="button" data-del data-hold="Wirklich löschen?" style="color:var(--bad)">Löschen</button>':'')+'</div></form>';
     dl.querySelectorAll("[data-xb]").forEach(function(b){b.onclick=function(){read();var x=extra[+b.dataset.xb];dl.close();x[1](V)}});
     dl.querySelector("[data-x]").onclick=function(){dl.close()};
     var ty=dl.querySelector('[data-k="type"]');function when(){if(!ty)return;dl.querySelectorAll("[data-when]").forEach(function(el){el.hidden=el.dataset.when.split(" ").indexOf(ty.value)<0})}
     if(ty){ty.onchange=when;when()}
     dl.querySelector("[data-ok]").onclick=async function(){read();var b=this;b.disabled=true;try{var r=await onSave(V);if(r!==false)dl.close()}catch(e){vbErr(e)}b.disabled=false};
-    if(onDel)dl.querySelector("[data-del]").onclick=async function(){if(!confirm("Wirklich löschen?"))return;try{await onDel();dl.close()}catch(e){vbErr(e)}};
+    if(onDel)dl.querySelector("[data-del]").onclick=async function(){try{await onDel();dl.close()}catch(e){vbErr(e)}};
     dl.querySelectorAll("[data-radd]").forEach(function(b){b.onclick=function(){read();(V[b.dataset.radd]=V[b.dataset.radd]||[]).push({});draw()}});
     dl.querySelectorAll("[data-rdel]").forEach(function(b){b.onclick=function(){read();var k=b.closest("[data-rows]").dataset.rows;V[k].splice(+b.dataset.rdel,1);draw()}})}
   draw();if(!dl.open)dl.showModal()}
@@ -3461,21 +3535,46 @@ async function vbPdf(pages){var te=new TextEncoder(),parts=[],len=0,offs=[],N=pa
   var total=3+N*3,xref=len,rows="";for(i=1;i<total;i++)rows+=String(offs[i]).padStart(10,"0")+" 00000 n \n";
   push("xref\n0 "+total+"\n0000000000 65535 f \n"+rows+"trailer\n<< /Size "+total+" /Root 1 0 R >>\nstartxref\n"+xref+"\n%%EOF");return new Blob(parts,{type:"application/pdf"})}
 function vbSaveFile(blob,name){var u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000)}
-async function vbExport(k,btn){var P=vbPlan();if(!P)return;var old=btn.textContent;btn.disabled=true;btn.textContent="Wird erstellt …";
+async function vbExport(k,btn){var P=vbPlan();if(!P)return;var old=btn.textContent;fxBusy(btn);btn.textContent="Wird erstellt …";
   try{try{if(document.fonts&&document.fonts.ready)await document.fonts.ready}catch(e){}
     var blank=/blank/.test(k),name=(blank?"Kalender_blanko_":"Saisonvorbereitung_")+P.from.slice(0,4);
     if(/xlsx/.test(k))vbSaveFile(await vbXlsx(P,blank),name+".xlsx");else vbSaveFile(await vbPdf(vbPdfPages(P,blank)),name+".pdf")}
-  catch(e){alert("Export nicht möglich: "+((e&&e.message)||e))}finally{btn.disabled=false;btn.textContent=old;var d=btn.closest("details");if(d)d.open=false}}
+  catch(e){alert("Export nicht möglich: "+((e&&e.message)||e))}finally{fxDone(btn,old);var d=btn.closest("details");if(d)d.open=false}}
 window.MKVB={parse:function(wb){return vbParseWb(wb)},state:VB,hol:vbHolidays,kw:vbKW};  // für Tests
 
+/* ---------- Lange Erklärtexte kürzen (überall automatisch) ----------
+   Absätze mit Klasse sub/note und mehr als 170 Zeichen zeigen 2 Zeilen und „Mehr“; ausnehmen mit data-full. */
+function clampLong(root){[].forEach.call((root||document).querySelectorAll("#dash p.sub:not([data-cl]),#dash p.note:not([data-cl])"),function(p){p.setAttribute("data-cl","1");
+  if(p.hasAttribute("data-full")||p.closest("[data-full]")||p.querySelector("button,input,select,textarea,label")||p.textContent.trim().length<170)return;
+  p.classList.add("clamp");var b=document.createElement("button");b.type="button";b.className="clamp-t";b.textContent="Mehr ▾";
+  b.onclick=function(){var o=p.classList.toggle("clamp");b.textContent=o?"Mehr ▾":"Weniger ▴"};p.insertAdjacentElement("afterend",b)})}
+(function(){var t=null;try{new MutationObserver(function(){clearTimeout(t);t=setTimeout(function(){clampLong()},60)}).observe(document.body,{childList:true,subtree:true})}catch(e){}})();
+document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[data-open]");if(!a)return;setTimeout(function(){var d=$(a.dataset.open);if(d){d.open=true;d.scrollIntoView({block:"start"})}},120)});
 /* ---------- Hauptmenü (Leiste unten, Desktop oben) und Ansichten ---------- */
 var TB_ICON={start:'<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>',spiele:'<rect x="4" y="3.5" width="16" height="17" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>',
   liga:'<path d="M5 20V10M12 20V4M19 20v-7"/>',gegner:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/>',
   team:'<circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="17" cy="9" r="2.4"/><path d="M15.5 14.2c2.4-.3 4.4 1.2 5 4.3"/>',
   ich:'<circle cx="12" cy="8" r="3.6"/><path d="M5 20c.8-4 3.6-6 7-6s6.2 2 7 6"/>',scouting:'<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',mehr:'<path d="M4 7h16M4 12h16M4 17h16"/>'};
 function buildTabbar(){var it=scIsScout()?[["scouting","Scouting"],["mehr","Mehr"]]:[["start","Start"],["spiele","Spiele"],["liga","Liga"],["gegner","Gegner"],[isCoach()?"team":"ich",isCoach()?"Team":"Ich"],["mehr","Mehr"]];
-  $("tabbar").innerHTML=it.map(function(x){var h=x[0]==="start"?"#":"#"+(x[0]==="ich"?"team":x[0]);return '<a href="'+h+'" data-tb="'+(x[0]==="ich"?"team":x[0])+'"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">'+TB_ICON[x[0]]+'</svg><span>'+x[1]+'</span></a>'}).join("");
+  $("tabbar").innerHTML=it.map(function(x){var h=x[0]==="start"?"#":"#"+(x[0]==="ich"?"team":x[0]);return '<a href="'+h+'" data-tb="'+(x[0]==="ich"?"team":x[0])+'"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">'+TB_ICON[x[0]]+'</svg><span>'+x[1]+'</span></a>'}).join("")+'<i class="tb-pill" aria-hidden="true"></i>';
   $("tabbar").hidden=false;document.body.classList.add("tb")}
+// Markierung gleitet zum aktiven Menüpunkt (Leiste und Umschalter wie Oberliga | Pokal)
+var FX_SEG={};
+function fxPill(){var bar=$("tabbar"),pill=bar&&bar.querySelector(".tb-pill"),a=bar&&bar.querySelector('a[aria-current="page"]');
+  if(pill){if(!a){pill.style.opacity=0}else{pill.style.opacity=1;pill.style.width=a.offsetWidth+"px";pill.style.height=a.offsetHeight+"px";pill.style.transform="translate("+a.offsetLeft+"px,"+a.offsetTop+"px)"}}
+  [].forEach.call(document.querySelectorAll("#dash .seg"),function(sg){var on=sg.querySelector('[aria-selected="true"]');if(!on||!sg.offsetParent)return;
+    var p=sg.querySelector(".seg-pill"),key=[].map.call(sg.querySelectorAll("button"),function(b){return b.textContent}).join("|");
+    if(!p){p=document.createElement("i");p.className="seg-pill";p.setAttribute("aria-hidden","true");sg.insertBefore(p,sg.firstChild);sg.classList.add("has-pill");
+      if(FX_SEG[key]){p.style.transition="none";p.style.width=FX_SEG[key].w+"px";p.style.transform="translateX("+FX_SEG[key].x+"px)";void p.offsetWidth;p.style.transition=""}}
+    var x=on.offsetLeft,w=on.offsetWidth;p.style.width=w+"px";p.style.transform="translateX("+x+"px)";FX_SEG[key]={x:x,w:w}})}
+(function(){var t=null;function go(){clearTimeout(t);t=setTimeout(fxPill,30)}addEventListener("resize",go);
+  try{new MutationObserver(go).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["aria-current","aria-selected"]})}catch(e){}})();
+// Knopf zeigt Fortschritt: Ladebalken während der Arbeit, danach kurz „✓ Fertig“ (bei Fehlern nicht)
+var FX_ERR=false;
+function fxBusy(b){FX_ERR=false;b.disabled=true;b.classList.add("fx-busy")}
+function fxDone(b,old){b.classList.remove("fx-busy");if(FX_ERR){b.disabled=false;b.textContent=old;return}
+  b.classList.add("fx-ok");b.textContent="✓ Fertig";setTimeout(function(){b.classList.remove("fx-ok");b.disabled=false;b.textContent=old},1200)}
+(function(){var al=window.alert;window.alert=function(m){FX_ERR=true;return al.apply(window,arguments)}})();
 // Hash → Ansicht. Alte Adressen bleiben gültig: #berichte → Spiele, #pokal → Liga (Pokal), #auswertung → Ich (Spielerin)
 function curView(){var h=(location.hash||"").replace(/\?.*$/,"");
   if(h==="#spiele"||h==="#berichte"||h==="#fehlend")return "spiele";if(h==="#liga"||h==="#pokal")return "liga";
