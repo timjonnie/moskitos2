@@ -14,9 +14,9 @@ Die Vorgeschichte aus Claude Chat und Cowork steht in `docs/VERLAUF.md` – vor 
 
 | Pfad | Inhalt |
 |---|---|
-| `index.html` | Team-Board 4.60: Firebase-Login, Leiste Start · `#spiele` · `#liga` (Oberliga/Pokal) · `#gegner` · `#team` · `#mehr`, dazu `#scouting`, `#vorbereitung`, `#auswertung` (Trainer: gewählte Spielerin), Ersteinrichtung/Umzug. Alte Adressen `#berichte`, `#pokal` leiten um |
-| `analyse/index.html` | Spielanalyse 2.27 (Firebase-Modus, Präfix `a_`); gleicher Name im Feld und im Tor → Torhüterin als „Name (TW)“ getrennt (`canonF`/`canonG`, auch im Team-Board `buildData`/Verwaltung), Namens-Zuordnung je Position (`feld:Name`/`tor:Name` in `settings/aliases`); **ohne Gegneranalyse** – der Reiter „Gegner“ führt zu `../#gegner` |
-| `training/index.html` | Trainertool 1.13 (Firebase-Modus, Präfix `t_`). Aus dem Team-Board in zwei Bereichen geöffnet: `?bereich=orga` = **Spiel-Orga** (Kader, ZN/Sek, SR-Kosten), `?bereich=training` = **Training** (Übungen, Training, **Tafel**); ohne Parameter alle 5 Punkte (`BEREICHE`, `tabErlaubt`) |
+| `index.html` | Team-Board 4.61: Firebase-Login, Leiste Start · `#spiele` · `#liga` (Oberliga/Pokal) · `#gegner` · `#team` · `#mehr`, dazu `#scouting`, `#vorbereitung`, `#auswertung` (Trainer: gewählte Spielerin), Ersteinrichtung/Umzug. Alte Adressen `#berichte`, `#pokal` leiten um |
+| `analyse/index.html` | Spielanalyse 2.28 (Firebase-Modus, Präfix `a_`); gleicher Name im Feld und im Tor → Torhüterin als „Name (TW)“ getrennt (`canonF`/`canonG`, auch im Team-Board `buildData`/Verwaltung), Namens-Zuordnung je Position (`feld:Name`/`tor:Name` in `settings/aliases`); **ohne Gegneranalyse** – der Reiter „Gegner“ führt zu `../#gegner` |
+| `training/index.html` | Trainertool 1.14 (Firebase-Modus, Präfix `t_`). Aus dem Team-Board in zwei Bereichen geöffnet: `?bereich=orga` = **Spiel-Orga** (Kader, ZN/Sek, SR-Kosten), `?bereich=training` = **Training** (Übungen, Training, **Tafel**); ohne Parameter alle 5 Punkte (`BEREICHE`, `tabErlaubt`) |
 | `board.json`, `alt/` | Alte verschlüsselte Daten – **nur für den einmaligen Umzug**, danach löschen |
 | `gegner_daten.json` | Öffentliche Spielberichte (`games` = Oberliga), `ligen.RL`/`ligen.VL` (Regional-/Verbandsliga, nur Scouting), `cup`, Termine (`fixtures`); wird montags automatisch erneuert |
 | `spielberichte_abruf.js` | Node-Skript: zählt handball360-IDs ab `START_ID` hoch, lädt PDFs, schreibt `gegner_daten.json`. **Kleine Pakete:** höchstens `PAKET` (40) Anfragen je Lauf mit 1,5 s Pause; fertige Spiele, Spiele in der Zukunft, fremde Ligen (`data.scan.*.fremd`) und leere Nummern (eine Woche) werden nicht angefragt; Reihenfolge OL → Pokal → RL → VL → Neu-Einlesen (`g.ps` < `PARSER_STAND`). Fortschritt in `data.scan` |
@@ -34,10 +34,11 @@ Die Vorgeschichte aus Claude Chat und Cowork steht in `docs/VERLAUF.md` – vor 
 - **Alles in einzelnen, selbstständigen HTML-Dateien** (CSS/JS inline, kein Build-Schritt, kein Framework).
   Die Dateien sind groß (Training ~3,8 MB im alten Stand) – gezielt mit `grep`/Offsets lesen, nicht komplett.
 - **Eingebettete Bausteine** (inline in den HTML-Dateien, keine eigenen Dateien):
-  `fb.js` (`window.MKFB`: Firebase Compat SDK 10.12.2, Benutzername → `u@moskitos2.team`, `ns()`-Wrapper mit
+  `fb.js` (`window.MKFB`: Firebase Compat SDK 10.12.2, **Zwischenspeicher auf dem Gerät** `enablePersistence` (schneller Start, nur Änderungen vom Server), Benutzername → `u@moskitos2.team`, `ns()`-Wrapper mit
   Claude-DB-API, Dokumente als `{j: JSON.stringify(obj)}`, Bilder als Data-URL ≤ 450 KB),
   `fbmod.js` (stellt in den Modulen `window.claude.use(...)` bereit, nur wenn kein echtes `window.claude` da ist;
   ohne Login/Rolle → `../?ziel=…`), `mksite.js` (`window.MKSite`, Leiste/Footer/Theme), `ga_module.js` (`MKOpp`, Gegneranalyse – **nur noch im Team-Board**),
+  `mkhold` (`<script id="mkhold-js">`, Team-Board + Trainertool: Knöpfe mit `data-hold` = **gedrückt halten zum Löschen**, Tastatur → Rückfrage),
   `mkfit` (`<style id="mkfit-css">` + `<script id="mkfit-js">`: auf dem Handy ≤ 700 px werden zu breite Tabellen
   automatisch zu Karten, Klasse `mkst`; Tabelle mit `data-nofit` ausnehmen; außerdem iPhone-Zoom aus: Felder ≥ 16 px, `touch-action:manipulation`, Gesten blockiert).
   Bausteine, die in mehreren Dateien stecken, **überall gleich halten**.
@@ -46,6 +47,14 @@ Die Vorgeschichte aus Claude Chat und Cowork steht in `docs/VERLAUF.md` – vor 
   im Browser eines Trainers (keine Cloud Functions im Spark-Tarif), schreibt nur bei geändertem Hash.
 - **Disziplinpunkte** (eine Stelle: `dpKinds`/`dpSide`/`dpTxt`, top-level vor `ga_module` im Team-Board): Gelbe Karte 0,5 · 2 Min. 1 · direkte Rote 4 · Blaue 5; Rot nach der 3. Zeitstrafe derselben Spielerin 0 extra.
   Blaue Karte = `disq` mit `ber:1` (der Parser liest dafür die Kader-Spalte „Ber.“, `gaBer`). Alle Disziplin-Anzeigen nutzen diese Punkte.
+- **Tempo** (seit 4.61): Start lädt Trainerdaten, Rückmeldungen und Vorbereitung **parallel**; Banner „Spielberichte fehlen“ liest nur
+  `sc_spieler/_fehlend` (`fbSubscribe`) – vorhandene RL/VL-Berichte als Index `have` (bei Upload und `fbSyncHave` gepflegt), alle `sc_berichte`
+  lädt erst das Scouting (`scSubscribe`); `a_gegner` wird nur einmal gelesen (`UPL_ALL` aus der Beobachtung für `uploadsForPlayers`).
+- **Kompakt/Effekte** (seit 4.61): Gegner = Kurzprofil (Kennzahlen, 5 Auffälligkeiten + „weitere“, Top-3-Torschützinnen) + aufklappbare
+  Abschnitte (`gaFold`, Grafiken zeichnet `gaDraw` erst sichtbar); Spiele: nur 2 neueste Spieltage offen (`br-st`); Start: „Form und Tabelle“;
+  Team: Saisonverlauf/Teamwerte/Termine aufklappbar; lange `p.sub/.note` (> 170 Zeichen) automatisch auf 2 Zeilen + „Mehr“ (`clampLong`,
+  ausnehmen mit `data-full`); gleitende Markierung in Leiste und `.seg` (`fxPill`); Lade-Platzhalter `#skel` (`body.loading`); Export-Knöpfe
+  mit Ladebalken und „✓ Fertig“ (`fxBusy`/`fxDone`); sanftes Eindrücken, Menüs klappen vom Knopf aus auf; `prefers-reduced-motion` beachtet.
 - **Struktur Team-Board** (seit 4.39): Leiste `#tabbar` (Handy unten fest, Desktop oben), `route()`/`curView()` schalten die Views
   (`VIEWS`). Liga und Pokal teilen eine Abschnittsliste `lgParts(comp)` (Ansicht und Export); Spiele zeigen erst den Kurzbericht
   (`brDetail(g)`), `brDetail(g,0)` = Rest, `brDetail(g,true)` = alles für den Export. **Ein Export-Menü** `xMenu(items,label,extra)`

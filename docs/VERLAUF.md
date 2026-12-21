@@ -654,6 +654,11 @@ alt/ + board.json          Nur für den einmaligen Umzug, danach löschen
 - 4.58: Regional-/Verbandsliga-Spiele des Tages erscheinen in „Fehlende Spielberichte“ erst ab 22 Uhr (Wunsch Tim).
 - 4.59: Banner „Spielberichte fehlen“ zählt nur noch wirklich fehlende Berichte. Nummern ohne Bericht (künftige Spiele, leere Nummern, Pokalrunden ohne Termin) laufen als wöchentliche Nachprüfung hinten im Paket; leere Nummern werden 150 statt 14 Tage gemerkt.
 - 4.60 / Spielanalyse 2.27: Zwei Spielerinnen mit gleichem Namen (Anna-Lena im Feld und im Tor) wurden zusammengezählt. Torhüterin jetzt getrennt als „Name (TW)“, Zuordnung je Position (Verwaltung → Namen zusammenführen → „… – nur Tor“, Ziel frei eintippbar); Team-Board-Profile ordnen „Name (TW)“ eigenständig zu.
+- 4.61 / Spielanalyse 2.28 / Trainertool 1.14: **Schneller und kompakter.** Zwischenspeicher auf dem Gerät (alle drei Module), paralleler
+  Start, Banner ohne Laden aller Scouting-Berichte, `a_gegner` nur einmal gelesen. Gegner als Kurzprofil + Aufklappen (Handy ~11.500 → ~2.500 px),
+  Spiele nur 2 Spieltage offen, Start „Form und Tabelle“, Team aufklappbar, lange Erklärtexte gekürzt. Effekte aus einem Video: gleitende
+  Tab-Markierung, Lade-Platzhalter, Fortschritt im Knopf, gedrückt halten zum Löschen (Saisonvorbereitung, Trainertool-Blätter, Tafel-Phasen).
+  Die Datenbank ist nicht voll (Spark: 1 GiB, genutzt nur wenige MB) – langsam war das wiederholte Laden ohne Zwischenspeicher.
 - Trainertool 1.13: **Tafel** im Bereich Training (Wunsch Lucas/Tim). Halb- und Ganzfeld maßstabsgetreu nach IHF-Regeln (Torraum 6 m,
   Freiwurflinie 9 m gestrichelt, 7-m- und 4-m-Strich, Tor nur als zwei Querstriche), Ganzfeld quer oder hochkant. Elemente: Angriff,
   Abwehr, Torhüterin, Ball, Hütchen, Stange, Minitor, Kasten, Matte, Reifen, Dreieck/Kreis/Viereck, Laufweg, Passweg (gestrichelt),

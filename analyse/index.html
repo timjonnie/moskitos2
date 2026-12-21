@@ -26,6 +26,8 @@ window.MKFB=(function(){
   var sdkP=null,ctx=null;
   function sdk(){if(!sdkP)sdkP=(window.firebase&&window.firebase.firestore?Promise.resolve():load(SDK+"firebase-app-compat.js").then(function(){return Promise.all([load(SDK+"firebase-auth-compat.js"),load(SDK+"firebase-firestore-compat.js")])}))
       .then(function(){var app=firebase.apps.length?firebase.app():firebase.initializeApp(CFG);var fs=firebase.firestore();try{fs.settings({ignoreUndefinedProperties:true,merge:true})}catch(e){}
+        // Zwischenspeicher auf dem Gerät: Daten kommen beim nächsten Öffnen sofort aus dem Speicher, vom Server nur Änderungen
+        try{if(fs.enablePersistence)fs.enablePersistence({synchronizeTabs:true}).catch(function(){})}catch(e){}
         ctx={app:app,fs:fs,auth:firebase.auth()};return ctx});return sdkP}
   function currentUser(){return sdk().then(function(c){return new Promise(function(r){var un=c.auth.onAuthStateChanged(function(u){un();r(u)})})})}
   async function profile(uid){var c=await sdk();try{var d=await c.fs.collection("users").doc(uid).get();return d.exists?d.data():null}catch(e){return null}}
@@ -463,7 +465,7 @@ h1,h2,h3{letter-spacing:-.01em}
   <main class="wrap" id="main">
     <div class="panel empty"><h2>Spiele werden geladen</h2><p>Die gespeicherten Spielauswertungen erscheinen hier gleich.</p></div>
   </main>
-  <footer class="site-foot"><div class="wrap"><span>Moskitos 2 · Spielanalyse</span><span>Version 2.27 · letzte Aktualisierung 07.12.2026</span></div></footer>
+  <footer class="site-foot"><div class="wrap"><span>Moskitos 2 · Spielanalyse</span><span>Version 2.28 · letzte Aktualisierung 21.12.2026</span></div></footer>
 </div>
 <div id="tip" hidden></div>
 <div class="login" id="login" hidden>
